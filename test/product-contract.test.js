@@ -201,3 +201,19 @@ test('les mots de passe utilisent scrypt et une comparaison constante', async ()
   assert.equal(await verifyPassword('mot-de-passe-test-123', encoded), true);
   assert.equal(await verifyPassword('mauvais-mot-de-passe', encoded), false);
 });
+
+test('les conversations privées et de groupe sont protégées par authentification', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const routes = fs.readFileSync(path.join(root, 'conversations.js'), 'utf8');
+  const schema = fs.readFileSync(path.join(root, 'schema.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'migrations', '001_core_accounts_conversations.sql'), 'utf8');
+  assert.ok(app.includes("app.use('/api/conversations', conversationRoutes)"));
+  assert.ok(routes.includes("router.post('/direct', requireAuth"));
+  assert.ok(routes.includes("router.post('/group', requireAuth"));
+  assert.ok(routes.includes("router.get('/:id/messages', requireAuth"));
+  assert.ok(routes.includes('NOT_CONVERSATION_MEMBER'));
+  assert.ok(routes.includes('CANNOT_CHAT_WITH_SELF'));
+  assert.ok(routes.includes('ONE_OR_MORE_MEMBERS_NOT_FOUND'));
+  assert.match(schema, /title TEXT CHECK/);
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS title TEXT/);
+});
