@@ -300,3 +300,12 @@ test('les réactions sont authentifiées, limitées aux six emojis de l’interf
   assert.match(migration, /PRIMARY KEY \(message_id, user_id\)/);
   assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
 });
+
+
+test('l’historique des conversations renvoie les réactions enregistrées pour chaque message', () => {
+  const conversations = fs.readFileSync(path.join(root, 'conversations.js'), 'utf8');
+  assert.match(conversations, /json_object_agg\(r\.user_id::text, r\.emoji\)/);
+  assert.match(conversations, /FROM message_reactions r/);
+  assert.match(conversations, /AS reactions/);
+  assert.match(conversations, /WHERE r\.message_id = m\.id/);
+});
