@@ -68,7 +68,7 @@ test('le modèle de configuration ne contient aucun secret réel', () => {
   assert.match(env, /^JWT_PUBLIC_KEY=$/m);
   assert.match(env, /^JWT_ISSUER=markez-message$/m);
   assert.match(env, /^JWT_AUDIENCE=markez-message-app$/m);
-  assert.match(env, /^DATABASE_URL=postgresql:\/\/USER:PASSWORD@HOST:/m);
+  assert.match(env, /^DATABASE_URL=postgresql:\/\/markez:REMPLACER_PAR_UN_SECRET_LONG_ALPHANUMERIQUE@db:/m);
 });
 
 test('la politique CORS autorise les origines configurées et les clients sans Origin', () => {
