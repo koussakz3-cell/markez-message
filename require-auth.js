@@ -8,7 +8,7 @@ function requireAuth(req, res, next) {
   if (!process.env.JWT_PUBLIC_KEY) return res.status(503).json({ error: 'AUTH_NOT_CONFIGURED' });
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_PUBLIC_KEY, {
+    const payload = jwt.verify(token, process.env.JWT_PUBLIC_KEY.replace(/\\n/g, '\n'), {
       algorithms: ['RS256'],
       issuer: process.env.JWT_ISSUER,
       audience: process.env.JWT_AUDIENCE
