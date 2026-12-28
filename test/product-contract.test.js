@@ -223,6 +223,8 @@ test('les conversations privées et de groupe sont protégées par authentificat
 test('le frontend utilise les routes authentifiées de conversation sans jeton dans une URL', () => {
   assert.match(html, /api\(['"]\/api\/conversations\/direct['"]/);
   assert.match(html, /api\(['"]\/api\/messages['"]/);
+  assert.match(html, /api\(['"]\/api\/conversations\/group['"]/);
+  assert.doesNotMatch(html, /api\(['"]\/api\/group['"]/);
   assert.match(html, /api\(['"]\/api\/conversations\/['"]/);
   assert.match(html, /clientMessageId:m\.clientMessageId/);
   assert.match(html, /m\.st='accepted'/);
