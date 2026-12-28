@@ -91,3 +91,14 @@ Cette liste est un inventaire de chemins trouvés dans le frontend ; elle ne dé
 ## Limites de cet audit
 
 Cet audit est statique : il compare les fichiers du dépôt et les chemins présents dans le frontend. Aucun test d'intégration PostgreSQL, aucune vérification d'hébergement et aucun test réel entre deux appareils n'ont été effectués.
+
+
+## Vérifications produit ajoutées le 2026-12-28
+
+- Identité de marque contrôlée dans le frontend : titre **MARKEZ MESSAGE**, couleur d'en-tête bleu nuit `#071B3A`, signature `MESSAGE • CONNECT • SHARE`, logo à bulles de discussion.
+- Quotas locaux corrigés dans l'interface et la logique de contrôle : 250 Mo gratuit / 700 Mo Premium.
+- Durée maximale d'enregistrement vocal corrigée : 3 minutes gratuit / 5 minutes Premium.
+- Fonctionnalité « connexion mémorisée » retirée de l'interface et des textes de comparaison.
+- Ajout de tests Node natifs dans `test/product-contract.test.js` pour protéger ces règles contre les régressions.
+
+Ces tests sont écrits mais leur exécution dans un environnement Node n'a pas encore été confirmée. Les quotas du frontend sont des limites locales de stockage sur l'appareil ; ils ne prouvent pas encore l'existence de quotas serveur. Les comptes, l'authentification, la synchronisation et les accusés de livraison restent à implémenter et tester avant la production.
