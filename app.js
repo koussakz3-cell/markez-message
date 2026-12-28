@@ -1,6 +1,7 @@
 'use strict';
 
 const express = require('express');
+const path = require('node:path');
 const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
@@ -30,6 +31,21 @@ app.use('/api/login', authLimiter);
 app.use('/api', authRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/conversations', conversationRoutes);
+
+// Serve only the explicit public app assets; never expose the repository directory.
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/manifest.webmanifest', (req, res) => {
+  res.type('application/manifest+json').sendFile(path.join(__dirname, 'manifest.webmanifest'));
+});
+app.get('/sw.js', (req, res) => {
+  res.set('Service-Worker-Allowed', '/');
+  res.type('application/javascript').sendFile(path.join(__dirname, 'sw.js'));
+});
+app.get(['/icon-192.png', '/icon-512.png'], (req, res) => {
+  const file = req.path === '/icon-192.png' ? 'icon-192.png' : 'icon-512.png';
+  res.type('image/png').sendFile(path.join(__dirname, file));
+});
 
 app.use((req, res) => {
   res.status(404).json({ error: 'NOT_FOUND' });
