@@ -2,7 +2,7 @@
 
 Projet : MARKEZ MESSAGE  
 Branche : `markez-message-work-2026-12-28`  
-Statut : document de conception uniquement — aucune migration SQL ni donnée de compte créée.
+Statut : fondations SQL ajoutées au dépôt ; aucune migration distante ni donnée de compte réelle créée.
 
 ## Objectif
 
@@ -57,7 +57,7 @@ Une conversation directe doit être unique pour une paire de comptes, selon une 
 
 ### conversation_members
 
-La table existe déjà dans le schéma minimal, mais n'a pas encore de clé étrangère car les tables parentes ne sont pas présentes. Lors de la migration ultérieure :
+La table existe dans le schéma et reste volontairement sans clé étrangère dans cette première étape, afin de ne pas bloquer une base existante contenant d'éventuelles lignes orphelines. Lors d'une migration ultérieure :
 - relier `conversation_id` à `conversations(id)` ;
 - relier `user_id` à `accounts(id)` ;
 - conserver la clé primaire composée `(conversation_id, user_id)` ;
@@ -142,3 +142,21 @@ Le frontend utilise actuellement EventSource avec un jeton dans la query string.
 ## Hors périmètre de cette étape
 
 Aucune migration distante, aucun compte réel, aucun SMS, aucun paiement, aucun média, aucun appel, aucun chiffrement de bout en bout et aucun déploiement ne sont créés ou déclarés ici. Les choix de fournisseur et les secrets d'hébergement seront demandés uniquement au moment où ils seront réellement nécessaires.
+
+
+## Mise en œuvre SQL — première tranche
+
+Le fichier `schema.sql` définit maintenant les tables `accounts`, `profiles`,
+`conversations` et `refresh_sessions`, en plus des tables de messagerie déjà
+présentes. Les mots de passe sont représentés uniquement par un champ de hachage ;
+les jetons de renouvellement sont représentés par un champ de hachage unique,
+jamais par le jeton brut.
+
+Un déclencheur PostgreSQL verrouille la ligne du compte avant de compter les
+profils et refuse une création qui dépasserait trois profils. Cette limite est
+donc contrôlée par la base, pas seulement par l'interface.
+
+Cette tranche est une fondation de schéma, pas encore une authentification
+utilisable : aucune route d'inscription, de connexion, de renouvellement ou de
+déconnexion n'a été créée. Aucun algorithme de hachage de mot de passe, aucune
+émission de jeton et aucune migration sur une base distante ne sont déclarés.
