@@ -328,3 +328,13 @@ test('sert uniquement les fichiers publics de l’application web sans exposer l
   assert.match(app, /icon-512\.png/);
   assert.doesNotMatch(app, /express\.static\(__dirname/);
 });
+
+
+test('le serveur recontrôle périodiquement PostgreSQL et arrête ce contrôle à l’extinction', () => {
+  const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+  assert.match(server, /setInterval\(async \(\) => \{[\s\S]*?checkDatabase\(\)/);
+  assert.match(server, /database connection restored/);
+  assert.match(server, /database connection lost/);
+  assert.match(server, /clearInterval\(databaseMonitor\)/);
+  assert.match(server, /databaseMonitor\.unref\(\)/);
+});
