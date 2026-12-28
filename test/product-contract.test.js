@@ -95,3 +95,18 @@ test('une origine CORS interdite reçoit un refus explicite', () => {
   assert.match(app, /err\.message === 'ORIGIN_NOT_ALLOWED'/);
   assert.match(app, /res\.status\(403\)\.json\(\{ error: 'CORS_ORIGIN_FORBIDDEN' \}\)/);
 });
+
+
+test('documente les incompatibilités actuelles sans simuler une API fonctionnelle', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
+  const audit = fs.readFileSync(path.join(root, 'AUDIT_BACKEND.md'), 'utf8');
+  assert.match(app, /app\.use\('\/api\/messages', messageRoutes\)/);
+  assert.doesNotMatch(app, /app\.use\('\/api\/send'/);
+  assert.match(messages, /conversationId: z\.string\(\)\.uuid\(\)/);
+  assert.match(messages, /clientMessageId: z\.string\(\)\.uuid\(\)/);
+  assert.match(messages, /body: z\.string\(\)\.trim\(\)\.min\(1\)\.max\(4000\)/);
+  assert.match(audit, /Incompatibilité confirmée/);
+  assert.match(audit, /POST \/api\/register/);
+  assert.match(audit, /POST \/api\/login/);
+});
