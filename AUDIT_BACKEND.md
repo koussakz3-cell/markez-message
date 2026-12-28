@@ -136,3 +136,14 @@ Ne pas créer des routes factices ou des réponses de succès temporaires. Avant
 - Des tests statiques couvrent la présence de ces protections.
 
 Limites : cette migration doit encore être appliquée à une base de test puis testée en intégration. Le backend ne fournit toujours pas de routes publiques de création de comptes, de conversations ou de membres ; un administrateur ou un futur flux d'API sécurisé devra provisionner les membres. Aucune donnée de production n'a été modifiée et aucune migration distante n'a été lancée.
+
+
+## Politique CORS partagée
+
+- Ajout de `cors-policy.js` pour lire et normaliser la liste explicite `CORS_ORIGINS`.
+- L'API HTTP et Socket.IO utilisent maintenant la même liste d'origines autorisées.
+- Les requêtes sans en-tête `Origin` restent acceptées pour les clients mobiles natifs et les appels serveur-à-serveur.
+- Une origine navigateur non listée est refusée.
+- Tests automatiques ajoutés pour la normalisation, l'autorisation/refus et l'utilisation partagée par HTTP et Socket.IO.
+
+La configuration de production devra contenir les origines exactes du frontend dans `CORS_ORIGINS`. Cette modification ne remplace pas l'authentification Socket.IO : aucun événement privé ni aucune salle de conversation ne doit être activé avant l'ajout de cette authentification et de l'autorisation des membres.
