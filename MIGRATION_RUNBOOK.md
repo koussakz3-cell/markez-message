@@ -109,9 +109,9 @@ Ne pas demander ni transmettre de mot de passe, clé privée ou URL de base de d
 
 À la date de ce document :
 - `schema.sql` contient `messages`, `conversation_members` et `message_receipts` ;
-- la migration 001 crée les fondations `accounts`, `profiles`, `conversations` et `refresh_sessions` ; la migration 002 ajoute `message_receipts` ;
-- les migrations versionnées 001 et 002 sont préparées pour validation sur une base jetable ; aucune migration distante n'a été appliquée ;
+- la migration 001 crée les fondations `accounts`, `profiles`, `conversations` et `refresh_sessions` ; la migration 002 ajoute `message_receipts` et la migration 003 ajoute `messages.deleted_at` pour la suppression logique ;
+- les migrations versionnées 001, 002 et 003 sont préparées pour validation sur une base jetable ; aucune migration distante n'a été appliquée ;
 - les tests automatisés existants sont des tests de contrat/statique, pas des tests d'intégration PostgreSQL ;
 - aucun déploiement ni test entre deux téléphones n'est déclaré.
 
-La prochaine étape technique est de versionner une migration additive dédiée et d'ajouter des tests d'intégration PostgreSQL couvrant les contraintes et les accès avant d'envisager une préproduction.
+La prochaine étape technique est d'ajouter des tests d'intégration PostgreSQL couvrant les contraintes et les accès avant d'envisager une préproduction.
