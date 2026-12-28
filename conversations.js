@@ -5,7 +5,7 @@ const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
 
-const phone = z.string().regex(/^\\+[1-9][0-9]{7,14}$/);
+const phone = z.string().regex(/^\+[1-9][0-9]{7,14}$/);
 const directSchema = z.object({ phone });
 const groupSchema = z.object({
   name: z.string().trim().min(1).max(80),
