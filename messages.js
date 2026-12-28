@@ -43,9 +43,15 @@ router.post('/', requireAuth, async (req, res, next) => {
        VALUES ($1, $2, $3, $4, 'accepted_by_server')
        ON CONFLICT (sender_user_id, client_message_id)
        DO UPDATE SET client_message_id = EXCLUDED.client_message_id
+       WHERE messages.conversation_id = EXCLUDED.conversation_id
+         AND messages.body = EXCLUDED.body
        RETURNING id, status, created_at`,
       [conversationId, req.user.id, clientMessageId, body]
     );
+
+    if (result.rowCount === 0) {
+      return res.status(409).json({ error: 'CLIENT_MESSAGE_ID_CONFLICT' });
+    }
 
     res.status(201).json({ message: result.rows[0], statusMeaning: 'accepted_by_server' });
   } catch (error) {
