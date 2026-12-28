@@ -7,7 +7,7 @@ BEGIN;
 CREATE TABLE IF NOT EXISTS accounts (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   phone_e164 TEXT NOT NULL UNIQUE
-    CHECK (phone_e164 ~ '^\\+[1-9][0-9]{7,14}$'),
+    CHECK (phone_e164 ~ '^\+[1-9][0-9]{7,14}$'),
   password_hash TEXT NOT NULL CHECK (length(password_hash) >= 20),
   status TEXT NOT NULL DEFAULT 'active'
     CHECK (status IN ('active', 'suspended', 'pending_closure')),
