@@ -1,6 +1,6 @@
 # Procédure de migration PostgreSQL — MARKEZ MESSAGE
 
-Statut : procédure préparatoire. Aucune commande de migration n'est exécutée par ce document.
+Statut : procédure préparatoire. Aucune commande de migration n'est exécutée par ce document. À ce stade, aucune migration versionnée n'a été appliquée à une base distante.
 
 ## Règle absolue
 
