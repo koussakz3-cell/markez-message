@@ -338,3 +338,10 @@ test('le serveur recontrôle périodiquement PostgreSQL et arrête ce contrôle 
   assert.match(server, /clearInterval\(databaseMonitor\)/);
   assert.match(server, /databaseMonitor\.unref\(\)/);
 });
+
+
+test('les demandes de renouvellement de session ont une limite dédiée', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.match(app, /const refreshLimiter = rateLimit\(\{ windowMs: 15 \* 60_000, limit: 30/);
+  assert.match(app, /app\.use\('\/api\/refresh', refreshLimiter\)/);
+});
