@@ -345,3 +345,48 @@ test('les demandes de renouvellement de session ont une limite dédiée', () => 
   assert.match(app, /const refreshLimiter = rateLimit\(\{ windowMs: 15 \* 60_000, limit: 30/);
   assert.match(app, /app\.use\('\/api\/refresh', refreshLimiter\)/);
 });
+
+
+test('Socket.IO exige un JWT RS256 valide et refuse les salles sans appartenance', () => {
+  const crypto = require('node:crypto');
+  const jwt = require('jsonwebtoken');
+  const realtime = fs.readFileSync(path.join(root, 'realtime.js'), 'utf8');
+  const { verifySocketToken } = require('../realtime');
+  const keys = crypto.generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' }
+  });
+  const previous = {
+    publicKey: process.env.JWT_PUBLIC_KEY,
+    issuer: process.env.JWT_ISSUER,
+    audience: process.env.JWT_AUDIENCE
+  };
+  try {
+    process.env.JWT_PUBLIC_KEY = keys.publicKey;
+    process.env.JWT_ISSUER = 'markez-message-test';
+    process.env.JWT_AUDIENCE = 'markez-message-app-test';
+    const userId = '123e4567-e89b-42d3-a456-426614174000';
+    const token = jwt.sign({}, keys.privateKey, {
+      algorithm: 'RS256',
+      subject: userId,
+      issuer: process.env.JWT_ISSUER,
+      audience: process.env.JWT_AUDIENCE,
+      expiresIn: '1m'
+    });
+    assert.equal(verifySocketToken(token), userId);
+    assert.throws(() => verifySocketToken('not-a-token'));
+  } finally {
+    if (previous.publicKey === undefined) delete process.env.JWT_PUBLIC_KEY;
+    else process.env.JWT_PUBLIC_KEY = previous.publicKey;
+    if (previous.issuer === undefined) delete process.env.JWT_ISSUER;
+    else process.env.JWT_ISSUER = previous.issuer;
+    if (previous.audience === undefined) delete process.env.JWT_AUDIENCE;
+    else process.env.JWT_AUDIENCE = previous.audience;
+  }
+  assert.match(realtime, /io\.use\(\(socket, next\)/);
+  assert.match(realtime, /socket\.handshake\.auth/);
+  assert.match(realtime, /conversation_members WHERE conversation_id = \$1 AND user_id = \$2/);
+  assert.match(realtime, /NOT_CONVERSATION_MEMBER/);
+  assert.doesNotMatch(realtime, /handshake\.query/);
+});
