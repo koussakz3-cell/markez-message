@@ -6,6 +6,7 @@ const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const healthRoutes = require('./health');
 const messageRoutes = require('./messages');
+const authRoutes = require('./auth').router;
 const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
@@ -22,6 +23,7 @@ app.use(rateLimit({
 }));
 
 app.use('/api/health', healthRoutes);
+app.use('/api', authRoutes);
 app.use('/api/messages', messageRoutes);
 
 app.use((req, res) => {
