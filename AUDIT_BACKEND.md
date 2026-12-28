@@ -200,3 +200,16 @@ La branche de travail contient maintenant un premier raccordement de la messager
 - Aucun test réel entre deux téléphones, aucun hébergement de production et aucune base distante ne sont configurés.
 
 Le raccordement décrit ci-dessus est une étape de développement sur la branche de travail, pas une validation de production. Les résultats CI doivent être vérifiés sur le dernier commit avant de déclarer les tests verts.
+
+
+## Mise à jour — accusés et suppression logique (2026-12-28)
+
+Les éléments ci-dessous complètent les sections historiques de cet audit, qui décrivaient un état antérieur du dépôt :
+
+- Les routes de compte et de conversation sont désormais montées dans `app.js`.
+- Les accusés individuels de livraison/lecture sont gérés par `POST /api/messages/:id/receipt`, avec vérification du destinataire et de son appartenance à la conversation.
+- La suppression « pour tous » est maintenant gérée par `POST /api/messages/:id/delete`. Elle est réservée à l'auteur d'un message d'une conversation directe, dans l'heure suivant l'envoi.
+- La suppression est logique : le texte est vidé et `deleted_at` est renseigné. La ligne du message et ses relations d'accusé ne sont pas supprimées.
+- La migration additive `003_message_soft_delete.sql` ajoute la colonne `deleted_at`. Le frontend appelle cette route et synchronise l'état supprimé lors du chargement de l'historique.
+
+La migration 003 est exécutée deux fois sur la base PostgreSQL jetable dans CI. Cela ne signifie pas qu'une base distante ou de production a été migrée. Les tests de contrat ne remplacent toujours pas un test complet à deux appareils.
