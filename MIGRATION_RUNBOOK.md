@@ -108,9 +108,9 @@ Ne pas demander ni transmettre de mot de passe, clé privée ou URL de base de d
 ## État actuel de MARKEZ MESSAGE
 
 À la date de ce document :
-- `schema.sql` contient `messages` et `conversation_members` ;
-- les tables `accounts`, `profiles`, `conversations`, `sessions` et `delivery_receipts` ne sont pas encore créées ;
-- aucune migration versionnée n'a été appliquée à une base distante ;
+- `schema.sql` contient `messages`, `conversation_members` et `message_receipts` ;
+- la migration 001 crée les fondations `accounts`, `profiles`, `conversations` et `refresh_sessions` ; la migration 002 ajoute `message_receipts` ;
+- les migrations versionnées 001 et 002 sont préparées pour validation sur une base jetable ; aucune migration distante n'a été appliquée ;
 - les tests automatisés existants sont des tests de contrat/statique, pas des tests d'intégration PostgreSQL ;
 - aucun déploiement ni test entre deux téléphones n'est déclaré.
 
