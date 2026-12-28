@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -216,4 +217,17 @@ test('les conversations privées et de groupe sont protégées par authentificat
   assert.ok(routes.includes('ONE_OR_MORE_MEMBERS_NOT_FOUND'));
   assert.match(schema, /title TEXT CHECK/);
   assert.match(migration, /ADD COLUMN IF NOT EXISTS title TEXT/);
+});
+
+
+test('le frontend utilise les routes authentifiées de conversation sans jeton dans une URL', () => {
+  assert.match(html, /api\(['"]\/api\/conversations\/direct['"]/);
+  assert.match(html, /api\(['"]\/api\/messages['"]/);
+  assert.match(html, /api\(['"]\/api\/conversations\/['"]/);
+  assert.match(html, /clientMessageId:m\.clientMessageId/);
+  assert.match(html, /m\.st='accepted'/);
+  assert.doesNotMatch(html, /new EventSource\(['"]\/api\/events\?token=/);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length);
+  for (const script of scripts) new vm.Script(script[1]);
 });
