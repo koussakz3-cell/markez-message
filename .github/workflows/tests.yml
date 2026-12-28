@@ -55,6 +55,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/002_message_receipts.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/002_message_receipts.sql
+      - name: Apply migration 003 for non-destructive message deletion on disposable CI database
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/003_message_soft_delete.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/003_message_soft_delete.sql
       - name: Verify required tables and unique message retry constraint
         env:
           PGPASSWORD: markez_ci_only_password
