@@ -1,12 +1,14 @@
 'use strict';
+
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
-const healthRoutes = require('./routes/health');
-const messageRoutes = require('./routes/messages');
+const healthRoutes = require('./health');
+const messageRoutes = require('./messages');
 
 const app = express();
+
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({
@@ -14,16 +16,26 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json({ limit: '256kb' }));
-app.use(rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false }));
+app.use(rateLimit({
+  windowMs: 60_000,
+  limit: 120,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false
+}));
 
 app.use('/api/health', healthRoutes);
 app.use('/api/messages', messageRoutes);
 
-app.use((req, res) => res.status(404).json({ error: 'NOT_FOUND' }));
+app.use((req, res) => {
+  res.status(404).json({ error: 'NOT_FOUND' });
+});
+
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(err.status || 500).json({
-    error: process.env.NODE_ENV === 'production' ? 'INTERNAL_ERROR' : err.message
+    error: process.env.NODE_ENV === 'production'
+      ? 'INTERNAL_ERROR'
+      : err.message
   });
 });
 

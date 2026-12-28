@@ -1,8 +1,9 @@
 'use strict';
+
 const router = require('express').Router();
 const { z } = require('zod');
-const { pool } = require('../config/database');
-const { requireAuth } = require('../security/require-auth');
+const { pool } = require('./database');
+const { requireAuth } = require('./require-auth');
 
 const messageSchema = z.object({
   conversationId: z.string().uuid(),
@@ -13,10 +14,13 @@ const messageSchema = z.object({
 router.post('/', requireAuth, async (req, res, next) => {
   try {
     const parsed = messageSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: 'INVALID_MESSAGE' });
 
-    // The authenticated user ID must come from verified authentication, never the request body.
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'INVALID_MESSAGE' });
+    }
+
     const { conversationId, clientMessageId, body } = parsed.data;
+
     const result = await pool.query(
       `INSERT INTO messages
        (conversation_id, sender_user_id, client_message_id, body, status)
@@ -26,12 +30,14 @@ router.post('/', requireAuth, async (req, res, next) => {
        RETURNING id, status, created_at`,
       [conversationId, req.user.id, clientMessageId, body]
     );
+
     res.status(201).json({
       message: result.rows[0],
-      // UI meaning: two red arrows = accepted by server, not yet confirmed delivered.
       statusMeaning: 'accepted_by_server'
     });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 module.exports = router;

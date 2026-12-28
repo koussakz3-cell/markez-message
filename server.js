@@ -1,16 +1,18 @@
 'use strict';
 
 require('dotenv').config();
+
 const http = require('http');
-const app = require('./src/app');
-const { attachRealtime } = require('./src/realtime');
-const { checkDatabase } = require('./src/config/database');
+const app = require('./app');
+const { attachRealtime } = require('./realtime');
+const { checkDatabase } = require('./database');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
 async function start() {
   await checkDatabase();
+
   const server = http.createServer(app);
   attachRealtime(server);
 
@@ -23,6 +25,7 @@ async function start() {
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(1), 10000).unref();
   };
+
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT', () => shutdown('SIGINT'));
 }
