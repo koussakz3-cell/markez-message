@@ -24,6 +24,19 @@ router.post('/', requireAuth, async (req, res, next) => {
     }
 
     const { conversationId, clientMessageId, body } = parsed.data;
+
+    // Never accept a message solely because the sender has a valid token.
+    // The sender must be an explicitly registered member of this conversation.
+    const membership = await pool.query(
+      `SELECT 1 FROM conversation_members
+       WHERE conversation_id = $1 AND user_id = $2
+       LIMIT 1`,
+      [conversationId, req.user.id]
+    );
+    if (membership.rowCount === 0) {
+      return res.status(403).json({ error: 'NOT_CONVERSATION_MEMBER' });
+    }
+
     const result = await pool.query(
       `INSERT INTO messages
        (conversation_id, sender_user_id, client_message_id, body, status)
