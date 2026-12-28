@@ -102,3 +102,27 @@ Cet audit est statique : il compare les fichiers du dépôt et les chemins prés
 - Ajout de tests Node natifs dans `test/product-contract.test.js` pour protéger ces règles contre les régressions.
 
 Ces tests sont écrits mais leur exécution dans un environnement Node n'a pas encore été confirmée. Les quotas du frontend sont des limites locales de stockage sur l'appareil ; ils ne prouvent pas encore l'existence de quotas serveur. Les comptes, l'authentification, la synchronisation et les accusés de livraison restent à implémenter et tester avant la production.
+
+
+## Contrat frontend / backend (inspection complémentaire)
+
+Le frontend utilise les routes suivantes, qui ne sont pas toutes présentes dans le backend actuel :
+
+- Comptes : `POST /api/register`, `POST /api/login`, `POST /api/refresh`.
+- Messagerie : `POST /api/send`, `GET /api/sync?since=…`, `GET /api/events?token=…`, `POST /api/ack`, `POST /api/read`, `POST /api/delmsg`, `POST /api/react`.
+- Fichiers : `POST /api/upload`, `GET /api/file/:id`.
+- Contacts / présence : `GET /api/lookup`, `GET /api/suggest`, `GET /api/discover`, `POST /api/block`, `POST /api/report`, `GET /api/presence`, `POST /api/typing`.
+- Groupes / communautés : `POST /api/group`, `GET /api/communities`, `POST /api/community`, `POST /api/community/join`.
+- Statuts : `GET /api/statuses`, `POST /api/status`, `POST /api/status/delete`.
+- Sauvegarde / préférences : `GET/POST /api/backup`, `POST /api/prefs`, `GET /api/updates`.
+- Appels : `POST /api/call`, `GET /api/callpoll`, `GET /api/ice`.
+- Fil : `GET /api/feed`, `POST /api/post`, `POST /api/post/delete`, `POST /api/like`, `POST /api/comment`.
+- Paiement : `GET /api/pay/info`, `GET /api/pay/mine`, `POST /api/pay/request`.
+
+L’inscription et la connexion frontend transmettent un numéro, un nom et un mot de passe, puis attendent un jeton, un plan, une date d'expiration et un nom. Le backend actuel n'émet aucun jeton : `require-auth.js` ne fait que vérifier un JWT RS256 externe. Le flux d'inscription/connexion ne peut donc pas fonctionner avec le serveur présent.
+
+Le frontend marque actuellement un message comme `sent` dès que `/api/send` répond positivement. La future implémentation doit mapper explicitement l'acceptation serveur vers les deux flèches rouges, puis ne passer à `delivered` ou `read` qu'après un accusé authentifié du destinataire.
+
+### Décision de sécurité
+
+Ne pas créer des routes factices ou des réponses de succès temporaires. Avant d'ouvrir les routes de messagerie, il faut une authentification fonctionnelle, des membres de conversations vérifiés côté serveur, des validations d'entrée, des limites de débit, une autorisation par ressource et des tests. Ne pas réutiliser le schéma minimal actuel comme si les tables de comptes et de membres existaient déjà.
