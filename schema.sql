@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS messages (
   sender_user_id UUID NOT NULL,
   client_message_id UUID NOT NULL,
   body TEXT NOT NULL,
+  deleted_at TIMESTAMPTZ,
   status TEXT NOT NULL CHECK (status IN
     ('accepted_by_server', 'delivered', 'read')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
