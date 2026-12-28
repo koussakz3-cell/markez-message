@@ -180,7 +180,7 @@ function renderProfile(a,first){
   }
 }
 function normPhone(p){p=String(p).replace(/[\s().\-]/g,"");if(p.indexOf("00")===0)p="+"+p.slice(2);if(p&&p.charAt(0)!=="+"){var cc=(S.cfg&&S.cfg.cc)||"+237";p=cc+(cc==="+237"?p:p.replace(/^0/,""));}return p;}
-function okPhone(p){return/^\+[1-9]\d{6,14}$/.test(p);}
+function okPhone(p){return/^\+[1-9]\d{7,14}$/.test(p);}
 function api(path,o){o=o||{};var h={"Content-Type":"application/json"};if(S.acc)h.Authorization="Bearer "+S.acc.token;return fetch(path,{method:o.body?"POST":"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().then(function(j){j._ok=r.ok;return j;});});}
 function upd(){if($("st"))$("st").innerHTML=stTxt();}
 function refreshView(){if(view==="chat")renderChat($("app"));else if(view==="list")renderList($("app"));}
@@ -377,7 +377,7 @@ function bindNum(){var e=$("adn");if(e)e.onclick=function(ev){ev.preventDefault(
 var POLL=null,PT=0;
 function stopPoll(){if(POLL){clearInterval(POLL);POLL=null;}}
 function startPoll(){if(POLL||!S.acc||!sessionOk()||netOff())return;POLL=setInterval(pollTick,15000);if(ES){try{ES.close();}catch(e){}ES=null;}setTimeout(function(){if(POLL)startLive();},120000);pollTick();}
-function pollTick(){if(!S.acc||!sessionOk()||netOff()||document.hidden)return;syncConversationIndex().then(function(){return syncServerConversations();}).then(function(ok){if(ok){if(!LIVE){LIVE=true;upd();refreshSession();syncUpd();}flush();}else if(LIVE){LIVE=false;upd();}}).catch(function(){LIVE=false;upd();});}
+function pollTick(){if(!S.acc||netOff()||document.hidden)return;if(!sessionOk()){if(refreshTokenMemory)refreshSession().then(function(){if(sessionOk())pollTick();});else{LIVE=false;upd();}return;}syncConversationIndex().then(function(){return syncServerConversations();}).then(function(ok){if(ok){if(!LIVE){LIVE=true;upd();refreshSession();syncUpd();}flush();}else if(LIVE){LIVE=false;upd();}}).catch(function(){LIVE=false;upd();});}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&POLL)pollTick();});
 function ephLabel(c){return c.eph===3600?"1 h":c.eph===86400?"24 h":c.eph===604800?"7 j":"désactivés";}
 function ephMenu(c){function set(v){return function(){c.eph=v;save();toast(v?"Messages éphémères : "+ephLabel(c)+". Cela s’applique aux messages que vous enverrez désormais.":"Messages éphémères désactivés");renderChat($("app"));};}
