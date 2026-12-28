@@ -154,3 +154,18 @@ test('le schéma définit les fondations comptes, profils, conversations et sess
   assert.match(schema, /refresh_token_hash TEXT NOT NULL UNIQUE/);
   assert.doesNotMatch(schema, /refresh_token TEXT NOT NULL/i);
 });
+
+test('la migration 001 est additive et contient les fondations de comptes', () => {
+  const migration = fs.readFileSync(
+    path.join(root, 'migrations', '001_core_accounts_conversations.sql'),
+    'utf8'
+  );
+  assert.match(migration, /^BEGIN;/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS accounts/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS profiles/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS conversations/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS refresh_sessions/);
+  assert.match(migration, /CREATE TRIGGER profiles_max_three/);
+  assert.match(migration, /COMMIT;\s*$/);
+  assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
+});
