@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 
 test('conserve l’identité de marque MARKEZ MESSAGE', () => {
   assert.match(html, /<title>MARKEZ MESSAGE<\/title>/);
@@ -31,22 +32,39 @@ test('n’expose plus la fonctionnalité de connexion mémorisée', () => {
 });
 
 test('le backend exige une appartenance à la conversation', () => {
-  const schema = fs.readFileSync(path.join(__dirname, '..', 'schema.sql'), 'utf8');
-  const messages = fs.readFileSync(path.join(__dirname, '..', 'messages.js'), 'utf8');
+  const schema = fs.readFileSync(path.join(root, 'schema.sql'), 'utf8');
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
   assert.match(schema, /CREATE TABLE IF NOT EXISTS conversation_members/);
   assert.match(messages, /FROM conversation_members/);
   assert.match(messages, /NOT_CONVERSATION_MEMBER/);
 });
 
 test('le sujet du JWT doit être un UUID', () => {
-  const auth = fs.readFileSync(path.join(__dirname, '..', 'require-auth.js'), 'utf8');
+  const auth = fs.readFileSync(path.join(root, 'require-auth.js'), 'utf8');
   assert.match(auth, /NOT a string|typeof payload\.sub/);
   assert.match(auth, /INVALID_TOKEN/);
 });
 
 test('refuse la réutilisation d’un identifiant client avec un contenu différent', () => {
-  const messages = fs.readFileSync(path.join(__dirname, '..', 'messages.js'), 'utf8');
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
   assert.match(messages, /WHERE messages\.conversation_id = EXCLUDED\.conversation_id/);
   assert.match(messages, /AND messages\.body = EXCLUDED\.body/);
   assert.match(messages, /CLIENT_MESSAGE_ID_CONFLICT/);
+});
+
+test('les instructions d’installation pointent vers les vrais fichiers', () => {
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.ok(fs.existsSync(path.join(root, '.env.example')));
+  assert.ok(fs.existsSync(path.join(root, 'schema.sql')));
+  assert.match(readme, /\.env\.example/);
+  assert.match(readme, /schema\.sql situé à la racine/);
+  assert.doesNotMatch(readme, /database\/schema\.sql/);
+});
+
+test('le modèle de configuration ne contient aucun secret réel', () => {
+  const env = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
+  assert.match(env, /^JWT_PUBLIC_KEY=$/m);
+  assert.match(env, /^JWT_ISSUER=$/m);
+  assert.match(env, /^JWT_AUDIENCE=$/m);
+  assert.match(env, /^DATABASE_URL=postgresql:\/\/USER:PASSWORD@HOST:/m);
 });
