@@ -67,9 +67,9 @@ Cette liste est un inventaire de chemins trouvés dans le frontend ; elle ne dé
 ## Risques techniques à corriger avant mise en production
 
 1. **Authentification** : aucun endpoint d'inscription/connexion/renouvellement n'est fourni dans le backend actuel. `require-auth.js` attend un JWT RS256 déjà émis par un service externe.
-2. **Autorisation des conversations** : `messages.js` ne vérifie pas encore l'appartenance de l'expéditeur à la conversation avant l'insertion.
+2. **Autorisation des conversations** : `POST /api/messages` vérifie maintenant l'appartenance via `conversation_members`. Les autres routes privées du frontend ne sont pas encore implémentées ni protégées côté serveur.
 3. **Temps réel** : `realtime.js` n'authentifie pas les connexions Socket.IO et n'autorise aucune salle privée. Ne pas y diffuser de messages privés en l'état.
-4. **Base de données** : `schema.sql` ne contient actuellement que la table `messages`; les tables comptes, profils, conversations, membres et accusés de réception restent à concevoir.
+4. **Base de données** : `schema.sql` contient `messages` et `conversation_members`. Les tables comptes, profils, conversations et accusés de réception restent à concevoir ; les clés étrangères devront être ajoutées dans des migrations sûres après création des tables principales.
 5. **Accusés** : conserver strictement la sémantique produit :
    - en attente/échec local : le serveur n'a pas accepté le message ;
    - `accepted_by_server` : deux flèches rouges, le serveur a accepté le message, sans preuve de livraison ;
@@ -147,3 +147,12 @@ Limites : cette migration doit encore être appliquée à une base de test puis 
 - Tests automatiques ajoutés pour la normalisation, l'autorisation/refus et l'utilisation partagée par HTTP et Socket.IO.
 
 La configuration de production devra contenir les origines exactes du frontend dans `CORS_ORIGINS`. Cette modification ne remplace pas l'authentification Socket.IO : aucun événement privé ni aucune salle de conversation ne doit être activé avant l'ajout de cette authentification et de l'autorisation des membres.
+
+
+## Contrôle CORS complémentaire
+
+Le middleware HTTP renvoie maintenant un statut **403** avec le code `CORS_ORIGIN_FORBIDDEN` lorsqu'une origine web n'est pas autorisée, au lieu de transformer ce refus en erreur interne générique. Un test de contrat vérifie ce comportement.
+
+## Point de vigilance sur les jetons du temps réel
+
+Le frontend actuel place le jeton dans l'URL de l'EventSource (`/api/events?token=…`). Les jetons dans les URL peuvent se retrouver dans des journaux, outils de surveillance ou historiques intermédiaires. Avant d'implémenter cette route, privilégier un mécanisme d'authentification qui évite les jetons dans l'URL (par exemple un cookie sécurisé adapté au déploiement, ou une stratégie de connexion temps réel conçue pour les clients mobiles). Ne pas activer le flux actuel sans traiter ce risque.
