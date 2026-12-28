@@ -240,3 +240,12 @@ Le temps réel refuse maintenant les connexions Socket.IO sans jeton d'accès JW
 L'événement `conversation:join` valide le format UUID puis vérifie dans PostgreSQL que l'utilisateur authentifié est membre de la conversation avant de rejoindre la salle correspondante. `conversation:leave` permet de quitter une salle. Une indisponibilité de la base ou une absence d'appartenance refuse l'accès.
 
 Cette étape sécurise la porte d'entrée et l'autorisation des salles ; elle ne signifie pas que les messages sont déjà diffusés en temps réel. Aucun événement privé de message, de présence ou de saisie n'est encore émis et l'interface n'a pas encore été raccordée à ces événements. Les tests de contrat incluent maintenant la validation d'un jeton RS256 et le contrôle de l'autorisation des salles.
+
+
+## Mise à jour — diffusion des messages en temps réel (2026-12-28)
+
+Après l'enregistrement réussi d'un message par l'API, le serveur émet maintenant `message:new` uniquement dans la salle Socket.IO de la conversation concernée. L'accès à cette salle reste conditionné au JWT valide et à l'appartenance vérifiée dans PostgreSQL.
+
+Le navigateur charge le client Socket.IO depuis le serveur de même origine, transmet le jeton via `auth.token`, rejoint les salles des conversations auxquelles il appartient et déclenche une synchronisation authentifiée de l'historique lorsqu'un événement arrive. La synchronisation HTTP existante reste disponible comme mécanisme de secours.
+
+Les tests de contrat vérifient la diffusion limitée à la salle et le raccordement du client. Il reste à exécuter des essais d'intégration réels avec deux comptes et deux appareils, sur une instance hébergée et une base PostgreSQL persistante. Les accusés et réactions ne sont pas encore diffusés en direct par événements dédiés.
