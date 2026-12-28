@@ -45,7 +45,6 @@ END;
 $$;
 
 DROP TRIGGER IF EXISTS profiles_max_three ON profiles;
-DROP TRIGGER IF EXISTS profiles_max_three ON profiles;
 CREATE TRIGGER profiles_max_three
 BEFORE INSERT OR UPDATE OF account_id ON profiles
 FOR EACH ROW EXECUTE FUNCTION enforce_max_three_profiles();
