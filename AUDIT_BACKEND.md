@@ -173,3 +173,8 @@ La comparaison directe du code frontend et des routes Express confirme plusieurs
 ### Décision de compatibilité
 
 Ne pas remplacer simplement `/api/send` par `/api/messages` dans le frontend : les schémas et les identifiants ne correspondent pas. Ne pas fabriquer de réponses pour `register`, `login`, `sync` ou `events`. Le raccordement correct dépend d'abord du modèle de comptes, des conversations et de leur adhésion, puis de l'émission et de la vérification des jetons. Cette étape doit être conçue avec des migrations PostgreSQL sûres et des tests d'intégration avant toute activation dans l'application.
+
+
+## API conversations ajoutée sur la branche de travail
+
+Les routes authentifiées `GET /api/conversations`, `POST /api/conversations/direct`, `POST /api/conversations/group` et `GET /api/conversations/:id/messages` sont maintenant présentes dans `conversations.js`. La création privée vérifie l'existence du compte et réutilise une conversation directe existante ; la création de groupe vérifie les comptes inscrits et ajoute le créateur comme administrateur. La lecture d'historique vérifie l'appartenance avant de renvoyer les messages. Les noms de groupe sont stockés dans `conversations.title` avec une migration additive. Ces routes ne rendent pas encore l'ancienne interface compatible avec le nouveau format d'envoi ; la connexion frontend des discussions reste à faire. Aucune base distante n'a été migrée.
