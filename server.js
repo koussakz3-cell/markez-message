@@ -11,7 +11,18 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
 async function start() {
-  await checkDatabase();
+  // La base de données est facultative au démarrage.
+  // Son absence ou son indisponibilité ne doit pas empêcher l'API de démarrer.
+  try {
+    const databaseReady = await checkDatabase();
+    if (!databaseReady) {
+      console.warn('MARKEZ MESSAGE: database unavailable; API starts in limited mode.');
+    } else {
+      console.log('MARKEZ MESSAGE: database connected.');
+    }
+  } catch (error) {
+    console.warn('MARKEZ MESSAGE: database check failed; starting without database:', error.message);
+  }
 
   const server = http.createServer(app);
   attachRealtime(server);

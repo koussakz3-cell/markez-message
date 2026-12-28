@@ -2,7 +2,7 @@
 
 const router = require('express').Router();
 const { z } = require('zod');
-const { pool } = require('./database');
+const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
 
 const messageSchema = z.object({
@@ -17,6 +17,13 @@ router.post('/', requireAuth, async (req, res, next) => {
 
     if (!parsed.success) {
       return res.status(400).json({ error: 'INVALID_MESSAGE' });
+    }
+
+    if (!isDatabaseAvailable()) {
+      return res.status(503).json({
+        error: 'DATABASE_UNAVAILABLE',
+        message: 'Le serveur est en ligne, mais l’enregistrement des messages est indisponible tant que la base de données n’est pas connectée.'
+      });
     }
 
     const { conversationId, clientMessageId, body } = parsed.data;

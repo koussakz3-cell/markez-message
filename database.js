@@ -1,20 +1,38 @@
 'use strict';
+
 const { Pool } = require('pg');
 
+const databaseConfigured = Boolean(process.env.DATABASE_URL);
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  ...(databaseConfigured ? { connectionString: process.env.DATABASE_URL } : {}),
   ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 5000
 });
 
+let databaseAvailable = false;
+
 async function checkDatabase() {
-  if (!process.env.DATABASE_URL) {
-    if (process.env.NODE_ENV === 'production') throw new Error('DATABASE_URL is required');
+  if (!databaseConfigured) {
+    databaseAvailable = false;
     console.warn('DATABASE_URL is not configured; database features are unavailable.');
-    return;
+    return false;
   }
-  await pool.query('SELECT 1');
+
+  try {
+    await pool.query('SELECT 1');
+    databaseAvailable = true;
+    return true;
+  } catch (error) {
+    databaseAvailable = false;
+    console.warn('Database connection is not available:', error.message);
+    return false;
+  }
 }
-module.exports = { pool, checkDatabase };
+
+function isDatabaseAvailable() {
+  return databaseAvailable;
+}
+
+module.exports = { pool, checkDatabase, isDatabaseAvailable };
