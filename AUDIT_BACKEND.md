@@ -156,3 +156,20 @@ Le middleware HTTP renvoie maintenant un statut **403** avec le code `CORS_ORIGI
 ## Point de vigilance sur les jetons du temps réel
 
 Le frontend actuel place le jeton dans l'URL de l'EventSource (`/api/events?token=…`). Les jetons dans les URL peuvent se retrouver dans des journaux, outils de surveillance ou historiques intermédiaires. Avant d'implémenter cette route, privilégier un mécanisme d'authentification qui évite les jetons dans l'URL (par exemple un cookie sécurisé adapté au déploiement, ou une stratégie de connexion temps réel conçue pour les clients mobiles). Ne pas activer le flux actuel sans traiter ce risque.
+
+
+## Vérification détaillée de compatibilité — 2026-12-28
+
+### Résultat : incompatibilité confirmée, aucun raccordement à déclarer
+
+La comparaison directe du code frontend et des routes Express confirme plusieurs incompatibilités bloquantes :
+
+1. **Envoi de message** : le frontend appelle `POST /api/send` avec des champs comme `to`, `text` et `cid` (ou `gid`). Le backend expose `POST /api/messages` et exige `conversationId` (UUID), `clientMessageId` (UUID) et `body`. Ce ne sont ni le même chemin, ni le même format.
+2. **Identité de conversation** : le frontend identifie actuellement le destinataire principalement par numéro de téléphone ou identifiant de groupe local. Le backend exige un identifiant UUID de conversation et vérifie une ligne correspondante dans `conversation_members`. Il manque donc le mécanisme serveur sécurisé qui résout un destinataire autorisé en conversation et provisionne ses membres.
+3. **Inscription et connexion** : le frontend appelle `POST /api/register` et `POST /api/login`, puis attend un jeton et des informations de compte. Ces routes n'existent pas. Le middleware backend vérifie seulement des JWT RS256 déjà émis.
+4. **Synchronisation et accusés** : le frontend attend `/api/sync`, `/api/events`, `/api/ack` et `/api/read`. Ces routes ne sont pas montées. Aucun accusé de livraison ou de lecture ne peut donc être garanti.
+5. **Temps réel** : l'EventSource transmet actuellement le jeton dans la query string. Ce mécanisme ne doit pas être branché tel quel ; une méthode d'authentification SSE plus sûre doit être décidée avant l'implémentation.
+
+### Décision de compatibilité
+
+Ne pas remplacer simplement `/api/send` par `/api/messages` dans le frontend : les schémas et les identifiants ne correspondent pas. Ne pas fabriquer de réponses pour `register`, `login`, `sync` ou `events`. Le raccordement correct dépend d'abord du modèle de comptes, des conversations et de leur adhésion, puis de l'émission et de la vérification des jetons. Cette étape doit être conçue avec des migrations PostgreSQL sûres et des tests d'intégration avant toute activation dans l'application.
