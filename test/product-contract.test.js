@@ -347,6 +347,13 @@ test('les demandes de renouvellement de session ont une limite dédiée', () => 
 });
 
 
+test('le contrat produit ne réintroduit pas de préférence de connexion mémorisée et ne limite pas la durée des appels connectés', () => {
+  const audit = fs.readFileSync(path.join(root, 'AUDIT_BACKEND.md'), 'utf8');
+  assert.doesNotMatch(html + audit, /connexion mémorisée|connexion memorisee/i);
+  assert.match(html, /if\(CALL&&!CALL\.ok\)/);
+  assert.doesNotMatch(html, /if\(CALL\)\s*\{[^}]*setTimeout\([^}]*endCall/s);
+});
+
 test('les nouveaux messages sont diffusés uniquement dans le salon autorisé et le client écoute le temps réel', () => {
   const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
