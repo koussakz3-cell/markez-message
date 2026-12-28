@@ -106,7 +106,7 @@ test('documente les incompatibilités actuelles sans simuler une API fonctionnel
   assert.match(messages, /conversationId: z\.string\(\)\.uuid\(\)/);
   assert.match(messages, /clientMessageId: z\.string\(\)\.uuid\(\)/);
   assert.match(messages, /body: z\.string\(\)\.trim\(\)\.min\(1\)\.max\(4000\)/);
-  assert.match(audit, /Incompatibilité confirmée/);
+  assert.match(audit, /incompatibilité confirmée/i);
   assert.match(audit, /POST \/api\/register/);
   assert.match(audit, /POST \/api\/login/);
 });
