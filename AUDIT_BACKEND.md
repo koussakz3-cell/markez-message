@@ -213,3 +213,8 @@ Les éléments ci-dessous complètent les sections historiques de cet audit, qui
 - La migration additive `003_message_soft_delete.sql` ajoute la colonne `deleted_at`. Le frontend appelle cette route et synchronise l'état supprimé lors du chargement de l'historique.
 
 La migration 003 est exécutée deux fois sur la base PostgreSQL jetable dans CI. Cela ne signifie pas qu'une base distante ou de production a été migrée. Les tests de contrat ne remplacent toujours pas un test complet à deux appareils.
+
+
+## Mise à jour — réactions (migration 004)
+
+Le backend expose maintenant `POST /api/messages/react`, authentifié, réservé aux membres de la conversation. Les réactions sont limitées aux six emojis présents dans l'interface et stockées par utilisateur et par message. Retaper le même emoji retire sa réaction ; choisir un autre emoji la remplace. Le serveur renvoie l'ensemble des réactions du message. La migration 004 est additive et doit encore être appliquée manuellement à la base de production après sauvegarde. La synchronisation temps réel des réactions n'est pas encore garantie : l'interface actualise immédiatement l'état retourné à l'utilisateur qui réagit.
