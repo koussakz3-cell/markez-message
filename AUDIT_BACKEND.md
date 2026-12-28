@@ -5,12 +5,18 @@ Branche d'audit : `markez-message-work-2026-12-28`
 
 ## État confirmé du dépôt
 
-Le dépôt est un squelette backend, pas encore un service de messagerie complet.
+Le dépôt contient un backend partiel en cours de développement ; il n'est pas encore un service de messagerie complet ni prêt pour la production.
 
 ### Routes backend actuellement montées
 
 - `GET /api/health` — état du service et disponibilité PostgreSQL.
-- `POST /api/messages` — insertion d'un message texte, protégée par JWT.
+- `POST /api/register`, `POST /api/login`, `POST /api/refresh`, `POST /api/logout` — comptes et sessions JWT.
+- `GET /api/conversations`, `POST /api/conversations/direct`, `POST /api/conversations/group`, `GET /api/conversations/:id/messages` — conversations authentifiées.
+- `POST /api/messages` — envoi texte avec contrôle d'appartenance.
+- `POST /api/messages/:id/receipt` — accusés de livraison/lecture par destinataire.
+- `POST /api/messages/:id/delete` — suppression logique limitée aux messages directs envoyés par l'auteur dans l'heure.
+- `POST /api/messages/react` — réactions emoji authentifiées.
+- `GET /`, `GET /index.html`, `GET /manifest.webmanifest`, `GET /sw.js`, `GET /icon-192.png`, `GET /icon-512.png` — interface et ressources web explicitement servies.
 
 Le serveur démarre via `server.js`, charge Express et Socket.IO, puis vérifie la base PostgreSQL. Sans `DATABASE_URL`, il démarre en mode limité ; les fonctions qui nécessitent la base ne sont pas disponibles.
 
@@ -218,3 +224,10 @@ La migration 003 est exécutée deux fois sur la base PostgreSQL jetable dans CI
 ## Mise à jour — réactions (migration 004)
 
 Le backend expose maintenant `POST /api/messages/react`, authentifié, réservé aux membres de la conversation. Les réactions sont limitées aux six emojis présents dans l'interface et stockées par utilisateur et par message. Retaper le même emoji retire sa réaction ; choisir un autre emoji la remplace. Le serveur renvoie l'ensemble des réactions du message. La migration 004 est additive et doit encore être appliquée manuellement à la base de production après sauvegarde. La synchronisation temps réel des réactions n'est pas encore garantie : l'interface actualise immédiatement l'état retourné à l'utilisateur qui réagit.
+
+
+## Préparation du déploiement Docker
+
+Le dépôt comprend maintenant `Dockerfile`, `.dockerignore`, `compose.yaml` et `DEPLOYMENT.md`. Compose prévoit un PostgreSQL privé, un volume persistant, l'application web et les migrations 001 à 004 sur une base neuve. Ce fichier n'a pas été exécuté sur un hébergeur distant. Les clés RSA et le mot de passe PostgreSQL doivent être créés et fournis comme secrets sur l'hôte ; aucun secret n'est stocké dans GitHub.
+
+Le serveur sert maintenant la page web et ses ressources depuis la même origine. Cela ne signifie pas que les fonctionnalités médias, appels, paiements, communautés, fil social, notifications distantes ou temps réel privé sont terminées. Les routes Socket.IO privées ne sont pas activées.
