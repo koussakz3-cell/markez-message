@@ -115,3 +115,8 @@ Ne pas demander ni transmettre de mot de passe, clé privée ou URL de base de d
 - aucun déploiement ni test entre deux téléphones n'est déclaré.
 
 La prochaine étape technique est d'ajouter des tests d'intégration PostgreSQL couvrant les contraintes et les accès avant d'envisager une préproduction.
+
+
+## Migration 004 — réactions aux messages
+
+Le fichier `migrations/004_message_reactions.sql` ajoute une table de réactions par message et par utilisateur. La migration est additive et réexécutable. Elle doit être appliquée après les migrations 001 à 003, sur une base sauvegardée et d'abord testée sur une base jetable. Aucune migration distante n'est exécutée par ce dépôt.
