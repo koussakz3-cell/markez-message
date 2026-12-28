@@ -25,7 +25,7 @@ router.get('/', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;
   try {
     const result = await pool.query(
-      `SELECT c.id, c.kind, c.created_at, c.updated_at,
+      `SELECT c.id, c.kind, c.title, c.created_at, c.updated_at,
               CASE WHEN c.kind = 'group' THEN NULL ELSE other.phone_e164 END AS other_phone,
               CASE WHEN c.kind = 'group' THEN NULL ELSE other.display_name END AS other_name,
               latest.body AS last_message, latest.created_at AS last_message_at,
@@ -121,14 +121,14 @@ router.post('/group', requireAuth, async (req, res, next) => {
       await client.query('ROLLBACK');
       return res.status(400).json({ error: 'OWNER_ALREADY_IN_MEMBERS' });
     }
-    const created = await client.query("INSERT INTO conversations (kind, created_by) VALUES ('group', $1) RETURNING id", [req.user.id]);
+    const created = await client.query("INSERT INTO conversations (kind, title, created_by) VALUES ('group', $1, $2) RETURNING id", [parsed.data.name, req.user.id]);
     const conversationId = created.rows[0].id;
     const memberIds = [req.user.id, ...accounts.rows.map(account => account.id)];
     for (const memberId of memberIds) {
       await client.query('INSERT INTO conversation_members (conversation_id, user_id, role) VALUES ($1, $2, $3)', [conversationId, memberId, memberId === req.user.id ? 'admin' : 'member']);
     }
     await client.query('COMMIT');
-    res.status(201).json({ id: conversationId, kind: 'group', name: parsed.data.name, memberCount: memberIds.length });
+    res.status(201).json({ id: conversationId, kind: 'group', title: parsed.data.name, memberCount: memberIds.length });
   } catch (error) {
     await client.query('ROLLBACK');
     next(error);
