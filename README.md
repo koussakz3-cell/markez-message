@@ -10,9 +10,9 @@ un endpoint de santé et un premier endpoint d'envoi de texte protégé par JWT.
 - Une paire de clés JWT RS256 émise et gérée par un service d'authentification fiable.
 
 ## Installation
-1. Copier `.env.example` vers `.env` et renseigner les valeurs.
+1. Copier `.env.example` vers `.env` et renseigner les valeurs réelles.
 2. Créer une base PostgreSQL.
-3. Exécuter `database/schema.sql` dans cette base.
+3. Exécuter le fichier `schema.sql` situé à la racine du dépôt dans cette base.
 4. Installer et démarrer :
 
 ```bash
@@ -21,6 +21,9 @@ npm start
 ```
 
 Vérifier `GET /api/health`.
+
+Le fichier `.env.example` ne contient que des valeurs d'exemple. Il ne faut jamais publier
+les vraies clés, mots de passe, jetons ou URL de base de données.
 
 ## État du message
 - `accepted_by_server` : le serveur a accepté le message. Dans l'interface MARKEZ, cela correspond aux **deux flèches rouges**. Cela ne prouve pas encore la livraison au téléphone destinataire.
