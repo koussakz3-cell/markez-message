@@ -178,3 +178,25 @@ Ne pas remplacer simplement `/api/send` par `/api/messages` dans le frontend : l
 ## API conversations ajoutée sur la branche de travail
 
 Les routes authentifiées `GET /api/conversations`, `POST /api/conversations/direct`, `POST /api/conversations/group` et `GET /api/conversations/:id/messages` sont maintenant présentes dans `conversations.js`. La création privée vérifie l'existence du compte et réutilise une conversation directe existante ; la création de groupe vérifie les comptes inscrits et ajoute le créateur comme administrateur. La lecture d'historique vérifie l'appartenance avant de renvoyer les messages. Les noms de groupe sont stockés dans `conversations.title` avec une migration additive. Ces routes ne rendent pas encore l'ancienne interface compatible avec le nouveau format d'envoi ; la connexion frontend des discussions reste à faire. Aucune base distante n'a été migrée.
+
+
+## État du raccordement frontend — 28 décembre 2026
+
+La branche de travail contient maintenant un premier raccordement de la messagerie texte directe :
+- l'ajout d'un contact connecté crée ou retrouve une conversation privée via `POST /api/conversations/direct` ;
+- l'envoi d'un texte utilise `POST /api/messages`, un UUID stable `clientMessageId` et l'identifiant UUID de conversation ;
+- la liste des conversations est récupérée via `GET /api/conversations` et l'historique via `GET /api/conversations/:id/messages` ;
+- le frontend synchronise les conversations par requêtes authentifiées périodiques. L'ancien flux EventSource avec jeton dans l'URL n'est plus utilisé ;
+- l'acceptation serveur est affichée avec les deux flèches rouges. Elle ne signifie pas que le destinataire a reçu ou lu le message ;
+- les jetons d'accès expirés peuvent être renouvelés pendant que l'application reste ouverte, grâce au jeton de renouvellement gardé en mémoire.
+
+### Limites restantes — ne pas annoncer une messagerie complète
+
+- Les accusés authentifiés de livraison et de lecture ne sont pas encore implémentés dans le nouveau modèle.
+- Les conversations de groupe sont créables par l'API, mais l'envoi et la synchronisation de groupe ne sont pas encore raccordés dans l'interface.
+- Les pièces jointes, notes vocales, appels, statuts, communautés, fil social, paiements, présence et saisie en temps réel utilisent encore d'anciens contrats API ou ne sont pas disponibles côté backend.
+- La synchronisation est périodique, pas instantanée.
+- Les jetons de renouvellement ne sont pas conservés après fermeture/rechargement de la page ; une reconnexion peut être nécessaire.
+- Aucun test réel entre deux téléphones, aucun hébergement de production et aucune base distante ne sont configurés.
+
+Le raccordement décrit ci-dessus est une étape de développement sur la branche de travail, pas une validation de production. Les résultats CI doivent être vérifiés sur le dernier commit avant de déclarer les tests verts.
