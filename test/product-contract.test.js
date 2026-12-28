@@ -316,3 +316,15 @@ test('le frontend restaure les réactions depuis chaque synchronisation de conve
   assert.match(html, /rx:x\.reactions\|\|\{\}/);
   assert.match(html, /function rxHtml\(m\)/);
 });
+
+
+test('sert uniquement les fichiers publics de l’application web sans exposer le dossier du dépôt', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.match(app, /app\.get\('\/', \(req, res\) => res\.sendFile\(path\.join\(__dirname, 'index\.html'\)\)\)/);
+  assert.match(app, /app\.get\('\/manifest\.webmanifest'/);
+  assert.match(app, /app\.get\('\/sw\.js'/);
+  assert.match(app, /Service-Worker-Allowed/);
+  assert.match(app, /icon-192\.png/);
+  assert.match(app, /icon-512\.png/);
+  assert.doesNotMatch(app, /express\.static\(__dirname/);
+});
