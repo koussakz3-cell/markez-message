@@ -53,7 +53,22 @@ router.post('/', requireAuth, async (req, res, next) => {
       return res.status(409).json({ error: 'CLIENT_MESSAGE_ID_CONFLICT' });
     }
 
-    res.status(201).json({ message: result.rows[0], statusMeaning: 'accepted_by_server' });
+    const savedMessage = result.rows[0];
+    const realtime = req.app.get('realtime');
+    if (realtime) {
+      realtime.to('conversation:' + conversationId).emit('message:new', {
+        conversationId,
+        message: {
+          id: savedMessage.id,
+          sender_user_id: req.user.id,
+          client_message_id: clientMessageId,
+          body,
+          status: savedMessage.status,
+          created_at: savedMessage.created_at
+        }
+      });
+    }
+    res.status(201).json({ message: savedMessage, statusMeaning: 'accepted_by_server' });
   } catch (error) {
     next(error);
   }
