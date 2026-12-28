@@ -108,7 +108,7 @@ Une réponse HTTP positive ne doit être traduite en « livré » que si elle co
 7. Limiter les tentatives par compte et par origine, sans révéler si un numéro existe.
 8. Garder les secrets dans les variables d'environnement du fournisseur d'hébergement, jamais dans Git.
 
-Le backend actuel vérifie un JWT RS256 externe mais n'émet pas de jeton et n'a pas de routes d'inscription/connexion. Cette conception ne change pas ce constat.
+Le backend possède maintenant des routes d'inscription, de connexion, de renouvellement et de déconnexion. Elles utilisent des JWT RS256 signés par le serveur, des mots de passe hachés avec scrypt et des jetons de renouvellement aléatoires stockés sous forme de hachage. Elles nécessitent encore une paire de clés RSA et une base PostgreSQL configurées sur l'hébergement avant de pouvoir fonctionner en production.
 
 ## Contrat API à construire ensuite
 
