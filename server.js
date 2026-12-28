@@ -23,6 +23,20 @@ async function start() {
     console.warn('MARKEZ MESSAGE: database check failed; starting without database:', error.message);
   }
 
+  // Retry database checks so a temporary startup outage can recover without
+  // restarting the Node process.
+  let lastDatabaseReady = databaseReady;
+  const databaseMonitor = setInterval(async () => {
+    const ready = await checkDatabase();
+    if (ready !== lastDatabaseReady) {
+      console.log(ready
+        ? 'MARKEZ MESSAGE: database connection restored.'
+        : 'MARKEZ MESSAGE: database connection lost; API is in limited mode.');
+      lastDatabaseReady = ready;
+    }
+  }, 30000);
+  databaseMonitor.unref();
+
   const server = http.createServer(app);
   attachRealtime(server);
 
@@ -32,6 +46,7 @@ async function start() {
 
   const shutdown = (signal) => {
     console.log(`${signal}: shutting down`);
+    clearInterval(databaseMonitor);
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(1), 10000).unref();
   };
