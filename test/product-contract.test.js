@@ -274,7 +274,7 @@ test('la suppression pour tous est authentifiée, limitée à un message direct 
   assert.match(schema, /deleted_at TIMESTAMPTZ/);
   assert.match(migration, /ALTER TABLE messages ADD COLUMN IF NOT EXISTS deleted_at/);
   assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
-  assert.match(conversations, /AS deleted, status, created_at/);
+  assert.match(conversations, /AS deleted, m\.status, m\.created_at/);
 });
 
 test('le menu de message utilise la suppression authentifiée et synchronise le marqueur supprimé', () => {
