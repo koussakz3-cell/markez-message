@@ -14,9 +14,10 @@ CREATE INDEX IF NOT EXISTS messages_conversation_created_idx
   ON messages (conversation_id, created_at DESC);
 
 -- Production TODO:
--- Add users, profiles (maximum 3 per account), conversation_members,
+-- Add users, profiles (maximum 3 per account), conversations,
 -- delivery_receipts, devices, subscriptions, payment_events and audit_events.
--- Enforce conversation membership with server-side authorization and DB constraints.
+-- conversation_members is defined below; add foreign keys only after the
+-- corresponding users and conversations tables have safe migrations.
 
 -- Explicit conversation membership is required before a message can be accepted.
 -- This table intentionally has no foreign key to accounts/conversations yet:
