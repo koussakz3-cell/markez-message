@@ -231,3 +231,12 @@ Le backend expose maintenant `POST /api/messages/react`, authentifié, réservé
 Le dépôt comprend maintenant `Dockerfile`, `.dockerignore`, `compose.yaml` et `DEPLOYMENT.md`. Compose prévoit un PostgreSQL privé, un volume persistant, l'application web et les migrations 001 à 004 sur une base neuve. Ce fichier n'a pas été exécuté sur un hébergeur distant. Les clés RSA et le mot de passe PostgreSQL doivent être créés et fournis comme secrets sur l'hôte ; aucun secret n'est stocké dans GitHub.
 
 Le serveur sert maintenant la page web et ses ressources depuis la même origine. Cela ne signifie pas que les fonctionnalités médias, appels, paiements, communautés, fil social, notifications distantes ou temps réel privé sont terminées. Les routes Socket.IO privées ne sont pas activées.
+
+
+## Mise à jour — authentification Socket.IO et salles privées (2026-12-28)
+
+Le temps réel refuse maintenant les connexions Socket.IO sans jeton d'accès JWT RS256 valide. Le jeton est transmis dans les données d'authentification Socket.IO (`handshake.auth.token`), pas dans l'URL. Le serveur vérifie la signature, l'algorithme, l'émetteur, l'audience et le sujet UUID avant d'accepter la connexion.
+
+L'événement `conversation:join` valide le format UUID puis vérifie dans PostgreSQL que l'utilisateur authentifié est membre de la conversation avant de rejoindre la salle correspondante. `conversation:leave` permet de quitter une salle. Une indisponibilité de la base ou une absence d'appartenance refuse l'accès.
+
+Cette étape sécurise la porte d'entrée et l'autorisation des salles ; elle ne signifie pas que les messages sont déjà diffusés en temps réel. Aucun événement privé de message, de présence ou de saisie n'est encore émis et l'interface n'a pas encore été raccordée à ces événements. Les tests de contrat incluent maintenant la validation d'un jeton RS256 et le contrôle de l'autorisation des salles.
