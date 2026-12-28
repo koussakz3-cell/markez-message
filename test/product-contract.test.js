@@ -88,3 +88,10 @@ test('HTTP et Socket.IO partagent la même politique CORS', () => {
   assert.match(app, /cors\(createCorsOptions\(\)\)/);
   assert.match(realtime, /cors: createCorsOptions\(\)/);
 });
+
+
+test('une origine CORS interdite reçoit un refus explicite', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.match(app, /err\.message === 'ORIGIN_NOT_ALLOWED'/);
+  assert.match(app, /res\.status\(403\)\.json\(\{ error: 'CORS_ORIGIN_FORBIDDEN' \}\)/);
+});
