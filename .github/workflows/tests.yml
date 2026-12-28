@@ -31,6 +31,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Install Node.js dependencies
+        run: npm install --no-audit --no-fund
       - name: Run product contract tests
         run: npm test
       - name: Install PostgreSQL client
