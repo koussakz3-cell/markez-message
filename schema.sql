@@ -17,3 +17,19 @@ CREATE INDEX IF NOT EXISTS messages_conversation_created_idx
 -- Add users, profiles (maximum 3 per account), conversation_members,
 -- delivery_receipts, devices, subscriptions, payment_events and audit_events.
 -- Enforce conversation membership with server-side authorization and DB constraints.
+
+-- Explicit conversation membership is required before a message can be accepted.
+-- This table intentionally has no foreign key to accounts/conversations yet:
+-- those core tables are not implemented in this starter and must be migrated
+-- without destroying existing message data.
+CREATE TABLE IF NOT EXISTS conversation_members (
+  conversation_id UUID NOT NULL,
+  user_id UUID NOT NULL,
+  role TEXT NOT NULL DEFAULT 'member'
+    CHECK (role IN ('member', 'admin')),
+  joined_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (conversation_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS conversation_members_user_idx
+  ON conversation_members (user_id, conversation_id);
