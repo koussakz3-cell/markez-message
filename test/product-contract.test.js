@@ -68,3 +68,23 @@ test('le modèle de configuration ne contient aucun secret réel', () => {
   assert.match(env, /^JWT_AUDIENCE=$/m);
   assert.match(env, /^DATABASE_URL=postgresql:\/\/USER:PASSWORD@HOST:/m);
 });
+
+test('la politique CORS autorise les origines configurées et les clients sans Origin', () => {
+  const { getAllowedOrigins, isOriginAllowed } = require('../cors-policy');
+  assert.deepEqual(getAllowedOrigins('https://app.example, http://localhost:3000 ,'), [
+    'https://app.example',
+    'http://localhost:3000'
+  ]);
+  const allowed = getAllowedOrigins('https://app.example,http://localhost:3000');
+  assert.equal(isOriginAllowed('https://app.example', allowed), true);
+  assert.equal(isOriginAllowed('http://localhost:3000', allowed), true);
+  assert.equal(isOriginAllowed(undefined, allowed), true);
+  assert.equal(isOriginAllowed('https://untrusted.example', allowed), false);
+});
+
+test('HTTP et Socket.IO partagent la même politique CORS', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const realtime = fs.readFileSync(path.join(root, 'realtime.js'), 'utf8');
+  assert.match(app, /cors\(createCorsOptions\(\)\)/);
+  assert.match(realtime, /cors: createCorsOptions\(\)/);
+});
