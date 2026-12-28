@@ -10,6 +10,8 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 test('conserve l’identité de marque MARKEZ MESSAGE', () => {
   assert.match(html, /<title>MARKEZ MESSAGE<\/title>/);
   assert.match(html, /--head:#071B3A/);
+  assert.match(html, /--green:#00c896/);
+  assert.match(html, /--bg:#071b25/);
   assert.match(html, /MESSAGE • CONNECT • SHARE/);
 });
 
@@ -40,4 +42,11 @@ test('le sujet du JWT doit être un UUID', () => {
   const auth = fs.readFileSync(path.join(__dirname, '..', 'require-auth.js'), 'utf8');
   assert.match(auth, /NOT a string|typeof payload\.sub/);
   assert.match(auth, /INVALID_TOKEN/);
+});
+
+test('refuse la réutilisation d’un identifiant client avec un contenu différent', () => {
+  const messages = fs.readFileSync(path.join(__dirname, '..', 'messages.js'), 'utf8');
+  assert.match(messages, /WHERE messages\.conversation_id = EXCLUDED\.conversation_id/);
+  assert.match(messages, /AND messages\.body = EXCLUDED\.body/);
+  assert.match(messages, /CLIENT_MESSAGE_ID_CONFLICT/);
 });
