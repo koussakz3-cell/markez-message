@@ -259,3 +259,27 @@ test('le frontend envoie les accusés authentifiés et actualise les états depu
   assert.match(html, /sendMessageReceipt\(incoming,'read'\)/);
   assert.match(html, /function readNow\(c\)[\s\S]*?receiptReadSent/);
 });
+
+
+test('la suppression pour tous est authentifiée, limitée à un message direct de son auteur et non destructive', () => {
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
+  const schema = fs.readFileSync(path.join(root, 'schema.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'migrations', '003_message_soft_delete.sql'), 'utf8');
+  const conversations = fs.readFileSync(path.join(root, 'conversations.js'), 'utf8');
+  assert.match(messages, /router\.post\('\/:id\/delete', requireAuth/);
+  assert.match(messages, /c\.kind = 'direct'/);
+  assert.match(messages, /m\.sender_user_id = \$2/);
+  assert.match(messages, /interval '1 hour'/);
+  assert.match(messages, /SET deleted_at = COALESCE/);
+  assert.match(schema, /deleted_at TIMESTAMPTZ/);
+  assert.match(migration, /ALTER TABLE messages ADD COLUMN IF NOT EXISTS deleted_at/);
+  assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
+  assert.match(conversations, /AS deleted, status, created_at/);
+});
+
+test('le menu de message utilise la suppression authentifiée et synchronise le marqueur supprimé', () => {
+  assert.match(html, /\/api\/messages\/.*\/delete/);
+  assert.match(html, /m\.serverId&&!m\.del/);
+  assert.match(html, /if\(x\.deleted\)\{local\.del=true;local\.text='';\}/);
+  assert.match(html, /del:\!\!x\.deleted/);
+});
