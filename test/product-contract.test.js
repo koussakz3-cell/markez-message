@@ -253,7 +253,7 @@ test('les accusés sont individuels, authentifiés et réservés aux destinatair
 
 test('le frontend envoie les accusés authentifiés et actualise les états depuis le serveur', () => {
   assert.match(html, /function sendMessageReceipt\(m,status\)/);
-  assert.match(html, /\/api\/messages\/\+encodeURIComponent\(m\.serverId\)\+'\/receipt'/);
+  assert.ok(html.includes("api('/api/messages/'+encodeURIComponent(m.serverId)+'/receipt'"));
   assert.match(html, /status==='read'\?'rd':x\.status==='delivered'\?'dl':'accepted'/);
   assert.match(html, /sendMessageReceipt\(incoming,'delivered'\)/);
   assert.match(html, /sendMessageReceipt\(incoming,'read'\)/);
