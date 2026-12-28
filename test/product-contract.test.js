@@ -183,21 +183,25 @@ test('les routes de compte existent et ne stockent pas les jetons de renouvellem
   assert.ok(auth.includes('refresh_token_hash'));
   assert.ok(auth.includes('crypto.randomBytes(48)'));
   assert.ok(auth.includes('scrypt'));
-  assert.doesNotMatch(auth, /INSERT INTO refresh_sessions[^;]*refresh_token\\s*[,)]/i);
+  assert.doesNotMatch(auth, /INSERT INTO refresh_sessions[^;]*refresh_token\s*[,)]/i);
 });
 
 test('les sessions frontend conservent et renouvellent le jeton de renouvellement', () => {
-  assert.match(html, /refreshTokenMemory=j\\.refreshToken/);
-  assert.match(html, /refreshToken:refreshTokenMemory/);
-  assert.match(html, /S\\.acc\\.token=j\\.token;refreshTokenMemory=j\\.refreshToken/);
-  assert.doesNotMatch(html, /S\\.acc=\\{[^}]*refreshToken/);
+  assert.ok(html.includes('refreshTokenMemory=j.refreshToken'));
+  assert.ok(html.includes('refreshToken:refreshTokenMemory'));
+  assert.ok(html.includes('S.acc.token=j.token;refreshTokenMemory=j.refreshToken'));
+  assert.doesNotMatch(html, /S\.acc=\{[^}]*refreshToken/);
   assert.match(html, /Mot de passe : 8 caractères minimum/);
 });
 
 test('les mots de passe utilisent scrypt et une comparaison constante', async () => {
   const { hashPassword, verifyPassword } = require('../auth');
   const encoded = await hashPassword('mot-de-passe-test-123');
-  assert.match(encoded, /^scrypt\\$16384\\$8\\$1\\$/);
+  assert.ok(encoded.startsWith('scrypt$16384$8$1
+  assert.equal(await verifyPassword('mot-de-passe-test-123', encoded), true);
+  assert.equal(await verifyPassword('mauvais-mot-de-passe', encoded), false);
+});
+));
   assert.equal(await verifyPassword('mot-de-passe-test-123', encoded), true);
   assert.equal(await verifyPassword('mauvais-mot-de-passe', encoded), false);
 });
