@@ -114,4 +114,4 @@ Ne pas demander ni transmettre de mot de passe, clé privée ou URL de base de d
 - les tests automatisés existants sont des tests de contrat/statique, pas des tests d'intégration PostgreSQL ;
 - aucun déploiement ni test entre deux téléphones n'est déclaré.
 
-La prochaine étape technique après cette procédure est de préparer une première migration additive sur une base jetable, puis de l'exécuter et de la vérifier avec de vrais tests PostgreSQL avant d'envisager une préproduction.
+La prochaine étape technique est de versionner une migration additive dédiée et d'ajouter des tests d'intégration PostgreSQL couvrant les contraintes et les accès avant d'envisager une préproduction.
