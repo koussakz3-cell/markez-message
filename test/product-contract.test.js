@@ -309,3 +309,10 @@ test('l’historique des conversations renvoie les réactions enregistrées pour
   assert.match(conversations, /AS reactions/);
   assert.match(conversations, /WHERE r\.message_id = m\.id/);
 });
+
+
+test('le frontend restaure les réactions depuis chaque synchronisation de conversation', () => {
+  assert.match(html, /if\(x\.reactions\)local\.rx=x\.reactions/);
+  assert.match(html, /rx:x\.reactions\|\|\{\}/);
+  assert.match(html, /function rxHtml\(m\)/);
+});
