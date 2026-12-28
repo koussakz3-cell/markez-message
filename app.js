@@ -7,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 const healthRoutes = require('./health');
 const messageRoutes = require('./messages');
 const authRoutes = require('./auth').router;
+const conversationRoutes = require('./conversations');
 const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
@@ -28,6 +29,7 @@ app.use('/api/register', authLimiter);
 app.use('/api/login', authLimiter);
 app.use('/api', authRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/conversations', conversationRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'NOT_FOUND' });
