@@ -110,3 +110,33 @@ test('documente les incompatibilités actuelles sans simuler une API fonctionnel
   assert.match(audit, /POST \/api\/register/);
   assert.match(audit, /POST \/api\/login/);
 });
+
+
+test('le schéma SQL conserve les contraintes de base des messages et des membres', () => {
+  const schema = fs.readFileSync(path.join(root, 'schema.sql'), 'utf8');
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS messages/);
+  assert.match(schema, /UNIQUE \(sender_user_id, client_message_id\)/);
+  assert.match(schema, /'accepted_by_server', 'delivered', 'read'/);
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS conversation_members/);
+  assert.match(schema, /PRIMARY KEY \(conversation_id, user_id\)/);
+  assert.match(schema, /CHECK \(role IN \('member', 'admin'\)\)/);
+  assert.match(schema, /messages_conversation_created_idx/);
+});
+
+test('la procédure de migration interdit les opérations destructives improvisées', () => {
+  const runbook = fs.readFileSync(path.join(root, 'MIGRATION_RUNBOOK.md'), 'utf8');
+  assert.match(runbook, /base jetable/);
+  assert.match(runbook, /sauvegarde.*restaur/i);
+  assert.match(runbook, /aucune commande de migration n'est exécutée/i);
+  assert.match(runbook, /validation humaine requise/i);
+  assert.match(runbook, /Ne jamais supprimer une table ou une colonne/i);
+  assert.match(runbook, /aucune migration versionnée n'a été appliquée/i);
+});
+
+test('la conception des comptes ne se présente pas comme une migration exécutée', () => {
+  const design = fs.readFileSync(path.join(root, 'ACCOUNT_CONVERSATION_DESIGN.md'), 'utf8');
+  assert.match(design, /document de conception uniquement/);
+  assert.match(design, /maximum produit de trois profils/);
+  assert.match(design, /jetons de renouvellement.*hachage/i);
+  assert.match(design, /Aucune migration distante/i);
+});
