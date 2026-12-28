@@ -29,6 +29,10 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
+  if (err.message === 'ORIGIN_NOT_ALLOWED') {
+    return res.status(403).json({ error: 'CORS_ORIGIN_FORBIDDEN' });
+  }
+
   console.error(err);
   res.status(err.status || 500).json({
     error: process.env.NODE_ENV === 'production'
