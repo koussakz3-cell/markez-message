@@ -193,7 +193,7 @@ La branche de travail contient maintenant un premier raccordement de la messager
 ### Limites restantes — ne pas annoncer une messagerie complète
 
 - Les accusés authentifiés de livraison et de lecture ne sont pas encore implémentés dans le nouveau modèle.
-- Les conversations de groupe sont créables par l'API, mais l'envoi et la synchronisation de groupe ne sont pas encore raccordés dans l'interface.
+- La création de groupes, l'envoi de texte et la synchronisation de leur historique sont maintenant raccordés à l'API. Les pièces jointes et les accusés de livraison/lecture restent absents.
 - Les pièces jointes, notes vocales, appels, statuts, communautés, fil social, paiements, présence et saisie en temps réel utilisent encore d'anciens contrats API ou ne sont pas disponibles côté backend.
 - La synchronisation est périodique, pas instantanée.
 - Les jetons de renouvellement ne sont pas conservés après fermeture/rechargement de la page ; une reconnexion peut être nécessaire.
