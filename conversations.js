@@ -59,7 +59,6 @@ router.post('/direct', requireAuth, async (req, res, next) => {
   const parsed = directSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'INVALID_PHONE' });
   if (unavailable(res)) return;
-  if (parsed.data.phone === req.user.phone) return res.status(400).json({ error: 'CANNOT_CHAT_WITH_SELF' });
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -69,6 +68,10 @@ router.post('/direct', requireAuth, async (req, res, next) => {
       return res.status(404).json({ error: 'ACCOUNT_NOT_FOUND' });
     }
     const otherId = found.rows[0].id;
+    if (otherId === req.user.id) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'CANNOT_CHAT_WITH_SELF' });
+    }
     const ids = [req.user.id, otherId].sort();
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [ids.join(':')]);
     const existing = await client.query(
