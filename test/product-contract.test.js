@@ -187,9 +187,10 @@ test('les routes de compte existent et ne stockent pas les jetons de renouvellem
 });
 
 test('les sessions frontend conservent et renouvellent le jeton de renouvellement', () => {
-  assert.match(html, /refreshToken:j\\.refreshToken/);
-  assert.match(html, /refreshToken:S\\.acc&&S\\.acc\\.refreshToken/);
-  assert.match(html, /S\\.acc\\.token=j\\.token;S\\.acc\\.refreshToken=j\\.refreshToken/);
+  assert.match(html, /refreshTokenMemory=j\\.refreshToken/);
+  assert.match(html, /refreshToken:refreshTokenMemory/);
+  assert.match(html, /S\\.acc\\.token=j\\.token;refreshTokenMemory=j\\.refreshToken/);
+  assert.doesNotMatch(html, /S\\.acc=\\{[^}]*refreshToken/);
   assert.match(html, /Mot de passe : 8 caractères minimum/);
 });
 
