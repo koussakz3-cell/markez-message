@@ -173,7 +173,7 @@ La comparaison directe du code frontend et des routes Express confirme plusieurs
 2. **Identité de conversation** : le frontend identifie actuellement le destinataire principalement par numéro de téléphone ou identifiant de groupe local. Le backend exige un identifiant UUID de conversation et vérifie une ligne correspondante dans `conversation_members`. Il manque donc le mécanisme serveur sécurisé qui résout un destinataire autorisé en conversation et provisionne ses membres.
 3. **Inscription et connexion** : le frontend appelle `POST /api/register` et `POST /api/login`, puis attend un jeton et des informations de compte. Ces routes n'existent pas. Le middleware backend vérifie seulement des JWT RS256 déjà émis.
 4. **Synchronisation et accusés** : le frontend attend `/api/sync`, `/api/events`, `/api/ack` et `/api/read`. Ces routes ne sont pas montées. Aucun accusé de livraison ou de lecture ne peut donc être garanti.
-5. **Temps réel** : l'EventSource transmet actuellement le jeton dans la query string. Ce mécanisme ne doit pas être branché tel quel ; une méthode d'authentification SSE plus sûre doit être décidée avant l'implémentation.
+5. **Temps réel** : Socket.IO transmet le jeton via les données d'authentification de la connexion, sans l'inclure dans la query string.
 
 ### Décision de compatibilité
 
