@@ -59,4 +59,87 @@ router.post('/', requireAuth, async (req, res, next) => {
   }
 });
 
+
+const receiptSchema = z.object({
+  status: z.enum(['delivered', 'read'])
+});
+
+router.post('/:id/receipt', requireAuth, async (req, res, next) => {
+  try {
+    if (!z.string().uuid().safeParse(req.params.id).success) {
+      return res.status(400).json({ error: 'INVALID_MESSAGE_ID' });
+    }
+    const parsed = receiptSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'INVALID_RECEIPT_STATUS' });
+    if (!isDatabaseAvailable()) {
+      return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
+    }
+
+    // A recipient can acknowledge only a message in one of their conversations.
+    // The sender cannot acknowledge their own message as delivered/read.
+    const receipt = await pool.query(
+      `INSERT INTO message_receipts
+         (message_id, recipient_user_id, delivered_at, read_at)
+       SELECT m.id, $2, now(),
+              CASE WHEN $3 = 'read' THEN now() ELSE NULL END
+       FROM messages m
+       JOIN conversation_members cm
+         ON cm.conversation_id = m.conversation_id
+        AND cm.user_id = $2
+       WHERE m.id = $1 AND m.sender_user_id <> $2
+       ON CONFLICT (message_id, recipient_user_id)
+       DO UPDATE SET
+         delivered_at = COALESCE(message_receipts.delivered_at, EXCLUDED.delivered_at),
+         read_at = COALESCE(message_receipts.read_at, EXCLUDED.read_at)
+       RETURNING message_id, delivered_at, read_at`,
+      [req.params.id, req.user.id, parsed.data.status]
+    );
+    if (!receipt.rowCount) return res.status(404).json({ error: 'MESSAGE_NOT_AVAILABLE' });
+
+    // For group conversations, advance the message status only when every
+    // other current member has provided the corresponding receipt.
+    const updated = await pool.query(
+      `UPDATE messages m
+       SET status = CASE
+         WHEN EXISTS (
+           SELECT 1 FROM conversation_members cm
+           WHERE cm.conversation_id = m.conversation_id
+             AND cm.user_id <> m.sender_user_id
+         ) AND NOT EXISTS (
+           SELECT 1 FROM conversation_members cm
+           LEFT JOIN message_receipts mr
+             ON mr.message_id = m.id AND mr.recipient_user_id = cm.user_id
+           WHERE cm.conversation_id = m.conversation_id
+             AND cm.user_id <> m.sender_user_id
+             AND mr.read_at IS NULL
+         ) THEN 'read'
+         WHEN EXISTS (
+           SELECT 1 FROM conversation_members cm
+           WHERE cm.conversation_id = m.conversation_id
+             AND cm.user_id <> m.sender_user_id
+         ) AND NOT EXISTS (
+           SELECT 1 FROM conversation_members cm
+           LEFT JOIN message_receipts mr
+             ON mr.message_id = m.id AND mr.recipient_user_id = cm.user_id
+           WHERE cm.conversation_id = m.conversation_id
+             AND cm.user_id <> m.sender_user_id
+             AND mr.delivered_at IS NULL
+         ) THEN 'delivered'
+         ELSE 'accepted_by_server'
+       END
+       WHERE m.id = $1
+       RETURNING status`,
+      [req.params.id]
+    );
+
+    res.json({
+      messageId: req.params.id,
+      receipt: receipt.rows[0],
+      status: updated.rows[0].status
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 module.exports = router;
