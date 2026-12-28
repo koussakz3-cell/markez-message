@@ -27,3 +27,17 @@ test('applique les durées de messages vocaux annoncées', () => {
 test('n’expose plus la fonctionnalité de connexion mémorisée', () => {
   assert.doesNotMatch(html, /connexion mémorisée/i);
 });
+
+test('le backend exige une appartenance à la conversation', () => {
+  const schema = fs.readFileSync(path.join(__dirname, '..', 'schema.sql'), 'utf8');
+  const messages = fs.readFileSync(path.join(__dirname, '..', 'messages.js'), 'utf8');
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS conversation_members/);
+  assert.match(messages, /FROM conversation_members/);
+  assert.match(messages, /NOT_CONVERSATION_MEMBER/);
+});
+
+test('le sujet du JWT doit être un UUID', () => {
+  const auth = fs.readFileSync(path.join(__dirname, '..', 'require-auth.js'), 'utf8');
+  assert.match(auth, /NOT a string|typeof payload\.sub/);
+  assert.match(auth, /INVALID_TOKEN/);
+});
