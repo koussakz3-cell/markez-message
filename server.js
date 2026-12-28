@@ -12,7 +12,6 @@ const HOST = process.env.HOST || '0.0.0.0';
 
 async function start() {
   // La base de données est facultative au démarrage.
-  // Son absence ou son indisponibilité ne doit pas empêcher l'API de démarrer.
   try {
     const databaseReady = await checkDatabase();
     if (!databaseReady) {

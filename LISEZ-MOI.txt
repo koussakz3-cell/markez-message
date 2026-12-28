@@ -1,18 +1,10 @@
-MARKEZ MESSAGE — correctif de démarrage sans PostgreSQL
+MARKEZ MESSAGE — correctif de démarrage sans base obligatoire
 
-Fichiers à remplacer à la racine du dépôt GitHub :
-- server.js
-- database.js
-- health.js
-- messages.js
+IMPORTANT : ce ZIP contient uniquement server.js, database.js, health.js et messages.js.
+Il ne contient PAS app.js, realtime.js, require-auth.js, schema.sql ni les autres fichiers du projet.
 
-Ne supprime pas les autres fichiers. Ne téléverse pas ce dossier dans un sous-dossier du dépôt : ouvre-le et téléverse les quatre fichiers à la racine, en remplaçant les fichiers du même nom.
+Ne remplacez pas tout le dépôt. Ne téléversez ces fichiers qu'après avoir vérifié que les exports et routes de votre version actuelle sont compatibles.
 
-Comportement :
-- Sans DATABASE_URL : le serveur démarre en mode limité.
-- Avec DATABASE_URL valide : le serveur démarre et la base est vérifiée.
-- Si la base est absente ou inaccessible : le serveur reste démarré, mais l'enregistrement des messages répond HTTP 503 DATABASE_UNAVAILABLE.
-- GET /api/health indique database=connected ou database=unavailable.
+Le serveur tente de démarrer même si DATABASE_URL est absent ou si la base est indisponible. Dans ce cas, l'API fonctionne en mode limité et l'enregistrement des messages renvoie DATABASE_UNAVAILABLE. Ce correctif ne rend donc pas la messagerie pleinement opérationnelle sans base connectée.
 
-Ce correctif ne crée pas de stockage permanent local et ne rend pas l'envoi de messages opérationnel sans base de données.
-Aucun secret ni DATABASE_URL n'est nécessaire pour ce mode de démarrage.
+Le code a été vérifié syntaxiquement, mais n'a pas été testé en intégration sur SnapDeploy.

@@ -14,10 +14,7 @@ const messageSchema = z.object({
 router.post('/', requireAuth, async (req, res, next) => {
   try {
     const parsed = messageSchema.safeParse(req.body);
-
-    if (!parsed.success) {
-      return res.status(400).json({ error: 'INVALID_MESSAGE' });
-    }
+    if (!parsed.success) return res.status(400).json({ error: 'INVALID_MESSAGE' });
 
     if (!isDatabaseAvailable()) {
       return res.status(503).json({
@@ -27,7 +24,6 @@ router.post('/', requireAuth, async (req, res, next) => {
     }
 
     const { conversationId, clientMessageId, body } = parsed.data;
-
     const result = await pool.query(
       `INSERT INTO messages
        (conversation_id, sender_user_id, client_message_id, body, status)
@@ -38,10 +34,7 @@ router.post('/', requireAuth, async (req, res, next) => {
       [conversationId, req.user.id, clientMessageId, body]
     );
 
-    res.status(201).json({
-      message: result.rows[0],
-      statusMeaning: 'accepted_by_server'
-    });
+    res.status(201).json({ message: result.rows[0], statusMeaning: 'accepted_by_server' });
   } catch (error) {
     next(error);
   }
