@@ -169,3 +169,33 @@ test('la migration 001 est additive et contient les fondations de comptes', () =
   assert.match(migration, /COMMIT;\s*$/);
   assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
 });
+
+
+test('les routes de compte existent et ne stockent pas les jetons de renouvellement en clair', () => {
+  const auth = fs.readFileSync(path.join(root, 'auth.js'), 'utf8');
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.match(app, /app\\.use\\('\/api', authRoutes\\)/);
+  assert.match(auth, /router\\.post\\('\/register'/);
+  assert.match(auth, /router\\.post\\('\/login'/);
+  assert.match(auth, /router\\.post\\('\/refresh'/);
+  assert.match(auth, /router\\.post\\('\/logout'/);
+  assert.match(auth, /refresh_token_hash/);
+  assert.match(auth, /crypto\\.randomBytes\\(48\\)/);
+  assert.match(auth, /scrypt/);
+  assert.doesNotMatch(auth, /INSERT INTO refresh_sessions[^;]*refresh_token\\s*[,)]/i);
+});
+
+test('les sessions frontend conservent et renouvellent le jeton de renouvellement', () => {
+  assert.match(html, /refreshToken:j\\.refreshToken/);
+  assert.match(html, /refreshToken:S\\.acc&&S\\.acc\\.refreshToken/);
+  assert.match(html, /S\\.acc\\.token=j\\.token;S\\.acc\\.refreshToken=j\\.refreshToken/);
+  assert.match(html, /Mot de passe : 8 caractères minimum/);
+});
+
+test('les mots de passe utilisent scrypt et une comparaison constante', async () => {
+  const { hashPassword, verifyPassword } = require('../auth');
+  const encoded = await hashPassword('mot-de-passe-test-123');
+  assert.match(encoded, /^scrypt\\$16384\\$8\\$1\\$/);
+  assert.equal(await verifyPassword('mot-de-passe-test-123', encoded), true);
+  assert.equal(await verifyPassword('mauvais-mot-de-passe', encoded), false);
+});
