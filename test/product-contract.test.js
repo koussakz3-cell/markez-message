@@ -140,3 +140,17 @@ test('la conception des comptes ne se présente pas comme une migration exécut�
   assert.match(design, /jetons d'actualisation sont aléatoires, stockés uniquement sous forme de hachage/i);
   assert.match(design, /Aucune migration distante/i);
 });
+
+test('le schéma définit les fondations comptes, profils, conversations et sessions', () => {
+  const schema = fs.readFileSync(path.join(root, 'schema.sql'), 'utf8');
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS accounts/);
+  assert.match(schema, /phone_e164 TEXT NOT NULL UNIQUE/);
+  assert.match(schema, /password_hash TEXT NOT NULL/);
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS profiles/);
+  assert.match(schema, /CREATE OR REPLACE FUNCTION enforce_max_three_profiles/);
+  assert.match(schema, /CREATE TRIGGER profiles_max_three/);
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS conversations/);
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS refresh_sessions/);
+  assert.match(schema, /refresh_token_hash TEXT NOT NULL UNIQUE/);
+  assert.doesNotMatch(schema, /refresh_token TEXT NOT NULL/i);
+});
