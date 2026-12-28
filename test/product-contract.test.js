@@ -175,14 +175,14 @@ test('la migration 001 est additive et contient les fondations de comptes', () =
 test('les routes de compte existent et ne stockent pas les jetons de renouvellement en clair', () => {
   const auth = fs.readFileSync(path.join(root, 'auth.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-  assert.match(app, /app\\.use\\('\/api', authRoutes\\)/);
-  assert.match(auth, /router\\.post\\('\/register'/);
-  assert.match(auth, /router\\.post\\('\/login'/);
-  assert.match(auth, /router\\.post\\('\/refresh'/);
-  assert.match(auth, /router\\.post\\('\/logout'/);
-  assert.match(auth, /refresh_token_hash/);
-  assert.match(auth, /crypto\\.randomBytes\\(48\\)/);
-  assert.match(auth, /scrypt/);
+  assert.ok(app.includes("app.use('/api', authRoutes)"));
+  assert.ok(auth.includes("router.post('/register'"));
+  assert.ok(auth.includes("router.post('/login'"));
+  assert.ok(auth.includes("router.post('/refresh'"));
+  assert.ok(auth.includes("router.post('/logout'"));
+  assert.ok(auth.includes('refresh_token_hash'));
+  assert.ok(auth.includes('crypto.randomBytes(48)'));
+  assert.ok(auth.includes('scrypt'));
   assert.doesNotMatch(auth, /INSERT INTO refresh_sessions[^;]*refresh_token\\s*[,)]/i);
 });
 
