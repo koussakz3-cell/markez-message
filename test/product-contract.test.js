@@ -283,3 +283,20 @@ test('le menu de message utilise la suppression authentifiée et synchronise le 
   assert.match(html, /if\(x\.deleted\)\{local\.del=true;local\.text='';\}/);
   assert.match(html, /del:\!\!x\.deleted/);
 });
+
+
+test('les réactions sont authentifiées, limitées aux six emojis de l’interface et stockées par utilisateur', () => {
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
+  const schema = fs.readFileSync(path.join(root, 'schema.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'migrations', '004_message_reactions.sql'), 'utf8');
+  assert.match(messages, /router\.post\('\/react', requireAuth/);
+  assert.match(messages, /INVALID_REACTION/);
+  assert.match(messages, /JOIN conversation_members cm/);
+  assert.match(messages, /message_reactions/);
+  assert.match(messages, /ON CONFLICT \(message_id, user_id\)/);
+  assert.match(messages, /res\.json\(\{ messageId: sid, rx \}\)/);
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS message_reactions/);
+  assert.match(migration, /CREATE TABLE IF NOT EXISTS message_reactions/);
+  assert.match(migration, /PRIMARY KEY \(message_id, user_id\)/);
+  assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
+});
