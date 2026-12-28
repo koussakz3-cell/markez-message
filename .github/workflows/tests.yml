@@ -61,6 +61,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/003_message_soft_delete.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/003_message_soft_delete.sql
+      - name: Apply migration 004 for message reactions on disposable CI database
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/004_message_reactions.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/004_message_reactions.sql
       - name: Verify required tables and unique message retry constraint
         env:
           PGPASSWORD: markez_ci_only_password
@@ -88,6 +94,9 @@ jobs:
             END IF;
             IF to_regclass('public.message_receipts') IS NULL THEN
               RAISE EXCEPTION 'message_receipts table missing';
+            END IF;
+            IF to_regclass('public.message_reactions') IS NULL THEN
+              RAISE EXCEPTION 'message_reactions table missing';
             END IF;
             IF to_regclass('public.conversation_members') IS NULL THEN
               RAISE EXCEPTION 'conversation_members table missing';
