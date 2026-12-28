@@ -1,9 +1,10 @@
 'use strict';
 const { Server } = require('socket.io');
+const { createCorsOptions } = require('./cors-policy');
 
 function attachRealtime(httpServer) {
   const io = new Server(httpServer, {
-    cors: { origin: (process.env.CORS_ORIGINS || '').split(',').filter(Boolean) },
+    cors: createCorsOptions(),
     maxHttpBufferSize: 1e6,
     pingInterval: 25000,
     pingTimeout: 20000
