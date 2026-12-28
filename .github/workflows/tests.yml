@@ -49,11 +49,33 @@ jobs:
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -c "
           DO \$\$
           BEGIN
+            IF to_regclass('public.accounts') IS NULL THEN
+              RAISE EXCEPTION 'accounts table missing';
+            END IF;
+            IF to_regclass('public.profiles') IS NULL THEN
+              RAISE EXCEPTION 'profiles table missing';
+            END IF;
+            IF to_regclass('public.conversations') IS NULL THEN
+              RAISE EXCEPTION 'conversations table missing';
+            END IF;
+            IF to_regclass('public.refresh_sessions') IS NULL THEN
+              RAISE EXCEPTION 'refresh_sessions table missing';
+            END IF;
             IF to_regclass('public.messages') IS NULL THEN
               RAISE EXCEPTION 'messages table missing';
             END IF;
             IF to_regclass('public.conversation_members') IS NULL THEN
               RAISE EXCEPTION 'conversation_members table missing';
+            END IF;
+            IF to_regclass('public.conversation_members') IS NULL THEN
+              RAISE EXCEPTION 'conversation_members table missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_trigger
+              WHERE tgname = 'profiles_max_three'
+                AND NOT tgisinternal
+            ) THEN
+              RAISE EXCEPTION 'profile limit trigger missing';
             END IF;
             IF NOT EXISTS (
               SELECT 1 FROM pg_constraint
