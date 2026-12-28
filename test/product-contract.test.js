@@ -347,6 +347,18 @@ test('les demandes de renouvellement de session ont une limite dédiée', () => 
 });
 
 
+test('les nouveaux messages sont diffusés uniquement dans le salon autorisé et le client écoute le temps réel', () => {
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
+  const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+  assert.match(messages, /req\.app\.get\('realtime'\)/);
+  assert.match(messages, /realtime\.to\('conversation:' \+ conversationId\)\.emit\('message:new'/);
+  assert.match(server, /app\.set\('realtime', realtime\)/);
+  assert.match(html, /socket\.io\/socket\.io\.js/);
+  assert.match(html, /window\.io\(\{auth:\{token:S\.acc\.token\}/);
+  assert.match(html, /ES\.on\('message:new'/);
+  assert.match(html, /ES\.emit\('conversation:join'/);
+});
+
 test('Socket.IO exige un JWT RS256 valide et refuse les salles sans appartenance', () => {
   const crypto = require('node:crypto');
   const jwt = require('jsonwebtoken');
