@@ -46,7 +46,7 @@ Ce projet n'est pas prêt à recevoir de vrais utilisateurs. Il manque notamment
 - paiements via prestataire, vérification serveur des webhooks ;
 - sauvegardes chiffrées côté serveur, journalisation sans secrets et tests de sécurité.
 
-Les migrations 001 à 004 sont versionnées et testées sur une base PostgreSQL jetable par GitHub Actions. Elles ne sont **pas appliquées à une base de production**. Avant d'utiliser un vrai serveur, lire `MIGRATION_RUNBOOK.md` et `AUDIT_BACKEND.md`.
+Les messages texte sont diffusés par Socket.IO dans les salles privées après vérification de l'appartenance. Les migrations 001 à 004 sont versionnées et testées sur une base PostgreSQL jetable par GitHub Actions. Elles ne sont **pas appliquées à une base de production**. Avant d'utiliser un vrai serveur, lire `MIGRATION_RUNBOOK.md` et `AUDIT_BACKEND.md`.
 
 Ne jamais mettre `.env`, clés privées, mots de passe, jetons ou secrets dans GitHub.
 GitHub Pages ne peut pas exécuter ce serveur Node.js : il faut un hébergeur Node.js et une base PostgreSQL.
