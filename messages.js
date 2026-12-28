@@ -60,6 +60,39 @@ router.post('/', requireAuth, async (req, res, next) => {
 });
 
 
+router.post('/:id/delete', requireAuth, async (req, res, next) => {
+  try {
+    if (!z.string().uuid().safeParse(req.params.id).success) {
+      return res.status(400).json({ error: 'INVALID_MESSAGE_ID' });
+    }
+    if (!isDatabaseAvailable()) {
+      return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
+    }
+
+    // Preserve the existing product rule: only the sender may delete for
+    // everyone, in a direct conversation, within one hour of sending.
+    const result = await pool.query(
+      `UPDATE messages m
+       SET deleted_at = COALESCE(m.deleted_at, now()), body = ''
+       FROM conversations c
+       WHERE m.id = $1
+         AND c.id = m.conversation_id
+         AND c.kind = 'direct'
+         AND m.sender_user_id = $2
+         AND m.created_at >= now() - interval '1 hour'
+       RETURNING m.id, m.deleted_at`,
+      [req.params.id, req.user.id]
+    );
+    if (!result.rowCount) {
+      return res.status(404).json({ error: 'MESSAGE_NOT_DELETABLE' });
+    }
+    res.json({ messageId: result.rows[0].id, deleted: true, deletedAt: result.rows[0].deleted_at });
+  } catch (error) {
+    next(error);
+  }
+});
+
+
 const receiptSchema = z.object({
   status: z.enum(['delivered', 'read'])
 });
