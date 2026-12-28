@@ -50,3 +50,8 @@ Les migrations 001 à 004 sont versionnées et testées sur une base PostgreSQL 
 
 Ne jamais mettre `.env`, clés privées, mots de passe, jetons ou secrets dans GitHub.
 GitHub Pages ne peut pas exécuter ce serveur Node.js : il faut un hébergeur Node.js et une base PostgreSQL.
+
+
+## Déploiement Docker
+
+Une configuration de lancement avec PostgreSQL est disponible dans `compose.yaml`. Lire d'abord [DEPLOYMENT.md](DEPLOYMENT.md) : elle décrit les secrets, les migrations sur volume neuf, HTTPS et les limites qui restent avant la production. Ne pas lancer le service public avec les valeurs d'exemple.
