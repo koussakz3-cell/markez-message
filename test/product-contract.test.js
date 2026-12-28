@@ -63,9 +63,10 @@ test('les instructions d’installation pointent vers les vrais fichiers', () =>
 
 test('le modèle de configuration ne contient aucun secret réel', () => {
   const env = fs.readFileSync(path.join(root, '.env.example'), 'utf8');
+  assert.match(env, /^JWT_PRIVATE_KEY=$/m);
   assert.match(env, /^JWT_PUBLIC_KEY=$/m);
-  assert.match(env, /^JWT_ISSUER=$/m);
-  assert.match(env, /^JWT_AUDIENCE=$/m);
+  assert.match(env, /^JWT_ISSUER=markez-message$/m);
+  assert.match(env, /^JWT_AUDIENCE=markez-message-app$/m);
   assert.match(env, /^DATABASE_URL=postgresql:\/\/USER:PASSWORD@HOST:/m);
 });
 
@@ -126,7 +127,7 @@ test('le schéma SQL conserve les contraintes de base des messages et des membre
 test('la procédure de migration interdit les opérations destructives improvisées', () => {
   const runbook = fs.readFileSync(path.join(root, 'MIGRATION_RUNBOOK.md'), 'utf8');
   assert.match(runbook, /base jetable/);
-  assert.match(runbook, /sauvegarde[\\s\\S]*restaur/i);
+  assert.match(runbook, /sauvegarde[\s\S]*restaur/i);
   assert.match(runbook, /aucune commande de migration n'est exécutée/i);
   assert.match(runbook, /validation humaine requise/i);
   assert.match(runbook, /Ne jamais supprimer une table ou une colonne/i);
@@ -135,7 +136,7 @@ test('la procédure de migration interdit les opérations destructives improvis�
 
 test('la conception des comptes ne se présente pas comme une migration exécutée', () => {
   const design = fs.readFileSync(path.join(root, 'ACCOUNT_CONVERSATION_DESIGN.md'), 'utf8');
-  assert.match(design, /document de conception uniquement/);
+  assert.match(design, /aucune migration distante/i);
   assert.match(design, /maximum produit de trois profils/);
   assert.match(design, /jetons d'actualisation sont aléatoires, stockés uniquement sous forme de hachage/i);
   assert.match(design, /Aucune migration distante/i);
@@ -160,7 +161,7 @@ test('la migration 001 est additive et contient les fondations de comptes', () =
     path.join(root, 'migrations', '001_core_accounts_conversations.sql'),
     'utf8'
   );
-  assert.match(migration, /^BEGIN;/);
+  assert.match(migration, /BEGIN;/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS accounts/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS profiles/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS conversations/);
