@@ -1,0 +1,21 @@
+name: MARKEZ MESSAGE checks
+
+on:
+  push:
+    branches:
+      - main
+      - markez-message-work-2026-12-28
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run product contract tests
+        run: npm test
