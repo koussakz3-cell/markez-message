@@ -60,6 +60,63 @@ router.post('/', requireAuth, async (req, res, next) => {
 });
 
 
+
+const reactionSchema = z.object({
+  sid: z.string().uuid(),
+  e: z.enum(['👍', '❤️', '😂', '😮', '😢', '🙏'])
+});
+
+router.post('/react', requireAuth, async (req, res, next) => {
+  try {
+    const parsed = reactionSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'INVALID_REACTION' });
+    if (!isDatabaseAvailable()) return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
+
+    const { sid, e } = parsed.data;
+    const membership = await pool.query(
+      `SELECT m.id
+       FROM messages m
+       JOIN conversation_members cm
+         ON cm.conversation_id = m.conversation_id
+        AND cm.user_id = $2
+       WHERE m.id = $1 AND m.deleted_at IS NULL`,
+      [sid, req.user.id]
+    );
+    if (!membership.rowCount) return res.status(404).json({ error: 'MESSAGE_NOT_AVAILABLE' });
+
+    // Une personne ne possède qu'une réaction par message.
+    // Retaper la même réaction la retire ; en choisir une autre la remplace.
+    const current = await pool.query(
+      'SELECT emoji FROM message_reactions WHERE message_id = $1 AND user_id = $2',
+      [sid, req.user.id]
+    );
+    if (current.rowCount && current.rows[0].emoji === e) {
+      await pool.query(
+        'DELETE FROM message_reactions WHERE message_id = $1 AND user_id = $2',
+        [sid, req.user.id]
+      );
+    } else {
+      await pool.query(
+        `INSERT INTO message_reactions (message_id, user_id, emoji)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (message_id, user_id)
+         DO UPDATE SET emoji = EXCLUDED.emoji, updated_at = now()`,
+        [sid, req.user.id, e]
+      );
+    }
+
+    const reactions = await pool.query(
+      'SELECT user_id, emoji FROM message_reactions WHERE message_id = $1 ORDER BY created_at',
+      [sid]
+    );
+    const rx = {};
+    reactions.rows.forEach(row => { rx[row.user_id] = row.emoji; });
+    res.json({ messageId: sid, rx });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post('/:id/delete', requireAuth, async (req, res, next) => {
   try {
     if (!z.string().uuid().safeParse(req.params.id).success) {
