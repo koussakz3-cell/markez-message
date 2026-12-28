@@ -74,7 +74,7 @@ Cette liste est un inventaire de chemins trouvés dans le frontend ; elle ne dé
 
 1. **Authentification** : aucun endpoint d'inscription/connexion/renouvellement n'est fourni dans le backend actuel. `require-auth.js` attend un JWT RS256 déjà émis par un service externe.
 2. **Autorisation des conversations** : `POST /api/messages` vérifie maintenant l'appartenance via `conversation_members`. Les autres routes privées du frontend ne sont pas encore implémentées ni protégées côté serveur.
-3. **Temps réel** : `realtime.js` n'authentifie pas les connexions Socket.IO et n'autorise aucune salle privée. Ne pas y diffuser de messages privés en l'état.
+3. **Temps réel** : les connexions Socket.IO sont authentifiées par JWT RS256, les salles vérifient l'appartenance PostgreSQL et les nouveaux messages sont diffusés dans la salle privée correspondante. Les essais sur deux appareils restent à faire.
 4. **Base de données** : `schema.sql` contient `messages` et `conversation_members`. Les tables comptes, profils, conversations et accusés de réception restent à concevoir ; les clés étrangères devront être ajoutées dans des migrations sûres après création des tables principales.
 5. **Accusés** : conserver strictement la sémantique produit :
    - en attente/échec local : le serveur n'a pas accepté le message ;
@@ -151,7 +151,7 @@ Limites : cette migration doit encore être appliquée à une base de test puis 
 - Une origine navigateur non listée est refusée.
 - Tests automatiques ajoutés pour la normalisation, l'autorisation/refus et l'utilisation partagée par HTTP et Socket.IO.
 
-La configuration de production devra contenir les origines exactes du frontend dans `CORS_ORIGINS`. Cette modification ne remplace pas l'authentification Socket.IO : aucun événement privé ni aucune salle de conversation ne doit être activé avant l'ajout de cette authentification et de l'autorisation des membres.
+La configuration de production devra contenir les origines exactes du frontend dans `CORS_ORIGINS`. L'authentification Socket.IO et l'autorisation des salles sont maintenant activées ; voir les mises à jour de fin de document.
 
 
 ## Contrôle CORS complémentaire
@@ -160,7 +160,7 @@ Le middleware HTTP renvoie maintenant un statut **403** avec le code `CORS_ORIGI
 
 ## Point de vigilance sur les jetons du temps réel
 
-Le frontend actuel place le jeton dans l'URL de l'EventSource (`/api/events?token=…`). Les jetons dans les URL peuvent se retrouver dans des journaux, outils de surveillance ou historiques intermédiaires. Avant d'implémenter cette route, privilégier un mécanisme d'authentification qui évite les jetons dans l'URL (par exemple un cookie sécurisé adapté au déploiement, ou une stratégie de connexion temps réel conçue pour les clients mobiles). Ne pas activer le flux actuel sans traiter ce risque.
+Une ancienne proposition EventSource plaçait le jeton dans l'URL. Elle n'est plus utilisée : le client actuel transmet le jeton dans `handshake.auth.token` via Socket.IO, sans le placer dans la query string.
 
 
 ## Vérification détaillée de compatibilité — 2026-12-28
@@ -229,7 +229,7 @@ Le backend expose maintenant `POST /api/messages/react`, authentifié, réservé
 
 Le dépôt comprend maintenant `Dockerfile`, `.dockerignore`, `compose.yaml` et `DEPLOYMENT.md`. Compose prévoit un PostgreSQL privé, un volume persistant, l'application web et les migrations 001 à 004 sur une base neuve. Ce fichier n'a pas été exécuté sur un hébergeur distant. Les clés RSA et le mot de passe PostgreSQL doivent être créés et fournis comme secrets sur l'hôte ; aucun secret n'est stocké dans GitHub.
 
-Le serveur sert maintenant la page web et ses ressources depuis la même origine. Cela ne signifie pas que les fonctionnalités médias, appels, paiements, communautés, fil social, notifications distantes ou temps réel privé sont terminées. Les routes Socket.IO privées ne sont pas activées.
+Le serveur sert la page web et ses ressources depuis la même origine. Les messages texte disposent d'une diffusion Socket.IO privée. Les accusés et réactions n'ont pas encore d'événements dédiés ; les fonctionnalités médias, appels, paiements, communautés, fil social et notifications distantes restent à terminer.
 
 
 ## Mise à jour — authentification Socket.IO et salles privées (2026-12-28)
@@ -238,7 +238,7 @@ Le temps réel refuse maintenant les connexions Socket.IO sans jeton d'accès JW
 
 L'événement `conversation:join` valide le format UUID puis vérifie dans PostgreSQL que l'utilisateur authentifié est membre de la conversation avant de rejoindre la salle correspondante. `conversation:leave` permet de quitter une salle. Une indisponibilité de la base ou une absence d'appartenance refuse l'accès.
 
-Cette étape sécurise la porte d'entrée et l'autorisation des salles ; elle ne signifie pas que les messages sont déjà diffusés en temps réel. Aucun événement privé de message, de présence ou de saisie n'est encore émis et l'interface n'a pas encore été raccordée à ces événements. Les tests de contrat incluent maintenant la validation d'un jeton RS256 et le contrôle de l'autorisation des salles.
+Cette étape sécurise la porte d'entrée et l'autorisation des salles. La diffusion des messages texte et le raccordement de l'interface sont décrits dans la mise à jour suivante. Les tests de contrat incluent maintenant la validation d'un jeton RS256 et le contrôle de l'autorisation des salles.
 
 
 ## Mise à jour — diffusion des messages en temps réel (2026-12-28)
