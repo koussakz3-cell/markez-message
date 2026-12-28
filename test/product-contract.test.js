@@ -130,7 +130,7 @@ test('la procédure de migration interdit les opérations destructives improvis�
   assert.match(runbook, /sauvegarde[\s\S]*restaur/i);
   assert.match(runbook, /aucune commande de migration n'est exécutée/i);
   assert.match(runbook, /validation humaine requise/i);
-  assert.match(runbook, /Ne jamais supprimer une table ou une colonne/i);
+  assert.match(runbook, /sans supprimer les tables existantes/i);
   assert.match(runbook, /aucune migration versionnée n'a été appliquée/i);
 });
 
