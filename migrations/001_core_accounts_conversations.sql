@@ -53,10 +53,13 @@ FOR EACH ROW EXECUTE FUNCTION enforce_max_three_profiles();
 CREATE TABLE IF NOT EXISTS conversations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   kind TEXT NOT NULL CHECK (kind IN ('direct', 'group')),
+  title TEXT CHECK (title IS NULL OR length(trim(title)) BETWEEN 1 AND 80),
   created_by UUID NOT NULL REFERENCES accounts(id),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE conversations ADD COLUMN IF NOT EXISTS title TEXT;
+
 CREATE INDEX IF NOT EXISTS conversations_updated_idx
   ON conversations(updated_at DESC);
 
