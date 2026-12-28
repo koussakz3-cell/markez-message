@@ -126,7 +126,7 @@ test('le schéma SQL conserve les contraintes de base des messages et des membre
 test('la procédure de migration interdit les opérations destructives improvisées', () => {
   const runbook = fs.readFileSync(path.join(root, 'MIGRATION_RUNBOOK.md'), 'utf8');
   assert.match(runbook, /base jetable/);
-  assert.match(runbook, /sauvegarde.*restaur/i);
+  assert.match(runbook, /sauvegarde[\\s\\S]*restaur/i);
   assert.match(runbook, /aucune commande de migration n'est exécutée/i);
   assert.match(runbook, /validation humaine requise/i);
   assert.match(runbook, /Ne jamais supprimer une table ou une colonne/i);
@@ -137,6 +137,6 @@ test('la conception des comptes ne se présente pas comme une migration exécut�
   const design = fs.readFileSync(path.join(root, 'ACCOUNT_CONVERSATION_DESIGN.md'), 'utf8');
   assert.match(design, /document de conception uniquement/);
   assert.match(design, /maximum produit de trois profils/);
-  assert.match(design, /jetons de renouvellement.*hachage/i);
+  assert.match(design, /jetons d'actualisation sont aléatoires, stockés uniquement sous forme de hachage/i);
   assert.match(design, /Aucune migration distante/i);
 });
