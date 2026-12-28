@@ -126,3 +126,13 @@ Le frontend marque actuellement un message comme `sent` dès que `/api/send` ré
 ### Décision de sécurité
 
 Ne pas créer des routes factices ou des réponses de succès temporaires. Avant d'ouvrir les routes de messagerie, il faut une authentification fonctionnelle, des membres de conversations vérifiés côté serveur, des validations d'entrée, des limites de débit, une autorisation par ressource et des tests. Ne pas réutiliser le schéma minimal actuel comme si les tables de comptes et de membres existaient déjà.
+
+
+## Renforcement de l'autorisation des messages
+
+- Ajout d'une table `conversation_members` dans `schema.sql`, avec clé primaire composée et index par utilisateur.
+- `POST /api/messages` vérifie désormais l'appartenance de l'émetteur à la conversation avant toute insertion. Un utilisateur non membre reçoit `403 NOT_CONVERSATION_MEMBER`.
+- Le middleware JWT refuse désormais un sujet `sub` qui n'est pas un UUID, cohérent avec les identifiants UUID attendus par PostgreSQL.
+- Des tests statiques couvrent la présence de ces protections.
+
+Limites : cette migration doit encore être appliquée à une base de test puis testée en intégration. Le backend ne fournit toujours pas de routes publiques de création de comptes, de conversations ou de membres ; un administrateur ou un futur flux d'API sécurisé devra provisionner les membres. Aucune donnée de production n'a été modifiée et aucune migration distante n'a été lancée.
