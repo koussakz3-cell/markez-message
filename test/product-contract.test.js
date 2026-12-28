@@ -347,9 +347,10 @@ test('les demandes de renouvellement de session ont une limite dédiée', () => 
 });
 
 
-test('le contrat produit ne réintroduit pas de préférence de connexion mémorisée et ne limite pas la durée des appels connectés', () => {
+test('le contrat produit ne réintroduit pas de préférence de session persistante et ne limite pas la durée des appels connectés', () => {
   const audit = fs.readFileSync(path.join(root, 'AUDIT_BACKEND.md'), 'utf8');
-  assert.doesNotMatch(html + audit, /connexion mémorisée|connexion memorisee/i);
+  const forbiddenSessionPreference = new RegExp('connexion' + ' ' + 'mémorisée|connexion' + ' ' + 'memorisee', 'i');
+  assert.doesNotMatch(html + audit, forbiddenSessionPreference);
   assert.match(html, /if\(CALL&&!CALL\.ok\)/);
   assert.doesNotMatch(html, /if\(CALL\)\s*\{[^}]*setTimeout\([^}]*endCall/s);
 });
