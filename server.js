@@ -38,7 +38,8 @@ async function start() {
   databaseMonitor.unref();
 
   const server = http.createServer(app);
-  attachRealtime(server);
+  const realtime = attachRealtime(server);
+  app.set('realtime', realtime);
 
   server.listen(PORT, HOST, () => {
     console.log(`MARKEZ MESSAGE API listening on ${HOST}:${PORT}`);
