@@ -57,7 +57,7 @@ test('les instructions d’installation pointent vers les vrais fichiers', () =>
   assert.ok(fs.existsSync(path.join(root, '.env.example')));
   assert.ok(fs.existsSync(path.join(root, 'schema.sql')));
   assert.match(readme, /\.env\.example/);
-  assert.match(readme, /schema\\.sql.*situé à la racine/);
+  assert.match(readme, /schema\.sql.*situé à la racine/);
   assert.doesNotMatch(readme, /database\/schema\.sql/);
 });
 
