@@ -197,11 +197,7 @@ test('les sessions frontend conservent et renouvellent le jeton de renouvellemen
 test('les mots de passe utilisent scrypt et une comparaison constante', async () => {
   const { hashPassword, verifyPassword } = require('../auth');
   const encoded = await hashPassword('mot-de-passe-test-123');
-  assert.ok(encoded.startsWith('scrypt$16384$8$1
-  assert.equal(await verifyPassword('mot-de-passe-test-123', encoded), true);
-  assert.equal(await verifyPassword('mauvais-mot-de-passe', encoded), false);
-});
-));
+  assert.ok(encoded.startsWith('scrypt$16384$8$1$'));
   assert.equal(await verifyPassword('mot-de-passe-test-123', encoded), true);
   assert.equal(await verifyPassword('mauvais-mot-de-passe', encoded), false);
 });
