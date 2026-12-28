@@ -6,15 +6,13 @@ const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const healthRoutes = require('./health');
 const messageRoutes = require('./messages');
+const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
 
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({
-  origin: (process.env.CORS_ORIGINS || '').split(',').filter(Boolean),
-  credentials: true
-}));
+app.use(cors(createCorsOptions()));
 app.use(express.json({ limit: '256kb' }));
 app.use(rateLimit({
   windowMs: 60_000,
