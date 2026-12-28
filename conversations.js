@@ -149,7 +149,7 @@ router.get('/:id/messages', requireAuth, async (req, res, next) => {
     );
     if (!membership.rowCount) return res.status(403).json({ error: 'NOT_CONVERSATION_MEMBER' });
     const result = await pool.query(
-      `SELECT id, sender_user_id, client_message_id, body, status, created_at
+      `SELECT id, sender_user_id, client_message_id, CASE WHEN deleted_at IS NULL THEN body ELSE '' END AS body, (deleted_at IS NOT NULL) AS deleted, status, created_at
        FROM messages WHERE conversation_id = $1
          AND ($2::timestamptz IS NULL OR created_at < $2)
        ORDER BY created_at DESC LIMIT 50`,
