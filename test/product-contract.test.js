@@ -233,3 +233,19 @@ test('le frontend utilise les routes authentifiées de conversation sans jeton d
   assert.ok(scripts.length);
   for (const script of scripts) new vm.Script(script[1]);
 });
+
+
+test('les accusés sont individuels, authentifiés et réservés aux destinataires', () => {
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
+  const schema = fs.readFileSync(path.join(root, 'schema.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'migrations', '002_message_receipts.sql'), 'utf8');
+  assert.match(messages, /router\.post\('\/:id\/receipt', requireAuth/);
+  assert.match(messages, /m\.sender_user_id <> \$2/);
+  assert.match(messages, /JOIN conversation_members cm/);
+  assert.match(messages, /INVALID_RECEIPT_STATUS/);
+  assert.match(messages, /NOT EXISTS/);
+  assert.match(schema, /CREATE TABLE IF NOT EXISTS message_receipts/);
+  assert.match(schema, /PRIMARY KEY \(message_id, recipient_user_id\)/);
+  assert.match(migration, /BEGIN;[\s\S]*CREATE TABLE IF NOT EXISTS message_receipts[\s\S]*COMMIT;/);
+  assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
+});
