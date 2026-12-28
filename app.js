@@ -26,8 +26,10 @@ app.use(rateLimit({
 
 app.use('/api/health', healthRoutes);
 const authLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false });
+const refreshLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false });
 app.use('/api/register', authLimiter);
 app.use('/api/login', authLimiter);
+app.use('/api/refresh', refreshLimiter);
 app.use('/api', authRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/conversations', conversationRoutes);
