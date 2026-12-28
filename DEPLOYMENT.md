@@ -1,0 +1,50 @@
+# Déploiement — MARKEZ MESSAGE
+
+## Ce qui est préparé
+
+Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Les migrations 001 à 004 sont exécutées automatiquement uniquement lors de l'initialisation d'un volume PostgreSQL neuf par Compose.
+
+## Prérequis
+
+- Un hôte compatible Docker Engine et Docker Compose v2.
+- Un nom de domaine et HTTPS pour un usage public.
+- Des variables secrètes saisies directement sur l'hôte, jamais dans GitHub.
+- Une sauvegarde et une procédure de restauration avant de stocker des données réelles.
+
+## Préparer les secrets
+
+1. Copier `.env.example` en `.env` sur l'hôte de déploiement.
+2. Remplacer `POSTGRES_PASSWORD` par un mot de passe aléatoire long composé de caractères URL sûrs (lettres et chiffres).
+3. Générer une paire de clés RSA 3072 bits avec OpenSSL :
+   ```sh
+   openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out jwt-private.pem
+   openssl pkey -in jwt-private.pem -pubout -out jwt-public.pem
+   ```
+4. Renseigner `JWT_PRIVATE_KEY` et `JWT_PUBLIC_KEY` dans l'environnement du serveur. Pour les valeurs PEM sur une seule ligne, remplacer chaque retour à la ligne par les deux caractères `\\n`. Garder la clé privée hors du dépôt et limiter strictement son accès.
+5. Configurer `CORS_ORIGINS` avec les origines exactes autorisées. Si l'interface est servie par le même domaine que l'API, aucune origine navigateur supplémentaire n'est nécessaire.
+
+## Premier démarrage sur un volume neuf
+
+```sh
+docker compose up -d --build
+docker compose ps
+```
+
+Vérifier ensuite `https://votre-domaine/api/health`. Le résultat doit indiquer `status: ok` et `database: connected`. Vérifier également que la page d'accueil MARKEZ MESSAGE se charge.
+
+## Migrations et données existantes
+
+Les scripts placés dans `/docker-entrypoint-initdb.d` ne sont exécutés par PostgreSQL que lors de la création initiale d'un volume vide. Ils ne mettent pas à jour automatiquement une base déjà existante. Ne jamais supprimer le volume pour forcer une migration : cela supprimerait les données. Pour une base existante, suivre `MIGRATION_RUNBOOK.md`, sauvegarder et restaurer un essai avant toute migration manuelle.
+
+## Limites avant d'accueillir de vrais utilisateurs
+
+Cette configuration est une base de déploiement, pas une certification de production. Avant un usage réel, terminer et tester notamment : appels, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements, synchronisation temps réel privée et chiffrement de bout en bout audité. Le statut `phoneVerified` ne signifie pas qu'une vérification SMS existe : elle n'est pas encore implémentée. Ne pas annoncer de chiffrement E2EE.
+
+## Sécurité opérationnelle
+
+- Ne jamais publier `.env`, les fichiers PEM, sauvegardes, mots de passe ou jetons.
+- Mettre le service derrière HTTPS (reverse proxy ou plateforme qui fournit TLS).
+- Configurer les sauvegardes PostgreSQL automatiques, privées et testées par restauration.
+- Surveiller les journaux et mises à jour de sécurité.
+- Ne pas ouvrir PostgreSQL à Internet.
+- Le volume Docker local n'est pas une sauvegarde.
