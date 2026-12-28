@@ -38,7 +38,7 @@ Les scripts placés dans `/docker-entrypoint-initdb.d` ne sont exécutés par Po
 
 ## Limites avant d'accueillir de vrais utilisateurs
 
-Cette configuration est une base de déploiement, pas une certification de production. Avant un usage réel, terminer et tester notamment : appels, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements, synchronisation temps réel privée et chiffrement de bout en bout audité. Le statut `phoneVerified` ne signifie pas qu'une vérification SMS existe : elle n'est pas encore implémentée. Ne pas annoncer de chiffrement E2EE.
+Cette configuration est une base de déploiement, pas une certification de production. Avant un usage réel, terminer et tester notamment : appels, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements, diffusion temps réel des messages (à valider sur deux appareils en production), appels audio/vidéo et relais TURN, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements et chiffrement de bout en bout audité. Le statut `phoneVerified` ne signifie pas qu'une vérification SMS existe : elle n'est pas encore implémentée. Ne pas annoncer de chiffrement E2EE.
 
 ## Sécurité opérationnelle
 
