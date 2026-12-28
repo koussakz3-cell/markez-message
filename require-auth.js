@@ -13,7 +13,7 @@ function requireAuth(req, res, next) {
       issuer: process.env.JWT_ISSUER,
       audience: process.env.JWT_AUDIENCE
     });
-    if (!payload.sub) return res.status(401).json({ error: 'INVALID_TOKEN' });
+    if (typeof payload.sub !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.sub)) return res.status(401).json({ error: 'INVALID_TOKEN' });
     req.user = { id: payload.sub };
     next();
   } catch {
