@@ -35,6 +35,14 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run product contract tests
         run: npm test
+      - name: Validate Docker Compose configuration
+        env:
+          POSTGRES_PASSWORD: ci_only_compose_password_123456789
+          JWT_PRIVATE_KEY: ci-placeholder-private-key
+          JWT_PUBLIC_KEY: ci-placeholder-public-key
+        run: docker compose config --quiet
+      - name: Build production Docker image
+        run: docker build --tag markez-message-ci .
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
