@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-markez}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-markez_message}
+    volumes:
+      - markez_pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+      - ./migrations/001_core_accounts_conversations.sql:/docker-entrypoint-initdb.d/002-migration-001.sql:ro
+      - ./migrations/002_message_receipts.sql:/docker-entrypoint-initdb.d/003-migration-002.sql:ro
+      - ./migrations/003_message_soft_delete.sql:/docker-entrypoint-initdb.d/004-migration-003.sql:ro
+      - ./migrations/004_message_reactions.sql:/docker-entrypoint-initdb.d/005-migration-004.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-markez} -d ${POSTGRES_DB:-markez_message}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-markez}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-markez_message}
+      DATABASE_SSL: "false"
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?Set JWT_PRIVATE_KEY in .env}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?Set JWT_PUBLIC_KEY in .env}
+      JWT_ISSUER: ${JWT_ISSUER:-markez-message}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-markez-message-app}
+    ports:
+      - "${PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  markez_pgdata:

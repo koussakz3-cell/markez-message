@@ -1,20 +1,21 @@
 'use strict';
 
 const express = require('express');
+const path = require('node:path');
 const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const healthRoutes = require('./health');
 const messageRoutes = require('./messages');
+const authRoutes = require('./auth').router;
+const conversationRoutes = require('./conversations');
+const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
 
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({
-  origin: (process.env.CORS_ORIGINS || '').split(',').filter(Boolean),
-  credentials: true
-}));
+app.use(cors(createCorsOptions()));
 app.use(express.json({ limit: '256kb' }));
 app.use(rateLimit({
   windowMs: 60_000,
@@ -24,13 +25,39 @@ app.use(rateLimit({
 }));
 
 app.use('/api/health', healthRoutes);
+const authLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false });
+const refreshLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false });
+app.use('/api/register', authLimiter);
+app.use('/api/login', authLimiter);
+app.use('/api/refresh', refreshLimiter);
+app.use('/api', authRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/conversations', conversationRoutes);
+
+// Serve only the explicit public app assets; never expose the repository directory.
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/manifest.webmanifest', (req, res) => {
+  res.type('application/manifest+json').sendFile(path.join(__dirname, 'manifest.webmanifest'));
+});
+app.get('/sw.js', (req, res) => {
+  res.set('Service-Worker-Allowed', '/');
+  res.type('application/javascript').sendFile(path.join(__dirname, 'sw.js'));
+});
+app.get(['/icon-192.png', '/icon-512.png'], (req, res) => {
+  const file = req.path === '/icon-192.png' ? 'icon-192.png' : 'icon-512.png';
+  res.type('image/png').sendFile(path.join(__dirname, file));
+});
 
 app.use((req, res) => {
   res.status(404).json({ error: 'NOT_FOUND' });
 });
 
 app.use((err, req, res, next) => {
+  if (err.message === 'ORIGIN_NOT_ALLOWED') {
+    return res.status(403).json({ error: 'CORS_ORIGIN_FORBIDDEN' });
+  }
+
   console.error(err);
   res.status(err.status || 500).json({
     error: process.env.NODE_ENV === 'production'

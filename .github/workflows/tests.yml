@@ -1,0 +1,127 @@
+name: MARKEZ MESSAGE checks
+
+on:
+  push:
+    branches:
+      - main
+      - markez-message-work-2026-12-28
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: markez_ci
+          POSTGRES_PASSWORD: markez_ci_only_password
+          POSTGRES_DB: markez_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U markez_ci -d markez_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Node.js dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run product contract tests
+        run: npm test
+      - name: Validate Docker Compose configuration
+        env:
+          POSTGRES_PASSWORD: ci_only_compose_password_123456789
+          JWT_PRIVATE_KEY: ci-placeholder-private-key
+          JWT_PUBLIC_KEY: ci-placeholder-public-key
+        run: docker compose config --quiet
+      - name: Build production Docker image
+        run: docker build --tag markez-message-ci .
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Apply schema to disposable CI database
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f schema.sql
+      - name: Verify migration 001 is repeatable on the disposable CI database
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/001_core_accounts_conversations.sql
+      - name: Apply migration 002 for per-recipient receipts on disposable CI database
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/002_message_receipts.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/002_message_receipts.sql
+      - name: Apply migration 003 for non-destructive message deletion on disposable CI database
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/003_message_soft_delete.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/003_message_soft_delete.sql
+      - name: Apply migration 004 for message reactions on disposable CI database
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/004_message_reactions.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/004_message_reactions.sql
+      - name: Verify required tables and unique message retry constraint
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -c "
+          DO \$\$
+          BEGIN
+            IF to_regclass('public.accounts') IS NULL THEN
+              RAISE EXCEPTION 'accounts table missing';
+            END IF;
+            IF to_regclass('public.profiles') IS NULL THEN
+              RAISE EXCEPTION 'profiles table missing';
+            END IF;
+            IF to_regclass('public.conversations') IS NULL THEN
+              RAISE EXCEPTION 'conversations table missing';
+            END IF;
+            IF to_regclass('public.refresh_sessions') IS NULL THEN
+              RAISE EXCEPTION 'refresh_sessions table missing';
+            END IF;
+            IF to_regclass('public.messages') IS NULL THEN
+              RAISE EXCEPTION 'messages table missing';
+            END IF;
+            IF to_regclass('public.conversation_members') IS NULL THEN
+              RAISE EXCEPTION 'conversation_members table missing';
+            END IF;
+            IF to_regclass('public.message_receipts') IS NULL THEN
+              RAISE EXCEPTION 'message_receipts table missing';
+            END IF;
+            IF to_regclass('public.message_reactions') IS NULL THEN
+              RAISE EXCEPTION 'message_reactions table missing';
+            END IF;
+            IF to_regclass('public.conversation_members') IS NULL THEN
+              RAISE EXCEPTION 'conversation_members table missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_trigger
+              WHERE tgname = 'profiles_max_three'
+                AND NOT tgisinternal
+            ) THEN
+              RAISE EXCEPTION 'profile limit trigger missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM pg_constraint
+              WHERE conrelid = 'public.messages'::regclass
+                AND contype = 'u'
+            ) THEN
+              RAISE EXCEPTION 'message idempotency constraint missing';
+            END IF;
+          END
+          \$\$;"
