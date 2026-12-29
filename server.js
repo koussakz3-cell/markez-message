@@ -12,8 +12,9 @@ const HOST = process.env.HOST || '0.0.0.0';
 
 async function start() {
   // La base de données est facultative au démarrage.
+  let databaseReady = false;
   try {
-    const databaseReady = await checkDatabase();
+    databaseReady = await checkDatabase();
     if (!databaseReady) {
       console.warn('MARKEZ MESSAGE: database unavailable; API starts in limited mode.');
     } else {
