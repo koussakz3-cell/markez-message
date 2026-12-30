@@ -5,7 +5,7 @@ const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
 
-const phone = z.string().regex(/^\\+[1-9][0-9]{7,14}$/);
+const phone = z.string().regex(/^\+[1-9][0-9]{7,14}$/);
 const publishSchema = z.object({
   text: z.string().trim().min(1).max(200),
   bg: z.string().regex(/^#[0-9a-fA-F]{6}$/),
