@@ -239,7 +239,7 @@ router.post('/:id/delete', requireAuth, async (req, res, next) => {
     // everyone, in a direct conversation, within one hour of sending.
     const result = await pool.query(
       `UPDATE messages m
-       SET deleted_at = COALESCE(m.deleted_at, now()), body = ''
+       SET deleted_at = COALESCE(m.deleted_at, now()), body = '', attachment_name = NULL, attachment_type = NULL, attachment_data = NULL, attachment_size = NULL
        FROM conversations c
        WHERE m.id = $1
          AND c.id = m.conversation_id
