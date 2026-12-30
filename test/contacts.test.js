@@ -12,6 +12,8 @@ test('contact discovery endpoints are authenticated and mounted', () => {
     assert.ok(routes.includes(`router.get('${route}'`) || routes.includes(`router.post('${route}'`), route);
   }
   assert.ok(routes.includes('requireAuth'));
+  assert.ok(routes.includes('hide_presence=EXCLUDED.hide_presence'));
+  assert.doesNotMatch(routes, /hide_typing/);
   assert.ok(app.includes("app.use('/api', contactRoutes)"));
 });
 
