@@ -25,7 +25,7 @@ async function visiblePost(client, postId, userId) {
 }
 
 router.post('/post', requireAuth, async (req,res,next) => {
-  const parsed=z.object({text:z.string().trim().min(1).max(500),to:z.array(z.string().regex(/^\+[1-9][0-9]{7,14}$/)).min(1).max(200)}).strict().safeParse(req.body);
+  const parsed=z.object({text:z.string().trim().min(1).max(500),to:z.array(z.string().regex(/^\+[1-9][0-9]{7,14}$/)).min(1).max(200).refine(v=>new Set(v).size===v.length)}).strict().safeParse(req.body);
   if(!parsed.success)return res.status(400).json({_ok:false,error:'INVALID_POST'});
   if(!ready(res))return;
   const client=await pool.connect();
