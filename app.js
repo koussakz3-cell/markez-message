@@ -44,7 +44,8 @@ app.use('/api', authRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/presence', presenceRoutes);
-app.use('/api/statuses', statusRoutes);
+app.use('/api/statuses', statusRoutes); // lecture des statuts
+app.use('/api/status', statusRoutes); // publication et suppression : contrat frontend existant
 
 // Serve only the explicit public app assets; never expose the repository directory.
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
