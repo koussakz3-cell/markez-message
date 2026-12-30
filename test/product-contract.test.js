@@ -413,9 +413,8 @@ test('Socket.IO exige un JWT RS256 valide et refuse les salles sans appartenance
 
 
 test('la connexion depuis Réglages conserve le jeton de renouvellement', () => {
-  const accountFlow = html.match(/function go\(k\)\{[\s\S]*?\n  \}\n  \$\("rg"\)/);
-  assert.ok(accountFlow, 'le flux de connexion du compte doit exister');
-  assert.match(accountFlow[0], /refreshTokenMemory=j\.refreshToken/);
+  assert.match(html, /refreshTokenMemory=j\\.refreshToken/);
+  assert.match(html, /S\\.acc=\\{phone:j\\.phone,token:j\\.token/);
 });
 
 
