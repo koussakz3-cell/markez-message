@@ -71,16 +71,19 @@ async function createSession(client, accountId) {
   );
   return { refreshToken, expiresAt };
 }
-function sendSession(res, account, refreshToken) {
+async function sendSession(res, account, refreshToken) {
   const token = issueAccessToken(account.id);
+  const subscription = await pool.query('SELECT premium_until FROM accounts WHERE id=$1', [account.id]);
+  const premiumUntil = subscription.rows[0] && subscription.rows[0].premium_until;
+  const activePremium = Boolean(premiumUntil && new Date(premiumUntil) > new Date());
   res.json({
     token,
     refreshToken,
     exp: Date.now() + 15 * 60 * 1000,
     phone: account.phone_e164,
     name: account.display_name,
-    plan: 'free',
-    until: null,
+    plan: activePremium ? 'premium' : 'free',
+    until: activePremium ? premiumUntil : null,
     phoneVerified: Boolean(account.phone_verified_at)
   });
 }
@@ -113,7 +116,7 @@ router.post('/register', async (req, res, next) => {
     await client.query('INSERT INTO profiles (account_id, display_name) VALUES ($1, $2)', [account.id, name]);
     const session = await createSession(client, account.id);
     await client.query('COMMIT');
-    sendSession(res, { ...account, display_name: name }, session.refreshToken);
+    await sendSession(res, { ...account, display_name: name }, session.refreshToken);
   } catch (error) {
     await client.query('ROLLBACK');
     if (error.code === '23505') return res.status(409).json({ error: 'ACCOUNT_ALREADY_EXISTS' });
@@ -146,7 +149,7 @@ router.post('/login', async (req, res, next) => {
       await client.query('BEGIN');
       const session = await createSession(client, account.id);
       await client.query('COMMIT');
-      sendSession(res, account, session.refreshToken);
+      await sendSession(res, account, session.refreshToken);
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
@@ -181,7 +184,7 @@ router.post('/refresh', async (req, res, next) => {
     await client.query('UPDATE refresh_sessions SET revoked_at = now() WHERE id = $1', [session.session_id]);
     const nextSession = await createSession(client, session.account_id);
     await client.query('COMMIT');
-    sendSession(res, { id: session.account_id, phone_e164: session.phone_e164, display_name: session.display_name, phone_verified_at: session.phone_verified_at }, nextSession.refreshToken);
+    await sendSession(res, { id: session.account_id, phone_e164: session.phone_e164, display_name: session.display_name, phone_verified_at: session.phone_verified_at }, nextSession.refreshToken);
   } catch (error) {
     await client.query('ROLLBACK');
     next(error);
