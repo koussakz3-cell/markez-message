@@ -70,7 +70,7 @@ async function notifyConversationMembers(conversationId, senderId, body) {
   );
   const payload = JSON.stringify({
     title: 'Nouveau message · MARKEZ MESSAGE',
-    body: String(body || 'Vous avez reçu un message').slice(0, 180),
+    body: 'Vous avez reçu un nouveau message.',
     url: '/'
   });
   await Promise.allSettled(result.rows.map(async row => {
