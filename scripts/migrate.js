@@ -24,7 +24,8 @@ const migrationFiles = [
   '003_message_soft_delete.sql',
   '004_message_reactions.sql',
   '005_message_attachments.sql',
-  '006_statuses.sql'
+  '006_statuses.sql',
+  '008_manual_payments.sql'
 ];
 const advisoryLockKey = 1296388931;
 
