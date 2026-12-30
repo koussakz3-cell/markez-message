@@ -46,7 +46,7 @@ router.post('/', requireAuth, async (req, res, next) => {
     if (!attachmentData.length || attachmentData.length > MAX_ATTACHMENT_BYTES) {
       return res.status(413).json({ error: 'ATTACHMENT_TOO_LARGE', maxBytes: MAX_ATTACHMENT_BYTES });
     }
-    attachmentName = attachment.name.replace(/[\\/\x00-\x1f\x7f]/g, '_').trim().slice(0, 120) || 'fichier';
+    attachmentName = attachment.name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').trim().slice(0, 120) || 'fichier';
     const requestedType = attachment.type.toLowerCase().split(';')[0].trim();
     attachmentType = SAFE_INLINE_TYPES.has(requestedType) ? requestedType : 'application/octet-stream';
     attachmentSize = attachmentData.length;
@@ -98,7 +98,7 @@ router.post('/', requireAuth, async (req, res, next) => {
         }
       }
       const inserted = await client.query(
-        'INSERT INTO messages (conversation_id, sender_user_id, client_message_id, body, attachment_name, attachment_type, attachment_data, attachment_size, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, \\'accepted_by_server\\') RETURNING id, conversation_id, body, attachment_name, attachment_type, attachment_size, status, created_at',
+        "INSERT INTO messages (conversation_id, sender_user_id, client_message_id, body, attachment_name, attachment_type, attachment_data, attachment_size, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'accepted_by_server') RETURNING id, conversation_id, body, attachment_name, attachment_type, attachment_size, status, created_at",
         [conversationId, req.user.id, clientMessageId, body, attachmentName, attachmentType, attachmentData, attachmentSize]
       );
       savedMessage = inserted.rows[0];
@@ -158,7 +158,7 @@ router.get('/:id/file', requireAuth, async (req, res, next) => {
     );
     if (!result.rowCount) return res.status(404).json({ error: 'FILE_NOT_AVAILABLE' });
     const file = result.rows[0];
-    const safeName = file.attachment_name.replace(/[\\/\x00-\x1f\x7f]/g, '_').slice(0, 120) || 'fichier';
+    const safeName = file.attachment_name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').slice(0, 120) || 'fichier';
     res.set('Content-Type', file.attachment_type || 'application/octet-stream');
     res.set('Content-Disposition', 'attachment; filename="' + safeName.replace(/"/g, '') + '"');
     res.set('X-Content-Type-Options', 'nosniff');
