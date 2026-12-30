@@ -3,7 +3,7 @@ BEGIN;
 CREATE TABLE IF NOT EXISTS account_preferences (
   account_id UUID PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
   discoverable BOOLEAN NOT NULL DEFAULT true,
-  hide_typing BOOLEAN NOT NULL DEFAULT false,
+  hide_presence BOOLEAN NOT NULL DEFAULT false,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS contact_blocks (
