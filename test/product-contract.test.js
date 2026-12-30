@@ -436,3 +436,11 @@ test('la signalisation WebRTC Socket.IO est authentifiée, limitée aux conversa
   assert.match(html, /ES\.emit\("call:signal"/);
   assert.doesNotMatch(html, /\/api\/callpoll|\/api\/call"/);
 });
+
+
+test('un appel sortant crée ou retrouve la conversation directe avant la signalisation', () => {
+  assert.match(html, /api\("\/api\/conversations\/direct",\{body:\{phone:c\.phone\}\}\)/);
+  assert.match(html, /function flushCallIce\(\)/);
+  assert.match(html, /signalingReady:false,pendingIce:\[\]/);
+  assert.match(html, /CALL\.signalingReady=true/);
+});
