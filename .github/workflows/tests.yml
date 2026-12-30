@@ -5,7 +5,7 @@ on:
     branches:
       - main
       - markez-message-work-2026-12-28
-      - deploy-render-free-2026-12-30\n      - 'feature/**'
+      - deploy-render-free-2026-12-30\n      - feature/web-push-notifications
   pull_request:
 
 jobs:
