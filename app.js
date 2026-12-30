@@ -9,17 +9,13 @@ const healthRoutes = require('./health');
 const messageRoutes = require('./messages');
 const authRoutes = require('./auth').router;
 const conversationRoutes = require('./conversations');
+const presenceRoutes = require('./presence');
 const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
 
 app.disable('x-powered-by');
 
-// The current single-file web interface contains inline JavaScript and
-// inline style attributes. Helmet's default CSP blocks both, which prevents
-// the splash-screen timer and parts of the interface from running.
-// Keep the remaining Helmet protections enabled while explicitly allowing
-// the inline assets used by this existing interface.
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -46,6 +42,7 @@ app.use('/api/refresh', refreshLimiter);
 app.use('/api', authRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/conversations', conversationRoutes);
+app.use('/api/presence', presenceRoutes);
 
 // Serve only the explicit public app assets; never expose the repository directory.
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
@@ -70,12 +67,9 @@ app.use((err, req, res, next) => {
   if (err.message === 'ORIGIN_NOT_ALLOWED') {
     return res.status(403).json({ error: 'CORS_ORIGIN_FORBIDDEN' });
   }
-
   console.error(err);
   res.status(err.status || 500).json({
-    error: process.env.NODE_ENV === 'production'
-      ? 'INTERNAL_ERROR'
-      : err.message
+    error: process.env.NODE_ENV === 'production' ? 'INTERNAL_ERROR' : err.message
   });
 });
 
