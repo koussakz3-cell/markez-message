@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS social_posts (
 CREATE INDEX IF NOT EXISTS social_posts_created_idx ON social_posts(created_at DESC);
 CREATE TABLE IF NOT EXISTS social_post_recipients (
   post_id UUID NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
-  phone_e164 TEXT NOT NULL CHECK (phone_e164 ~ '^\\+[1-9][0-9]{7,14}$'),
+  phone_e164 TEXT NOT NULL CHECK (phone_e164 ~ '^\+[1-9][0-9]{7,14}$'),
   PRIMARY KEY(post_id, phone_e164)
 );
 CREATE TABLE IF NOT EXISTS social_post_likes (
