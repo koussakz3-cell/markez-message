@@ -5,14 +5,14 @@
 - Un seul service Node.js pour l'interface web, l'API et Socket.IO.
 - PostgreSQL externe pour conserver les comptes, profils, conversations et messages.
 - Aucun secret ni identifiant de base de données dans GitHub.
-- Le service Render Free accepte les WebSockets, mais il s'endort après 15 minutes sans trafic entrant et peut prendre environ une minute à redémarrer. Ce mode est destiné aux essais et à une préversion, pas à garantir une disponibilité 24 h/24.
+- Le service Render Free accepte les WebSockets, mais il s'endort après 15 minutes sans trafic entrant et peut prendre environ une minute à redémarrer. Il dispose aussi de 750 heures d'instance gratuites par mois au niveau du workspace. Ce mode est destiné aux essais et à une préversion, pas à garantir une disponibilité 24 h/24.
 - La base Neon Free est également limitée : 100 heures de calcul par projet et 1 Go de stockage ; elle s'endort après 5 minutes d'inactivité. Les limites peuvent interrompre les essais si elles sont dépassées.
 
 ## Étapes nécessaires dans les tableaux de bord
 
 1. Créer un projet PostgreSQL gratuit sur Neon.
 2. Copier la chaîne de connexion **directe** (pas l'adresse pooler) et la conserver privée.
-3. Dans Render, créer un Blueprint à partir de ce dépôt et sélectionner la branche `deploy-render-free-2026-12-30`.
+3. Dans Render, créer un Blueprint à partir de ce dépôt et sélectionner la branche `main` après fusion de la préparation.
 4. Renseigner les variables demandées par le Blueprint :
    - `DATABASE_URL` : chaîne PostgreSQL directe de Neon ;
    - `JWT_PRIVATE_KEY` et `JWT_PUBLIC_KEY` : paire RSA 3072 bits, au format une seule ligne avec les retours de ligne représentés par `\\n`.
