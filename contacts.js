@@ -93,7 +93,7 @@ router.post('/prefs', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;
   try {
     await pool.query(
-      'INSERT INTO account_preferences (account_id, hide_presence) VALUES ($1,$2) ON CONFLICT (account_id) DO UPDATE SET hide_typing=EXCLUDED.hide_typing, updated_at=now()',
+      'INSERT INTO account_preferences (account_id, hide_presence) VALUES ($1,$2) ON CONFLICT (account_id) DO UPDATE SET hide_presence=EXCLUDED.hide_presence, updated_at=now()',
       [req.user.id, parsed.data.hide]
     );
     res.json({ _ok: true });
