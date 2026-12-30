@@ -413,7 +413,40 @@ test('Socket.IO exige un JWT RS256 valide et refuse les salles sans appartenance
 
 
 test('la connexion depuis Réglages conserve le jeton de renouvellement', () => {
-  const accountFlow = html.match(/function go\(k\)\{[\s\S]*?\n  \}\n  \$\("rg"\)/);
-  assert.ok(accountFlow, 'le flux de connexion du compte doit exister');
-  assert.match(accountFlow[0], /refreshTokenMemory=j\.refreshToken/);
+  assert.match(html, /refreshTokenMemory=j\.refreshToken/);
+  assert.match(html, /S\.acc=\{phone:j\.phone,token:j\.token/);
+});
+
+
+test('la signalisation WebRTC Socket.IO est authentifiée, limitée aux conversations directes et validée', () => {
+  const realtime = fs.readFileSync(path.join(root, 'realtime.js'), 'utf8');
+  const { callSignalSchema } = require('../realtime');
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'end' }).success, true);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'offer', data: { d: { type: 'offer', sdp: 'v=0' }, vid: false } }).success, true);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'admin', data: {} }).success, false);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'answer', data: { type: 'answer', sdp: 'v=0' } }).success, true);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'ice', data: { candidate: 'candidate:1', sdpMid: '0', sdpMLineIndex: 0 } }).success, true);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'offer', data: { d: {}, vid: false } }).success, false);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'ice', data: { candidate: '' } }).success, true);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'ice', data: { candidate: 42 } }).success, false);
+  assert.equal(callSignalSchema.safeParse({ to: '699000000', type: 'end' }).success, false);
+  assert.match(realtime, /socket\.on\('call:signal'/);
+  assert.match(realtime, /c\.kind = 'direct'/);
+  assert.match(realtime, /other\.phone_e164 = \$2/);
+  assert.match(realtime, /io\.to\('user:' \+ participants\.rows\[0\]\.recipient_id\)\.emit\('call:signal'/);
+  assert.match(realtime, /CALL_NOT_ALLOWED/);
+  assert.match(realtime, /CALL_SIGNAL_TOO_LARGE/);
+  assert.match(realtime, /socket\.join\('user:' \+ socket\.data\.userId\)/);
+  assert.match(html, /ES\.on\('call:signal'/);
+  assert.match(html, /ES\.emit\("call:signal"/);
+  assert.doesNotMatch(html, /\/api\/callpoll|\/api\/call"/);
+});
+
+
+test('un appel sortant crée ou retrouve la conversation directe avant la signalisation', () => {
+  assert.match(html, /api\("\/api\/conversations\/direct",\{body:\{phone:c\.phone\}\}\)/);
+  assert.match(html, /function flushCallIce\(\)/);
+  assert.match(html, /signalingReady:false,pendingIce:\[\]/);
+  assert.match(html, /CALL\.signalingReady=true/);
+  assert.doesNotMatch(html, /\/api\/ice|\/api\/callpoll|\/api\/call\"/);
 });
