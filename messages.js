@@ -4,6 +4,7 @@ const router = require('express').Router();
 const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
+const { notifyConversationMembers } = require('./push');
 
 const attachmentSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -130,6 +131,7 @@ router.post('/', requireAuth, async (req, res, next) => {
       type: savedMessage.attachment_type,
       size: savedMessage.attachment_size
     } : null;
+    notifyConversationMembers(conversationId, req.user.id, body).catch(() => {});
     const realtime = req.app.get('realtime');
     if (realtime) {
       realtime.to('conversation:' + conversationId).emit('message:new', {
