@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: markez-message
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: main
+    buildCommand: npm install --omit=dev --no-audit --no-fund
+    startCommand: node scripts/migrate.js && node server.js
+    healthCheckPath: /api/health/ready
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_PRIVATE_KEY
+        sync: false
+      - key: JWT_PUBLIC_KEY
+        sync: false
+      - key: JWT_ISSUER
+        value: markez-message
+      - key: JWT_AUDIENCE
+        value: markez-message-app
+      - key: CORS_ORIGINS
+        value: ""
