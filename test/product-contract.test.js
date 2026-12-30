@@ -417,3 +417,22 @@ test('la connexion depuis Réglages conserve le jeton de renouvellement', () => 
   assert.ok(accountFlow, 'le flux de connexion du compte doit exister');
   assert.match(accountFlow[0], /refreshTokenMemory=j\.refreshToken/);
 });
+
+
+test('la signalisation WebRTC Socket.IO est authentifiée, limitée aux conversations directes et validée', () => {
+  const realtime = fs.readFileSync(path.join(root, 'realtime.js'), 'utf8');
+  const { callSignalSchema } = require('../realtime');
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'end' }).success, true);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'offer', data: { d: { type: 'offer', sdp: 'v=0' }, vid: false } }).success, true);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'admin', data: {} }).success, false);
+  assert.equal(callSignalSchema.safeParse({ to: '699000000', type: 'end' }).success, false);
+  assert.match(realtime, /socket\.on\('call:signal'/);
+  assert.match(realtime, /c\.kind = 'direct'/);
+  assert.match(realtime, /other\.phone_e164 = \$2/);
+  assert.match(realtime, /io\.to\('user:' \+ participants\.rows\[0\]\.recipient_id\)\.emit\('call:signal'/);
+  assert.match(realtime, /CALL_NOT_ALLOWED/);
+  assert.match(realtime, /CALL_SIGNAL_TOO_LARGE/);
+  assert.match(html, /ES\.on\('call:signal'/);
+  assert.match(html, /ES\.emit\("call:signal"/);
+  assert.doesNotMatch(html, /\/api\/callpoll|\/api\/call"/);
+});
