@@ -10,6 +10,7 @@ const messageRoutes = require('./messages');
 const authRoutes = require('./auth').router;
 const conversationRoutes = require('./conversations');
 const presenceRoutes = require('./presence');
+const statusRoutes = require('./statuses');
 const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
@@ -43,6 +44,7 @@ app.use('/api', authRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/presence', presenceRoutes);
+app.use('/api/statuses', statusRoutes);
 
 // Serve only the explicit public app assets; never expose the repository directory.
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
