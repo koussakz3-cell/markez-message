@@ -448,7 +448,8 @@ test('un appel sortant crée ou retrouve la conversation directe avant la signal
   assert.match(html, /function flushCallIce\(\)/);
   assert.match(html, /signalingReady:false,pendingIce:\[\]/);
   assert.match(html, /CALL\.signalingReady=true/);
-  assert.doesNotMatch(html, /\/api\/ice|\/api\/callpoll|\/api\/call\"/);
+  assert.match(html, /api\("\/api\/ice"\)/);
+  assert.doesNotMatch(html, /\/api\/callpoll|\/api\/call\"/);
 });
 
 
