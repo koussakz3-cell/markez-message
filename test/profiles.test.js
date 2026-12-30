@@ -23,7 +23,7 @@ test('profile creation, update and deletion enforce the three-profile model', ()
 test('avatars are stored per profile with a bounded image size and safe content types', () => {
   assert.match(migration, /profile_id UUID PRIMARY KEY REFERENCES profiles\(id\) ON DELETE CASCADE/);
   assert.match(migration, /octet_length\(image_data\) BETWEEN 1 AND 300000/);
-  assert.match(route, /image\/jpeg.*image\/png.*image\/webp/);
+  assert.match(route, /image\/jpeg.*image\/png.*image\/webp/);\n  assert.match(route, /AVATAR_CONTENT_TYPE_MISMATCH/);\n  assert.match(route, /isJpeg.*isPng.*isWebp/s);
 });
 test('profile management UI supports create, rename, avatar update and delete', () => {
   for (const part of ['/api/profiles', 'data-rename=', 'data-avatar=', 'data-delete=', 'Photo synchronisée']) assert.ok(html.includes(part), part);
