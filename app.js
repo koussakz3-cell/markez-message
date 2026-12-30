@@ -12,6 +12,7 @@ const conversationRoutes = require('./conversations');
 const presenceRoutes = require('./presence');
 const statusRoutes = require('./statuses');
 const paymentRoutes = require('./payments');
+const contactRoutes = require('./contacts');
 const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
@@ -48,6 +49,7 @@ app.use('/api/presence', presenceRoutes);
 app.use('/api/statuses', statusRoutes); // lecture des statuts
 app.use('/api/status', statusRoutes); // publication et suppression : contrat frontend existant
 app.use('/api/pay', paymentRoutes);
+app.use('/api', contactRoutes);
 
 // Serve only the explicit public app assets; never expose the repository directory.
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
