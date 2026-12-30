@@ -10,17 +10,17 @@ const root = path.join(__dirname, '..');
 test('les statuts sont authentifiés et leurs destinataires doivent être des contacts directs', () => {
   const routes = fs.readFileSync(path.join(root, 'statuses.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-  assert.match(app, /app\\.use\\('\\/api\\/statuses', statusRoutes\\)/);
-  assert.match(routes, /router\\.get\\('\\/', requireAuth/);
-  assert.match(routes, /router\\.post\\('\\/', requireAuth/);
-  assert.match(routes, /c\\.kind = 'direct'/);
+  assert.match(app, /app\.use\('\/api\/statuses', statusRoutes\)/);
+  assert.match(routes, /router\.get\('\/', requireAuth/);
+  assert.match(routes, /router\.post\('\/', requireAuth/);
+  assert.match(routes, /c\.kind = 'direct'/);
   assert.match(routes, /STATUS_RECIPIENT_NOT_ALLOWED/);
-  assert.match(routes, /expires_at > now\\(\\)/);
+  assert.match(routes, /expires_at > now\(\)/);
 });
 
 test('un utilisateur ne peut supprimer que ses propres statuts', () => {
   const routes = fs.readFileSync(path.join(root, 'statuses.js'), 'utf8');
-  assert.match(routes, /author_user_id = \\$2/);
+  assert.match(routes, /author_user_id = \$2/);
   assert.match(routes, /STATUS_NOT_FOUND/);
 });
 
