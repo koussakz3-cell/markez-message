@@ -7,12 +7,36 @@ const { pool, isDatabaseAvailable } = require('./database');
 const { createCorsOptions } = require('./cors-policy');
 
 const conversationIdSchema = z.string().uuid();
-const callSignalSchema = z.object({
-  to: z.string().regex(/^\+[1-9][0-9]{7,14}$/),
-  type: z.enum(['offer', 'answer', 'ice', 'end', 'busy']),
-  data: z.record(z.unknown()).optional()
-}).strict();
-const CALL_SIGNAL_TYPES_WITH_DATA = new Set(['offer', 'answer', 'ice']);
+const callRecipientSchema = z.string().regex(/^\+[1-9][0-9]{7,14}$/);
+const sessionDescriptionSchema = z.object({
+  type: z.enum(['offer', 'answer']),
+  sdp: z.string().min(1).max(32000)
+}).passthrough();
+const iceCandidateSchema = z.object({
+  candidate: z.string().min(1).max(4096),
+  sdpMid: z.string().nullable().optional(),
+  sdpMLineIndex: z.number().int().nonnegative().nullable().optional(),
+  usernameFragment: z.string().nullable().optional()
+}).passthrough();
+const callSignalSchema = z.discriminatedUnion('type', [
+  z.object({
+    to: callRecipientSchema,
+    type: z.literal('offer'),
+    data: z.object({ d: sessionDescriptionSchema, vid: z.boolean() }).strict()
+  }).strict(),
+  z.object({
+    to: callRecipientSchema,
+    type: z.literal('answer'),
+    data: sessionDescriptionSchema
+  }).strict(),
+  z.object({
+    to: callRecipientSchema,
+    type: z.literal('ice'),
+    data: iceCandidateSchema
+  }).strict(),
+  z.object({ to: callRecipientSchema, type: z.literal('end') }).strict(),
+  z.object({ to: callRecipientSchema, type: z.literal('busy') }).strict()
+]);
 
 function verifySocketToken(token) {
   if (typeof token !== 'string' || !token || !process.env.JWT_PUBLIC_KEY ||
@@ -64,12 +88,6 @@ function attachRealtime(httpServer) {
       const parsed = callSignalSchema.safeParse(input);
       if (!parsed.success) return reply({ ok: false, error: 'INVALID_CALL_SIGNAL' });
       const signal = parsed.data;
-      if (CALL_SIGNAL_TYPES_WITH_DATA.has(signal.type) && !signal.data) {
-        return reply({ ok: false, error: 'CALL_SIGNAL_DATA_REQUIRED' });
-      }
-      if (!CALL_SIGNAL_TYPES_WITH_DATA.has(signal.type) && signal.data !== undefined) {
-        return reply({ ok: false, error: 'UNEXPECTED_CALL_SIGNAL_DATA' });
-      }
       if (Buffer.byteLength(JSON.stringify(signal.data || {}), 'utf8') > 64000) {
         return reply({ ok: false, error: 'CALL_SIGNAL_TOO_LARGE' });
       }
