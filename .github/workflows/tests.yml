@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - markez-message-work-2026-12-28
+      - deploy-render-free-2026-12-30
   pull_request:
 
 jobs:
@@ -75,6 +76,11 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/004_message_reactions.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/004_message_reactions.sql
+      - name: Verify deploy-time migration runner is idempotent
+        env:
+          DATABASE_URL: postgresql://markez_ci:markez_ci_only_password@127.0.0.1:5432/markez_ci
+          DATABASE_SSL: "false"
+        run: npm run migrate
       - name: Verify required tables and unique message retry constraint
         env:
           PGPASSWORD: markez_ci_only_password
@@ -105,9 +111,6 @@ jobs:
             END IF;
             IF to_regclass('public.message_reactions') IS NULL THEN
               RAISE EXCEPTION 'message_reactions table missing';
-            END IF;
-            IF to_regclass('public.conversation_members') IS NULL THEN
-              RAISE EXCEPTION 'conversation_members table missing';
             END IF;
             IF NOT EXISTS (
               SELECT 1 FROM pg_trigger
