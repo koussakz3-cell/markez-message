@@ -182,7 +182,7 @@ function renderProfile(a,first){
 }
 function normPhone(p){p=String(p).replace(/[\s().\-]/g,"");if(p.indexOf("00")===0)p="+"+p.slice(2);if(p&&p.charAt(0)!=="+"){var cc=(S.cfg&&S.cfg.cc)||"+237";p=cc+(cc==="+237"?p:p.replace(/^0/,""));}return p;}
 function okPhone(p){return/^\+[1-9]\d{7,14}$/.test(p);}
-function api(path,o){o=o||{};var h={"Content-Type":"application/json"};if(S.acc)h.Authorization="Bearer "+S.acc.token;return fetch(path,{method:o.body?"POST":"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().then(function(j){j._ok=r.ok;return j;});});}
+function api(path,o){o=o||{};var h={"Content-Type":"application/json"};if(S.acc)h.Authorization="Bearer "+S.acc.token;return fetch(path,{method:o.method||(o.body?"POST":"GET"),headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().then(function(j){j._ok=r.ok;return j;});});}
 function upd(){if($("st"))$("st").innerHTML=stTxt();}
 function refreshView(){if(view==="chat")renderChat($("app"));else if(view==="list")renderList($("app"));}
 function sessionOk(){return!!(S.acc&&S.acc.exp&&Date.now()<S.acc.exp);}
