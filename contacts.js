@@ -4,15 +4,13 @@ const router = require('express').Router();
 const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
-const phone = z.string().regex(/^\\+[1-9][0-9]{7,14}$/);
+const phone = z.string().regex(/^\+[1-9][0-9]{7,14}$/);
 
 function unavailable(res) {
   if (isDatabaseAvailable()) return false;
   res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
   return true;
 }
-async function ensurePrefs(db, id) {
-  await db.query('INSERT INTO account_preferences (account_id) VALUES ($1) ON CONFLICT (account_id) DO NOTHING', [id]);
 }
 
 router.get('/lookup', requireAuth, async (req, res, next) => {
@@ -39,7 +37,7 @@ router.get('/lookup', requireAuth, async (req, res, next) => {
 });
 
 router.get('/suggest', requireAuth, async (req, res, next) => {
-  const q = String(req.query.q || '').replace(/\\D/g, '').slice(0, 15);
+  const q = String(req.query.q || '').replace(/\D/g, '').slice(0, 15);
   if (q.length < 5) return res.json({ list: [] });
   if (unavailable(res)) return;
   try {
