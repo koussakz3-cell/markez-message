@@ -52,9 +52,10 @@ router.post('/', requireAuth, async (req, res, next) => {
     attachmentSize = attachmentData.length;
   }
 
-  const client = await pool.connect();
+  let client;
   let transactionOpen = false;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     transactionOpen = true;
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [req.user.id]);
@@ -137,12 +138,12 @@ router.post('/', requireAuth, async (req, res, next) => {
       statusMeaning: 'accepted_by_server'
     });
   } catch (error) {
-    if (transactionOpen) {
+    if (client && transactionOpen) {
       try { await client.query('ROLLBACK'); } catch {}
     }
     next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
