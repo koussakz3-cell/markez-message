@@ -6,7 +6,7 @@ const { requireAuth } = require('./require-auth');
 
 router.get('/', requireAuth, async (req, res, next) => {
   const raw = req.query.t === undefined ? '0' : String(req.query.t);
-  if (!/^\\d{1,16}$/.test(raw)) {
+  if (!/^[0-9]{1,16}$/.test(raw)) {
     return res.status(400).json({ error: 'INVALID_UPDATE_CURSOR' });
   }
   const cursor = Number(raw);
