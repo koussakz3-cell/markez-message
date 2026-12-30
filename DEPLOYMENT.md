@@ -48,3 +48,14 @@ Cette configuration est une base de déploiement, pas une certification de produ
 - Surveiller les journaux et mises à jour de sécurité.
 - Ne pas ouvrir PostgreSQL à Internet.
 - Le volume Docker local n'est pas une sauvegarde.
+
+## Notifications à distance (Web Push)
+
+Pour activer les notifications lorsque l'application est fermée, configurer sur l'hébergeur :
+- `VAPID_PUBLIC_KEY`
+- `VAPID_PRIVATE_KEY` (secret, ne jamais le committer)
+- `VAPID_SUBJECT` (adresse de contact au format `mailto:`)
+
+Générer une paire dédiée avec `npx web-push generate-vapid-keys`, puis enregistrer les deux clés comme variables d'environnement/secrets du service. Définir un sujet de contact valide dans `VAPID_SUBJECT`. Sans ces trois valeurs, l'API de souscription renvoie `PUSH_NOT_CONFIGURED` et aucun push distant n'est envoyé.
+
+La migration `011_web_push_subscriptions.sql` doit être appliquée par le lanceur de migrations. Les utilisateurs doivent autoriser les notifications dans leur navigateur et activer la souscription depuis Réglages. Le navigateur et le système Android doivent autoriser les notifications pour que la livraison soit possible.
