@@ -168,6 +168,9 @@ jobs:
             ) THEN
               RAISE EXCEPTION 'message attachment storage missing';
             END IF;
+            IF to_regclass('public.hidden_conversations') IS NULL THEN
+              RAISE EXCEPTION 'hidden_conversations table missing';
+            END IF;
             IF NOT EXISTS (
               SELECT 1 FROM pg_trigger
               WHERE tgname = 'profiles_max_three'
