@@ -82,6 +82,10 @@ CREATE TABLE IF NOT EXISTS messages (
   sender_user_id UUID NOT NULL,
   client_message_id UUID NOT NULL,
   body TEXT NOT NULL,
+  attachment_name TEXT,
+  attachment_type TEXT,
+  attachment_data BYTEA,
+  attachment_size INTEGER CHECK (attachment_size IS NULL OR attachment_size BETWEEN 1 AND 3000000),
   deleted_at TIMESTAMPTZ,
   status TEXT NOT NULL CHECK (status IN
     ('accepted_by_server', 'delivered', 'read')),
