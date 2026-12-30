@@ -25,7 +25,7 @@ async function visiblePost(client, postId, userId) {
 }
 
 router.post('/post', requireAuth, async (req,res,next) => {
-  const parsed=z.object({text:z.string().trim().min(1).max(500),to:z.array(z.string().regex(/^\\+[1-9][0-9]{7,14}$/)).min(1).max(200)}).strict().safeParse(req.body);
+  const parsed=z.object({text:z.string().trim().min(1).max(500),to:z.array(z.string().regex(/^\+[1-9][0-9]{7,14}$/)).min(1).max(200)}).strict().safeParse(req.body);
   if(!parsed.success)return res.status(400).json({_ok:false,error:'INVALID_POST'});
   if(!ready(res))return;
   const client=await pool.connect();
@@ -139,7 +139,7 @@ router.post('/community/join',requireAuth,async(req,res,next)=>{
   const client=await pool.connect();
   try{
     await client.query('BEGIN');
-    const found=await client.query('SELECT id,conversation_id,name FROM communities WHERE id=$1',[parsed.data.gid]);
+    const found=await client.query('SELECT id,conversation_id,name FROM communities WHERE id=$1 FOR UPDATE',[parsed.data.gid]);
     if(!found.rowCount){await client.query('ROLLBACK');return res.status(404).json({_ok:false,error:'COMMUNITY_NOT_FOUND'});}
     const c=found.rows[0];
     const count=await client.query('SELECT count(*)::int AS n FROM community_members WHERE community_id=$1',[c.id]);
