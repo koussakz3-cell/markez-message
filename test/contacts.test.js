@@ -11,18 +11,18 @@ test('contact discovery endpoints are authenticated and mounted', () => {
   for (const route of ['/lookup', '/suggest', '/discover', '/visible', '/prefs', '/block', '/report']) {
     assert.ok(routes.includes(`router.get('${route}'`) || routes.includes(`router.post('${route}'`), route);
   }
-  assert.match(routes, /requireAuth/);
-  assert.match(app, /app\\.use\\('\/api', contactRoutes\\)/);
+  assert.ok(routes.includes('requireAuth'));
+  assert.ok(app.includes("app.use('/api', contactRoutes)"));
 });
 
 test('contact privacy migration is additive and idempotent', () => {
   const sql = fs.readFileSync(path.join(root, 'migrations', '007_contacts_privacy.sql'), 'utf8');
-  assert.match(sql, /CREATE TABLE IF NOT EXISTS account_preferences/);
-  assert.match(sql, /CREATE TABLE IF NOT EXISTS contact_blocks/);
-  assert.match(sql, /CREATE TABLE IF NOT EXISTS abuse_reports/);
+  assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS account_preferences'));
+  assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS contact_blocks'));
+  assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS abuse_reports'));
   assert.doesNotMatch(sql, /DROP TABLE|TRUNCATE|DELETE FROM/i);
   const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
-  assert.match(runner, /007_contacts_privacy\\.sql/);
+  assert.ok(runner.includes("'007_contacts_privacy.sql'"));
 });
 
 test('frontend contact endpoints remain compatible', () => {
