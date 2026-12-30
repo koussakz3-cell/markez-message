@@ -119,6 +119,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/011_web_push_subscriptions.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/011_web_push_subscriptions.sql
+      - name: Apply migration 012 for per-account hidden conversations
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/012_hidden_conversations.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/012_hidden_conversations.sql
       - name: Verify deploy-time migration runner is idempotent
         env:
           DATABASE_URL: postgresql://markez_ci:markez_ci_only_password@127.0.0.1:5432/markez_ci
