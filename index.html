@@ -413,10 +413,11 @@ function csend(to,type,data){return new Promise(function(resolve,reject){if(!ES|
 function callPoll(){}
 function media(v){return{audio:true,video:v?{width:320,height:240,frameRate:15}:false};}
 function mkPc(peer){return api("/api/ice").then(function(j){var pc=new RTCPeerConnection({iceServers:j.iceServers||[{urls:"stun:stun.l.google.com:19302"}]});
-  pc.onicecandidate=function(e){if(e.candidate)csend(peer,"ice",e.candidate.toJSON());};
+  pc.onicecandidate=function(e){if(!e.candidate)return;var candidate=e.candidate.toJSON();if(CALL&&CALL.peer===peer&&!CALL.signalingReady){(CALL.pendingIce=CALL.pendingIce||[]).push(candidate);}else{csend(peer,"ice",candidate).catch(function(){});}};
   pc.ontrack=function(e){var v=$("rv");if(v)v.srcObject=e.streams[0];};
   pc.onconnectionstatechange=function(){var s=pc.connectionState;if(s==="connected"&&CALL){CALL.ok=1;var t=$("cst");if(t)t.textContent="En ligne";}if((s==="failed"||s==="closed")&&CALL&&CALL.pc===pc)endCall(s==="failed"?"Connexion impossible (un relais TURN est peut-être nécessaire)":"Appel terminé");};
   return pc;});}
+function flushCallIce(){if(!CALL)return;var pending=CALL.pendingIce||[];CALL.pendingIce=[];CALL.signalingReady=true;pending.forEach(function(candidate){csend(CALL.peer,"ice",candidate).catch(function(){});});}
 function callUI(name,txt){var d=document.createElement("div");d.id="callui";d.style.cssText="position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;flex-direction:column";
   d.innerHTML='<video id="rv" autoplay playsinline style="flex:1;width:100%;object-fit:cover;background:#071b25"></video><video id="lv" autoplay muted playsinline style="position:absolute;right:12px;top:12px;width:96px;border-radius:10px;background:#123"></video><div style="position:absolute;left:0;right:0;top:14px;text-align:center"><b>'+esc(name)+'</b><br><small id="cst">'+esc(txt)+'</small></div><div style="display:flex;gap:14px;justify-content:center;padding:16px;background:rgba(0,0,0,.6)"><button class="btn g" id="cmu">🎤</button><button class="btn g" id="ccm">📷</button><button class="btn" id="chg" style="background:#e0453a;color:#fff">Raccrocher</button></div>';
   document.body.appendChild(d);
@@ -429,7 +430,7 @@ function startCall(c,vid){if(!c||!c.phone||c.group)return toast("Appel : seuleme
   if(!navigator.mediaDevices||!window.RTCPeerConnection||!window.isSecureContext)return toast("Appel impossible ici : il faut une adresse https");
   if(!confirm((vid?"Un appel vidéo":"Un appel audio")+" consomme des données mobiles (non mesuré) et n’est pas garanti sans relais TURN. Continuer ?"))return;
   navigator.mediaDevices.getUserMedia(media(vid)).then(function(st){CALL={peer:c.phone,name:c.name,st:st,vid:vid};callUI(c.name,"Appel en cours…");$("lv").srcObject=st;
-    return mkPc(c.phone).then(function(pc){CALL.pc=pc;st.getTracks().forEach(function(t){pc.addTrack(t,st);});return pc.createOffer();}).then(function(o){return CALL.pc.setLocalDescription(o).then(function(){return csend(c.phone,"offer",{d:o,vid:vid});});}).then(function(){startCallPoll();CALL.t=setTimeout(function(){if(CALL&&!CALL.ok){csend(CALL.peer,"end");endCall("Pas de réponse");}},45000);});
+    return mkPc(c.phone).then(function(pc){CALL.pc=pc;st.getTracks().forEach(function(t){pc.addTrack(t,st);});return pc.createOffer();}).then(function(o){return CALL.pc.setLocalDescription(o).then(function(){return csend(c.phone,"offer",{d:o,vid:vid});});}).then(function(){flushCallIce();startCallPoll();CALL.t=setTimeout(function(){if(CALL&&!CALL.ok){csend(CALL.peer,"end").catch(function(){});endCall("Pas de réponse");}},45000);});
   }).catch(function(){endCall("Micro ou caméra refusés, ou serveur injoignable");});}
 function showIncoming(s){var d=document.createElement("div");d.id="incui";d.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:45;background:#102b36;border:1px solid #24434c;border-radius:16px;padding:14px;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.6)";
   d.innerHTML='<b>'+(s.data&&s.data.vid?"🎥 Appel vidéo":"📞 Appel audio")+' de '+esc(s.name||s.from)+'</b><div style="display:flex;gap:10px;margin-top:10px"><button class="btn" id="cac" style="flex:1">Répondre</button><button class="btn g" id="cre" style="flex:1">Refuser</button></div>';
@@ -438,8 +439,8 @@ function showIncoming(s){var d=document.createElement("div");d.id="incui";d.styl
   setTimeout(function(){if(INC&&INC.id===s.id){csend(s.from,"end");closeIncoming();}},40000);}
 function closeIncoming(){var d=$("incui");if(d)d.remove();INC=null;}
 function acceptCall(s){closeIncoming();var vid=!!(s.data&&s.data.vid);
-  navigator.mediaDevices.getUserMedia(media(vid)).then(function(st){CALL={peer:s.from,name:s.name,st:st,vid:vid};callUI(s.name||s.from,"Connexion…");$("lv").srcObject=st;
-    return mkPc(s.from).then(function(pc){CALL.pc=pc;st.getTracks().forEach(function(t){pc.addTrack(t,st);});return pc.setRemoteDescription(s.data.d);}).then(function(){ICEQ.splice(0).forEach(function(x){CALL.pc.addIceCandidate(x).catch(function(){});});return CALL.pc.createAnswer();}).then(function(a){return CALL.pc.setLocalDescription(a).then(function(){return csend(s.from,"answer",a);});}).then(function(){startCallPoll();CALL.t=setTimeout(function(){if(CALL&&!CALL.ok){csend(CALL.peer,"end");endCall("Connexion impossible");}},30000);});
+  navigator.mediaDevices.getUserMedia(media(vid)).then(function(st){CALL={peer:s.from,name:s.name,st:st,vid:vid,signalingReady:false,pendingIce:[]};callUI(s.name||s.from,"Connexion…");$("lv").srcObject=st;
+    return mkPc(s.from).then(function(pc){CALL.pc=pc;st.getTracks().forEach(function(t){pc.addTrack(t,st);});return pc.setRemoteDescription(s.data.d);}).then(function(){ICEQ.splice(0).forEach(function(x){CALL.pc.addIceCandidate(x).catch(function(){});});return CALL.pc.createAnswer();}).then(function(a){return CALL.pc.setLocalDescription(a).then(function(){return csend(s.from,"answer",a);});}).then(function(){flushCallIce();startCallPoll();CALL.t=setTimeout(function(){if(CALL&&!CALL.ok){csend(CALL.peer,"end").catch(function(){});endCall("Connexion impossible");}},30000);});
   }).catch(function(){csend(s.from,"end");endCall("Micro ou caméra refusés");});}
 function onCall(s){if(CSEEN[s.id])return;CSEEN[s.id]=1;CAFTER=Math.max(CAFTER,s.id);
   if(s.type==="offer"){if(Date.now()-s.ts>45000)return;if(CALL||INC){csend(s.from,"busy");return;}INC=s;ICEQ=[];showIncoming(s);return;}
