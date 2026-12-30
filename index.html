@@ -409,7 +409,7 @@ function chatMenu2(){var c=contact(cur);if(!c)return;var it=[["⏳ Messages éph
   if(c.phone&&!c.group){it.push(["📞 Appel audio (expérimental)",function(){startCall(c,false);}]);it.push(["🎥 Appel vidéo (expérimental)",function(){startCall(c,true);}]);it.push([c.blocked?"✅ Débloquer ce contact":"🚫 Bloquer ce contact",function(){toggleBlock(c);}]);it.push(["🚩 Signaler ce contact",function(){reportC(c);}]);}
   sheet(c.name,it);}
 var CALL=null,INC=null,CSEEN={},CAFTER=0,CPOLL=null,ICEQ=[];
-function csend(to,type,data){return new Promise(function(resolve,reject){if(!ES||!ES.connected)return reject(new Error("Signalisation indisponible"));ES.emit("call:signal",{to:to,type:type,data:data},function(r){if(r&&r.ok)resolve(r);else reject(new Error(r&&r.error||"Signalisation refusée"));});});}
+function csend(to,type,data){return new Promise(function(resolve,reject){if(!ES||!ES.connected)return reject(new Error("Signalisation indisponible"));var timer=setTimeout(function(){reject(new Error("Délai de signalisation dépassé"));},8000);ES.emit("call:signal",{to:to,type:type,data:data},function(r){clearTimeout(timer);if(r&&r.ok)resolve(r);else reject(new Error(r&&r.error||"Signalisation refusée"));});});}
 function callPoll(){}
 function media(v){return{audio:true,video:v?{width:320,height:240,frameRate:15}:false};}
 function mkPc(peer){return Promise.resolve().then(function(){var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
