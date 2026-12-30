@@ -160,7 +160,8 @@ router.get('/:id/file', requireAuth, async (req, res, next) => {
     const file = result.rows[0];
     const safeName = file.attachment_name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').slice(0, 120) || 'fichier';
     res.set('Content-Type', file.attachment_type || 'application/octet-stream');
-    res.set('Content-Disposition', 'attachment; filename="' + safeName.replace(/"/g, '') + '"');
+    const asciiName = safeName.replace(/[^\x20-\x7e"]/g, '_').replace(/"/g, '');
+    res.set("Content-Disposition", "attachment; filename=\"" + asciiName + "\"; filename*=UTF-8''" + encodeURIComponent(safeName));
     res.set('X-Content-Type-Options', 'nosniff');
     res.set('Cache-Control', 'private, no-store');
     res.send(Buffer.from(file.attachment_data));
