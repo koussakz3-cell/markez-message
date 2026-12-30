@@ -14,7 +14,20 @@ const { createCorsOptions } = require('./cors-policy');
 const app = express();
 
 app.disable('x-powered-by');
-app.use(helmet());
+
+// The current single-file web interface contains inline JavaScript and
+// inline style attributes. Helmet's default CSP blocks both, which prevents
+// the splash-screen timer and parts of the interface from running.
+// Keep the remaining Helmet protections enabled while explicitly allowing
+// the inline assets used by this existing interface.
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'"]
+    }
+  }
+}));
 app.use(cors(createCorsOptions()));
 app.use(express.json({ limit: '256kb' }));
 app.use(rateLimit({
