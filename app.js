@@ -15,6 +15,7 @@ const paymentRoutes = require('./payments');
 const backupRoutes = require('./backup');
 const contactRoutes = require('./contacts');
 const updateRoutes = require('./updates');
+const socialRoutes = require('./social');
 const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
@@ -53,6 +54,7 @@ app.use('/api/status', statusRoutes); // publication et suppression : contrat fr
 app.use('/api/pay', paymentRoutes);
 app.use('/api/backup', backupRoutes);
 app.use('/api/updates', updateRoutes);
+app.use('/api', socialRoutes);
 app.use('/api', contactRoutes);
 
 // Serve only the explicit public app assets; never expose the repository directory.
