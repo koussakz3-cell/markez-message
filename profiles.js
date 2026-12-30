@@ -71,6 +71,10 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
         if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4 === 1) return res.status(400).json({ error: 'INVALID_AVATAR_DATA' });
         const data = Buffer.from(raw, 'base64');
         if (!data.length || data.length > 300000 || data.toString('base64').replace(/=+$/, '') !== raw.replace(/=+$/, '')) return res.status(400).json({ error: 'AVATAR_TOO_LARGE_OR_INVALID' });
+        const isJpeg = data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
+        const isPng = data.length >= 8 && data.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
+        const isWebp = data.length >= 12 && data.toString('ascii', 0, 4) === 'RIFF' && data.toString('ascii', 8, 12) === 'WEBP';
+        if ((parsed.data.avatar.contentType === 'image/jpeg' && !isJpeg) || (parsed.data.avatar.contentType === 'image/png' && !isPng) || (parsed.data.avatar.contentType === 'image/webp' && !isWebp)) return res.status(400).json({ error: 'AVATAR_CONTENT_TYPE_MISMATCH' });
         await pool.query(
           `INSERT INTO profile_avatars (profile_id, content_type, image_data)
            SELECT p.id, $2, $3 FROM profiles p WHERE p.id=$1 AND p.account_id=$4
