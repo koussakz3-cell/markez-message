@@ -11,6 +11,11 @@ test('les statuts sont authentifiés et leurs destinataires doivent être des co
   const routes = fs.readFileSync(path.join(root, 'statuses.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   assert.match(app, /app\.use\('\/api\/statuses', statusRoutes\)/);
+  assert.ok(app.includes("app.use('/api/status', statusRoutes)"));
+  const frontend = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(frontend.includes('api("/api/statuses")'));
+  assert.ok(frontend.includes('api("/api/status",'));
+  assert.ok(frontend.includes('api("/api/status/delete",'));
   assert.match(routes, /router\.get\('\/', requireAuth/);
   assert.match(routes, /router\.post\('\/', requireAuth/);
   assert.match(routes, /c\.kind = 'direct'/);
