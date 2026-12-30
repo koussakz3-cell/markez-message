@@ -424,6 +424,10 @@ test('la signalisation WebRTC Socket.IO est authentifiée, limitée aux conversa
   assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'end' }).success, true);
   assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'offer', data: { d: { type: 'offer', sdp: 'v=0' }, vid: false } }).success, true);
   assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'admin', data: {} }).success, false);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'answer', data: { type: 'answer', sdp: 'v=0' } }).success, true);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'ice', data: { candidate: 'candidate:1', sdpMid: '0', sdpMLineIndex: 0 } }).success, true);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'offer', data: { d: {}, vid: false } }).success, false);
+  assert.equal(callSignalSchema.safeParse({ to: '+237699000000', type: 'ice', data: { candidate: '' } }).success, false);
   assert.equal(callSignalSchema.safeParse({ to: '699000000', type: 'end' }).success, false);
   assert.match(realtime, /socket\.on\('call:signal'/);
   assert.match(realtime, /c\.kind = 'direct'/);
