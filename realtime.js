@@ -7,6 +7,12 @@ const { pool, isDatabaseAvailable } = require('./database');
 const { createCorsOptions } = require('./cors-policy');
 
 const conversationIdSchema = z.string().uuid();
+const callSignalSchema = z.object({
+  to: z.string().regex(/^\+[1-9][0-9]{7,14}$/),
+  type: z.enum(['offer', 'answer', 'ice', 'end', 'busy']),
+  data: z.record(z.unknown()).optional()
+}).strict();
+const CALL_SIGNAL_TYPES_WITH_DATA = new Set(['offer', 'answer', 'ice']);
 
 function verifySocketToken(token) {
   if (typeof token !== 'string' || !token || !process.env.JWT_PUBLIC_KEY ||
@@ -49,7 +55,61 @@ function attachRealtime(httpServer) {
   });
 
   io.on('connection', (socket) => {
+    socket.join('user:' + socket.data.userId);
     socket.emit('server:ready', { service: 'MARKEZ MESSAGE' });
+
+    // Relay WebRTC signaling only between members of the same direct chat.
+    socket.on('call:signal', async (input, acknowledge) => {
+      const reply = typeof acknowledge === 'function' ? acknowledge : () => {};
+      const parsed = callSignalSchema.safeParse(input);
+      if (!parsed.success) return reply({ ok: false, error: 'INVALID_CALL_SIGNAL' });
+      const signal = parsed.data;
+      if (CALL_SIGNAL_TYPES_WITH_DATA.has(signal.type) && !signal.data) {
+        return reply({ ok: false, error: 'CALL_SIGNAL_DATA_REQUIRED' });
+      }
+      if (!CALL_SIGNAL_TYPES_WITH_DATA.has(signal.type) && signal.data !== undefined) {
+        return reply({ ok: false, error: 'UNEXPECTED_CALL_SIGNAL_DATA' });
+      }
+      if (Buffer.byteLength(JSON.stringify(signal.data || {}), 'utf8') > 64000) {
+        return reply({ ok: false, error: 'CALL_SIGNAL_TOO_LARGE' });
+      }
+      if (!isDatabaseAvailable()) return reply({ ok: false, error: 'DATABASE_UNAVAILABLE' });
+
+      try {
+        const participants = await pool.query(
+          \`SELECT other.id AS recipient_id,
+                  mine.phone_e164 AS sender_phone,
+                  COALESCE(profile.display_name, mine.phone_e164) AS sender_name
+           FROM accounts mine
+           JOIN conversation_members mine_member ON mine_member.user_id = mine.id
+           JOIN conversations c ON c.id = mine_member.conversation_id AND c.kind = 'direct'
+           JOIN conversation_members other_member ON other_member.conversation_id = c.id
+             AND other_member.user_id <> mine.id
+           JOIN accounts other ON other.id = other_member.user_id
+           LEFT JOIN LATERAL (
+             SELECT display_name FROM profiles
+             WHERE account_id = mine.id ORDER BY created_at ASC LIMIT 1
+           ) profile ON true
+           WHERE mine.id = $1 AND other.phone_e164 = $2
+             AND mine.status = 'active' AND other.status = 'active'
+           LIMIT 1\`,
+          [socket.data.userId, signal.to]
+        );
+        if (!participants.rowCount) return reply({ ok: false, error: 'CALL_NOT_ALLOWED' });
+        const event = {
+          id: require('node:crypto').randomUUID(),
+          from: participants.rows[0].sender_phone,
+          name: participants.rows[0].sender_name,
+          type: signal.type,
+          data: signal.data,
+          ts: Date.now()
+        };
+        io.to('user:' + participants.rows[0].recipient_id).emit('call:signal', event);
+        reply({ ok: true });
+      } catch {
+        reply({ ok: false, error: 'CALL_SIGNAL_UNAVAILABLE' });
+      }
+    });
 
     // A room can be joined only after PostgreSQL confirms current membership.
     socket.on('conversation:join', async (input, acknowledge) => {
@@ -82,4 +142,4 @@ function attachRealtime(httpServer) {
   return io;
 }
 
-module.exports = { attachRealtime, verifySocketToken };
+module.exports = { attachRealtime, verifySocketToken, callSignalSchema };
