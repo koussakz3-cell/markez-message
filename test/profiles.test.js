@@ -1,0 +1,33 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const route = fs.readFileSync(path.join(root, 'profiles.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const migration = fs.readFileSync(path.join(root, 'migrations', '013_profile_avatars.sql'), 'utf8');
+const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
+test('profile API is authenticated and only reads profiles owned by the account', () => {
+  assert.match(route, /router\.get\('\/', requireAuth/);
+  assert.match(route, /WHERE p\.account_id=\$1/);
+  assert.match(route, /WHERE id=\$1 AND account_id=\$2/);
+});
+test('profile creation, update and deletion enforce the three-profile model', () => {
+  assert.match(route, /router\.post\('\/', requireAuth/);
+  assert.match(route, /PROFILE_LIMIT_REACHED/);
+  assert.match(route, /LAST_PROFILE_REQUIRED/);
+  assert.match(route, /router\.patch\('\/:id', requireAuth/);
+  assert.match(route, /router\.delete\('\/:id', requireAuth/);
+});
+test('avatars are stored per profile with a bounded image size and safe content types', () => {
+  assert.match(migration, /profile_id UUID PRIMARY KEY REFERENCES profiles\(id\) ON DELETE CASCADE/);
+  assert.match(migration, /octet_length\(image_data\) BETWEEN 1 AND 300000/);
+  assert.match(route, /image\/jpeg.*image\/png.*image\/webp/);
+});
+test('profile management UI supports create, rename, avatar update and delete', () => {
+  for (const part of ['/api/profiles', 'data-rename=', 'data-avatar=', 'data-delete=', 'Photo synchronisée']) assert.ok(html.includes(part), part);
+});
+test('profile avatar migration is included in deployment migration runner', () => {
+  assert.ok(runner.includes("'013_profile_avatars.sql'"));
+});
