@@ -204,6 +204,7 @@ function startLive(){
     syncConversationIndex().then(function(){return syncServerConversations();});
     S.contacts.filter(function(c){return c.conversationId;}).forEach(function(c){ES.emit('conversation:join',{conversationId:c.conversationId});});
   });
+  ES.on('call:signal',function(event){if(event)onCall(event);});
   ES.on('message:new',function(event){
     if(!event||!event.conversationId)return;
     var c=S.contacts.find(function(x){return x.conversationId===event.conversationId;});
@@ -408,8 +409,8 @@ function chatMenu2(){var c=contact(cur);if(!c)return;var it=[["⏳ Messages éph
   if(c.phone&&!c.group){it.push(["📞 Appel audio (expérimental)",function(){startCall(c,false);}]);it.push(["🎥 Appel vidéo (expérimental)",function(){startCall(c,true);}]);it.push([c.blocked?"✅ Débloquer ce contact":"🚫 Bloquer ce contact",function(){toggleBlock(c);}]);it.push(["🚩 Signaler ce contact",function(){reportC(c);}]);}
   sheet(c.name,it);}
 var CALL=null,INC=null,CSEEN={},CAFTER=0,CPOLL=null,ICEQ=[];
-function csend(to,type,data){return api("/api/call",{body:{to:to,type:type,data:data}}).catch(function(){});}
-function callPoll(){if(!S.acc||!sessionOk()||netOff())return;api("/api/callpoll?after="+CAFTER).then(function(j){(j.list||[]).forEach(onCall);}).catch(function(){});}
+function csend(to,type,data){return new Promise(function(resolve,reject){if(!ES||!ES.connected)return reject(new Error("Signalisation indisponible"));ES.emit("call:signal",{to:to,type:type,data:data},function(r){if(r&&r.ok)resolve(r);else reject(new Error(r&&r.error||"Signalisation refusée"));});});}
+function callPoll(){}
 function media(v){return{audio:true,video:v?{width:320,height:240,frameRate:15}:false};}
 function mkPc(peer){return api("/api/ice").then(function(j){var pc=new RTCPeerConnection({iceServers:j.iceServers||[{urls:"stun:stun.l.google.com:19302"}]});
   pc.onicecandidate=function(e){if(e.candidate)csend(peer,"ice",e.candidate.toJSON());};
@@ -423,7 +424,7 @@ function callUI(name,txt){var d=document.createElement("div");d.id="callui";d.st
   $("ccm").onclick=function(){CALL.st.getVideoTracks().forEach(function(t){t.enabled=!t.enabled;});};
   $("chg").onclick=function(){if(CALL){csend(CALL.peer,"end");endCall("Appel terminé");}};}
 function endCall(msg){clearInterval(CPOLL);CPOLL=null;if(CALL){clearTimeout(CALL.t);try{CALL.st&&CALL.st.getTracks().forEach(function(t){t.stop();});}catch(e){}try{CALL.pc&&CALL.pc.close();}catch(e){}}CALL=null;ICEQ=[];var d=$("callui");if(d)d.remove();if(msg)toast(msg);}
-function startCallPoll(){clearInterval(CPOLL);CPOLL=setInterval(callPoll,1200);}
+function startCallPoll(){clearInterval(CPOLL);CPOLL=null;}
 function startCall(c,vid){if(!c||!c.phone||c.group)return toast("Appel : seulement avec un contact qui a un numéro");if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord");if(CALL||INC)return;
   if(!navigator.mediaDevices||!window.RTCPeerConnection||!window.isSecureContext)return toast("Appel impossible ici : il faut une adresse https");
   if(!confirm((vid?"Un appel vidéo":"Un appel audio")+" consomme des données mobiles (non mesuré) et n’est pas garanti sans relais TURN. Continuer ?"))return;
