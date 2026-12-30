@@ -109,8 +109,8 @@ Ne pas demander ni transmettre de mot de passe, clé privée ou URL de base de d
 
 À la date de ce document :
 - `schema.sql` contient `messages`, `conversation_members`, `message_receipts` et `message_reactions` ;
-- la migration 001 crée les fondations `accounts`, `profiles`, `conversations` et `refresh_sessions` ; la migration 002 ajoute `message_receipts`, la migration 003 ajoute `messages.deleted_at` pour la suppression logique et la migration 004 ajoute `message_reactions` ;
-- les migrations versionnées 001, 002, 003 et 004 sont préparées pour validation sur une base jetable ; aucune migration distante n'a été appliquée ;
+- la migration 001 crée les fondations `accounts`, `profiles`, `conversations` et `refresh_sessions` ; la migration 002 ajoute `message_receipts`, la migration 003 ajoute `messages.deleted_at` pour la suppression logique et la migration 004 ajoute `message_reactions` et la migration 005 ajoute le stockage des pièces jointes aux messages ;
+- les migrations versionnées 001, 002, 003, 004 et 005 sont préparées pour validation sur une base jetable ; aucune migration distante n'a été appliquée ;
 - les tests automatisés existants sont des tests de contrat/statique, pas des tests d'intégration PostgreSQL ;
 - aucun déploiement ni test entre deux téléphones n'est déclaré.
 
@@ -120,3 +120,8 @@ La prochaine étape technique est d'ajouter des tests d'intégration PostgreSQL 
 ## Migration 004 — réactions aux messages
 
 Le fichier `migrations/004_message_reactions.sql` ajoute une table de réactions par message et par utilisateur. La migration est additive et réexécutable. Elle doit être appliquée après les migrations 001 à 003, sur une base sauvegardée et d'abord testée sur une base jetable. Aucune migration distante n'est exécutée par ce dépôt.
+
+
+## Migration 005 — pièces jointes persistantes
+
+La migration 005 ajoute les colonnes de pièces jointes à la table messages sans supprimer ni réécrire les messages existants. Le contenu binaire est conservé dans PostgreSQL avec une limite de 3 Mo par fichier et un quota serveur de 250 Mo par compte gratuit. La récupération d’un fichier exige une session valide et l’appartenance à la conversation. La suppression logique d’un message efface aussi ses octets de pièce jointe afin de libérer le quota. La migration est testée deux fois sur la base jetable de CI. Aucune migration distante n’est exécutée par ce dépôt.

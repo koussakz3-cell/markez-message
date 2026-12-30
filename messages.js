@@ -5,55 +5,114 @@ const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
 
+const attachmentSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  type: z.string().min(1).max(120),
+  data: z.string().min(4).max(4000000)
+    .regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/)
+}).strict();
 const messageSchema = z.object({
   conversationId: z.string().uuid(),
   clientMessageId: z.string().uuid(),
-  body: z.string().trim().min(1).max(4000)
-});
+  body: z.string().trim().min(1).max(4000),
+  attachment: attachmentSchema.optional()
+}).strict();
+
+const MAX_ATTACHMENT_BYTES = 3000000;
+const FREE_ATTACHMENT_QUOTA_BYTES = 250 * 1024 * 1024;
+const SAFE_INLINE_TYPES = new Set([
+  'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+  'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/wav',
+  'video/mp4', 'video/webm', 'application/pdf', 'text/plain', 'application/zip'
+]);
 
 router.post('/', requireAuth, async (req, res, next) => {
-  try {
-    const parsed = messageSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: 'INVALID_MESSAGE' });
+  const parsed = messageSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'INVALID_MESSAGE' });
+  if (!isDatabaseAvailable()) {
+    return res.status(503).json({
+      error: 'DATABASE_UNAVAILABLE',
+      message: 'Le serveur est en ligne, mais l’enregistrement des messages est indisponible tant que la base de données n’est pas connectée.'
+    });
+  }
 
-    if (!isDatabaseAvailable()) {
-      return res.status(503).json({
-        error: 'DATABASE_UNAVAILABLE',
-        message: 'Le serveur est en ligne, mais l’enregistrement des messages est indisponible tant que la base de données n’est pas connectée.'
-      });
+  const { conversationId, clientMessageId, body, attachment } = parsed.data;
+  let attachmentData = null;
+  let attachmentName = null;
+  let attachmentType = null;
+  let attachmentSize = null;
+  if (attachment) {
+    attachmentData = Buffer.from(attachment.data, 'base64');
+    if (!attachmentData.length || attachmentData.length > MAX_ATTACHMENT_BYTES) {
+      return res.status(413).json({ error: 'ATTACHMENT_TOO_LARGE', maxBytes: MAX_ATTACHMENT_BYTES });
     }
+    attachmentName = attachment.name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').trim().slice(0, 120) || 'fichier';
+    const requestedType = attachment.type.toLowerCase().split(';')[0].trim();
+    attachmentType = SAFE_INLINE_TYPES.has(requestedType) ? requestedType : 'application/octet-stream';
+    attachmentSize = attachmentData.length;
+  }
 
-    const { conversationId, clientMessageId, body } = parsed.data;
-
-    // Never accept a message solely because the sender has a valid token.
-    // The sender must be an explicitly registered member of this conversation.
-    const membership = await pool.query(
-      `SELECT 1 FROM conversation_members
-       WHERE conversation_id = $1 AND user_id = $2
-       LIMIT 1`,
+  let client;
+  let transactionOpen = false;
+  try {
+    client = await pool.connect();
+    await client.query('BEGIN');
+    transactionOpen = true;
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [req.user.id]);
+    const membership = await client.query(
+      'SELECT 1 FROM conversation_members WHERE conversation_id = $1 AND user_id = $2 LIMIT 1',
       [conversationId, req.user.id]
     );
-    if (membership.rowCount === 0) {
+    if (!membership.rowCount) {
+      await client.query('ROLLBACK');
+      transactionOpen = false;
       return res.status(403).json({ error: 'NOT_CONVERSATION_MEMBER' });
     }
 
-    const result = await pool.query(
-      `INSERT INTO messages
-       (conversation_id, sender_user_id, client_message_id, body, status)
-       VALUES ($1, $2, $3, $4, 'accepted_by_server')
-       ON CONFLICT (sender_user_id, client_message_id)
-       DO UPDATE SET client_message_id = EXCLUDED.client_message_id
-       WHERE messages.conversation_id = EXCLUDED.conversation_id
-         AND messages.body = EXCLUDED.body
-       RETURNING id, status, created_at`,
-      [conversationId, req.user.id, clientMessageId, body]
+    const existing = await client.query(
+      'SELECT id, conversation_id, body, attachment_name, attachment_type, attachment_data, attachment_size, status, created_at FROM messages WHERE sender_user_id = $1 AND client_message_id = $2 FOR UPDATE',
+      [req.user.id, clientMessageId]
     );
-
-    if (result.rowCount === 0) {
-      return res.status(409).json({ error: 'CLIENT_MESSAGE_ID_CONFLICT' });
+    let savedMessage;
+    if (existing.rowCount) {
+      const old = existing.rows[0];
+      const sameAttachment = (!attachmentData && !old.attachment_data) ||
+        (attachmentData && old.attachment_data &&
+         Buffer.from(old.attachment_data).equals(attachmentData) &&
+         old.attachment_name === attachmentName && old.attachment_type === attachmentType);
+      if (old.conversation_id !== conversationId || old.body !== body || !sameAttachment) {
+        await client.query('ROLLBACK');
+        transactionOpen = false;
+        return res.status(409).json({ error: 'CLIENT_MESSAGE_ID_CONFLICT' });
+      }
+      savedMessage = old;
+    } else {
+      if (attachmentSize) {
+        const usage = await client.query(
+          'SELECT COALESCE(SUM(attachment_size), 0)::bigint AS used FROM messages WHERE sender_user_id = $1 AND attachment_data IS NOT NULL AND deleted_at IS NULL',
+          [req.user.id]
+        );
+        if (Number(usage.rows[0].used) + attachmentSize > FREE_ATTACHMENT_QUOTA_BYTES) {
+          await client.query('ROLLBACK');
+          transactionOpen = false;
+          return res.status(413).json({ error: 'ATTACHMENT_QUOTA_EXCEEDED', maxBytes: FREE_ATTACHMENT_QUOTA_BYTES });
+        }
+      }
+      const inserted = await client.query(
+        "INSERT INTO messages (conversation_id, sender_user_id, client_message_id, body, attachment_name, attachment_type, attachment_data, attachment_size, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'accepted_by_server') RETURNING id, conversation_id, body, attachment_name, attachment_type, attachment_size, status, created_at",
+        [conversationId, req.user.id, clientMessageId, body, attachmentName, attachmentType, attachmentData, attachmentSize]
+      );
+      savedMessage = inserted.rows[0];
     }
+    await client.query('COMMIT');
+    transactionOpen = false;
 
-    const savedMessage = result.rows[0];
+    const file = savedMessage.attachment_name ? {
+      id: savedMessage.id,
+      name: savedMessage.attachment_name,
+      type: savedMessage.attachment_type,
+      size: savedMessage.attachment_size
+    } : null;
     const realtime = req.app.get('realtime');
     if (realtime) {
       realtime.to('conversation:' + conversationId).emit('message:new', {
@@ -63,17 +122,54 @@ router.post('/', requireAuth, async (req, res, next) => {
           sender_user_id: req.user.id,
           client_message_id: clientMessageId,
           body,
+          file,
           status: savedMessage.status,
           created_at: savedMessage.created_at
         }
       });
     }
-    res.status(201).json({ message: savedMessage, statusMeaning: 'accepted_by_server' });
+    res.status(201).json({
+      message: {
+        id: savedMessage.id,
+        status: savedMessage.status,
+        created_at: savedMessage.created_at,
+        file
+      },
+      statusMeaning: 'accepted_by_server'
+    });
+  } catch (error) {
+    if (client && transactionOpen) {
+      try { await client.query('ROLLBACK'); } catch {}
+    }
+    next(error);
+  } finally {
+    if (client) client.release();
+  }
+});
+
+router.get('/:id/file', requireAuth, async (req, res, next) => {
+  try {
+    if (!z.string().uuid().safeParse(req.params.id).success) {
+      return res.status(400).json({ error: 'INVALID_MESSAGE_ID' });
+    }
+    if (!isDatabaseAvailable()) return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
+    const result = await pool.query(
+      'SELECT m.attachment_name, m.attachment_type, m.attachment_data FROM messages m JOIN conversation_members cm ON cm.conversation_id = m.conversation_id AND cm.user_id = $2 WHERE m.id = $1 AND m.deleted_at IS NULL AND m.attachment_data IS NOT NULL LIMIT 1',
+      [req.params.id, req.user.id]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: 'FILE_NOT_AVAILABLE' });
+    const file = result.rows[0];
+    const safeName = file.attachment_name.replace(/[\/\\\x00-\x1f\x7f]/g, '_').slice(0, 120) || 'fichier';
+    res.set('Content-Type', file.attachment_type || 'application/octet-stream');
+    const asciiName = safeName.replace(/[^\x20-\x7e"]/g, '_').replace(/"/g, '');
+    res.set("Content-Disposition", "attachment; filename=\"" + asciiName + "\"; filename*=UTF-8''" + encodeURIComponent(safeName));
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cache-Control', 'private, no-store');
+    res.send(Buffer.from(file.attachment_data));
   } catch (error) {
     next(error);
   }
 });
-
 
 
 const reactionSchema = z.object({
@@ -145,7 +241,7 @@ router.post('/:id/delete', requireAuth, async (req, res, next) => {
     // everyone, in a direct conversation, within one hour of sending.
     const result = await pool.query(
       `UPDATE messages m
-       SET deleted_at = COALESCE(m.deleted_at, now()), body = ''
+       SET deleted_at = COALESCE(m.deleted_at, now()), body = '', attachment_name = NULL, attachment_type = NULL, attachment_data = NULL, attachment_size = NULL
        FROM conversations c
        WHERE m.id = $1
          AND c.id = m.conversation_id

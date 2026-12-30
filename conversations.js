@@ -156,7 +156,11 @@ router.get('/:id/messages', requireAuth, async (req, res, next) => {
                 SELECT json_object_agg(r.user_id::text, r.emoji)
                 FROM message_reactions r
                 WHERE r.message_id = m.id
-              ), '{}'::json) AS reactions
+              ), '{}'::json) AS reactions,
+              CASE WHEN m.attachment_data IS NULL THEN NULL
+                   ELSE json_build_object('id', m.id, 'name', m.attachment_name,
+                                          'type', m.attachment_type, 'size', m.attachment_size)
+              END AS file
        FROM messages m WHERE m.conversation_id = $1
          AND ($2::timestamptz IS NULL OR m.created_at < $2)
        ORDER BY m.created_at DESC LIMIT 50`,
