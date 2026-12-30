@@ -77,7 +77,7 @@ function attachRealtime(httpServer) {
 
       try {
         const participants = await pool.query(
-          \`SELECT other.id AS recipient_id,
+          `SELECT other.id AS recipient_id,
                   mine.phone_e164 AS sender_phone,
                   COALESCE(profile.display_name, mine.phone_e164) AS sender_name
            FROM accounts mine
@@ -92,7 +92,7 @@ function attachRealtime(httpServer) {
            ) profile ON true
            WHERE mine.id = $1 AND other.phone_e164 = $2
              AND mine.status = 'active' AND other.status = 'active'
-           LIMIT 1\`,
+           LIMIT 1`,
           [socket.data.userId, signal.to]
         );
         if (!participants.rowCount) return reply({ ok: false, error: 'CALL_NOT_ALLOWED' });
