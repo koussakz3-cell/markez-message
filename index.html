@@ -205,6 +205,7 @@ function startLive(){
     S.contacts.filter(function(c){return c.conversationId;}).forEach(function(c){ES.emit('conversation:join',{conversationId:c.conversationId});});
   });
   ES.on('call:signal',function(event){if(event)onCall(event);});
+  ES.on('typing:state',function(event){if(!event||!event.from||event.until<Date.now())return;TYP[event.from]=Date.now();var c=contact(cur);if(c&&c.phone===event.from&&view==='chat')refreshView();});
   ES.on('message:new',function(event){
     if(!event||!event.conversationId)return;
     var c=S.contacts.find(function(x){return x.conversationId===event.conversationId;});
@@ -371,7 +372,7 @@ function sendMessageReceipt(m,status){if(!m||!m.serverId||!S.acc||!sessionOk()||
 function flushAck(){if(!ACK.length)return;ACK.splice(0);}
 function readNow(c){if(!c||!S.acc||!sessionOk()||!LIVE||netOff()||(S.cfg&&S.cfg.rr===false))return;var jobs=(S.msgs[c.id]||[]).filter(function(m){return m.from==='them'&&m.serverId&&!m.receiptReadSent;}).map(function(m){return sendMessageReceipt(m,'read');});Promise.all(jobs);}
 function presenceNow(c){if(!c||!c.phone||c.group||!S.acc||!sessionOk()||!LIVE)return;api("/api/presence?phone="+encodeURIComponent(c.phone)).then(function(j){var t=j.online?"en ligne":(j.last?"vu à "+hhmm(j.last):"");PRES[c.id]=t;if(t&&$("hs")&&view==="chat"&&cur===c.id)$("hs").textContent="● "+t;}).catch(function(){});}
-function typPing(){var c=contact(cur);if(!c||!c.phone||c.group||!LIVE||(S.cfg&&S.cfg.pv===false))return;if(Date.now()-TT<3000)return;TT=Date.now();api("/api/typing",{body:{to:c.phone}}).catch(function(){});}
+function typPing(){var c=contact(cur);if(!c||!c.phone||c.group||!LIVE||(S.cfg&&S.cfg.pv===false))return;if(Date.now()-TT<3000)return;TT=Date.now();if(ES&&ES.connected)ES.emit('typing:ping',{to:c.phone});}
 function applyUpd(L){var ch=false;L.forEach(function(u){Object.keys(S.msgs).forEach(function(k){(S.msgs[k]||[]).forEach(function(m){if(m.sid!==u.id)return;ch=true;if(m.from==="me"){if(u.rd)m.st="rd";else if(u.dl&&m.st!=="rd")m.st="dl";}m.rx=u.rx;if(u.del){m.del=true;m.text="";if(m.att){idbDel(m.att.key);delete m.att;}}});});});if(ch){save();refreshView();}}
 function syncUpd(){api("/api/updates?t="+(S.lastUpd||0)).then(function(j){if(j.list){applyUpd(j.list);S.lastUpd=j.now;save();}}).catch(function(){});}
 function quoteHtml(m){return m.rp?'<div class="trb" style="border-left:3px solid var(--green);padding-left:8px;border-top:0;margin:0 0 6px"><small style="opacity:.8;margin:0">'+esc(m.rp.who)+"</small>"+esc(m.rp.text)+"</div>":"";}

@@ -82,6 +82,42 @@ function attachRealtime(httpServer) {
     socket.join('user:' + socket.data.userId);
     socket.emit('server:ready', { service: 'MARKEZ MESSAGE' });
 
+    // Ephemeral typing signal, restricted to an allowed direct conversation.
+    socket.on('typing:ping', async (input, acknowledge) => {
+      const reply = typeof acknowledge === 'function' ? acknowledge : () => {};
+      const parsed = z.object({ to: callRecipientSchema }).strict().safeParse(input);
+      if (!parsed.success) return reply({ ok: false, error: 'INVALID_TYPING_TARGET' });
+      if (!isDatabaseAvailable()) return reply({ ok: false, error: 'DATABASE_UNAVAILABLE' });
+      try {
+        const peer = await pool.query(
+          `SELECT other.id AS recipient_id, mine.phone_e164 AS sender_phone
+           FROM accounts mine
+           JOIN conversation_members mine_member ON mine_member.user_id = mine.id
+           JOIN conversations c ON c.id = mine_member.conversation_id AND c.kind = 'direct'
+           JOIN conversation_members other_member ON other_member.conversation_id = c.id
+             AND other_member.user_id <> mine.id
+           JOIN accounts other ON other.id = other_member.user_id
+           WHERE mine.id = $1 AND other.phone_e164 = $2
+             AND mine.status = 'active' AND other.status = 'active'
+             AND NOT EXISTS (
+               SELECT 1 FROM contact_blocks b
+               WHERE (b.blocker_user_id = mine.id AND b.blocked_user_id = other.id)
+                  OR (b.blocker_user_id = other.id AND b.blocked_user_id = mine.id)
+             )
+           LIMIT 1`,
+          [socket.data.userId, parsed.data.to]
+        );
+        if (!peer.rowCount) return reply({ ok: false, error: 'TYPING_NOT_ALLOWED' });
+        io.to('user:' + peer.rows[0].recipient_id).emit('typing:state', {
+          from: peer.rows[0].sender_phone,
+          until: Date.now() + 5000
+        });
+        reply({ ok: true });
+      } catch {
+        reply({ ok: false, error: 'TYPING_UNAVAILABLE' });
+      }
+    });
+
     // Relay WebRTC signaling only between members of the same direct chat.
     socket.on('call:signal', async (input, acknowledge) => {
       const reply = typeof acknowledge === 'function' ? acknowledge : () => {};

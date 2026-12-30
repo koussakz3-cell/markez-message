@@ -477,3 +477,15 @@ test('les pièces jointes sont transmises, stockées et récupérées avec autor
   assert.match(html, /\/api\/messages\/.*\/file/);
   assert.doesNotMatch(html, /\/api\/upload|\/api\/file\//);
 });
+
+
+test('les indicateurs de saisie passent par Socket.IO authentifié et vérifient la conversation directe', () => {
+  const realtime = fs.readFileSync(path.join(root, 'realtime.js'), 'utf8');
+  assert.match(realtime, /socket\.on\('typing:ping'/);
+  assert.match(realtime, /emit\('typing:state'/);
+  assert.match(realtime, /c\.kind = 'direct'/);
+  assert.match(realtime, /contact_blocks/);
+  assert.match(html, /ES\.emit\('typing:ping'/);
+  assert.match(html, /ES\.on\('typing:state'/);
+  assert.doesNotMatch(html, /api\("\/api\/typing"/);
+});
