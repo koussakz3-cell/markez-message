@@ -13,7 +13,7 @@ const sessionDescriptionSchema = z.object({
   sdp: z.string().min(1).max(32000)
 }).passthrough();
 const iceCandidateSchema = z.object({
-  candidate: z.string().min(1).max(4096),
+  candidate: z.string().max(4096),
   sdpMid: z.string().nullable().optional(),
   sdpMLineIndex: z.number().int().nonnegative().nullable().optional(),
   usernameFragment: z.string().nullable().optional()
