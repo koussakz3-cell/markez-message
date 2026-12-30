@@ -18,6 +18,7 @@ const updateRoutes = require('./updates');
 const socialRoutes = require('./social');
 const iceRoutes = require('./ice');
 const pushRoutes = require('./push').router;
+const hiddenConversationRoutes = require('./hidden-conversations');
 const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
@@ -50,6 +51,7 @@ app.use('/api/refresh', refreshLimiter);
 app.use('/api', authRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/conversations', conversationRoutes);
+app.use('/api/hidden-conversations', hiddenConversationRoutes);
 app.use('/api/presence', presenceRoutes);
 app.use('/api/statuses', statusRoutes); // lecture des statuts
 app.use('/api/status', statusRoutes); // publication et suppression : contrat frontend existant
