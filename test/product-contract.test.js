@@ -48,8 +48,8 @@ test('le sujet du JWT doit être un UUID', () => {
 
 test('refuse la réutilisation d’un identifiant client avec un contenu différent', () => {
   const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
-  assert.match(messages, /WHERE messages\.conversation_id = EXCLUDED\.conversation_id/);
-  assert.match(messages, /AND messages\.body = EXCLUDED\.body/);
+  assert.match(messages, /WHERE sender_user_id = \$1 AND client_message_id = \$2 FOR UPDATE/);
+  assert.match(messages, /old\.conversation_id !== conversationId \|\| old\.body !== body \|\| !sameAttachment/);
   assert.match(messages, /CLIENT_MESSAGE_ID_CONFLICT/);
 });
 
