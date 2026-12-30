@@ -4,6 +4,7 @@ const router = require('express').Router();
 const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
+const { notifyConversationMembers } = require('./push');
 
 const attachmentSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -91,6 +92,7 @@ router.post('/', requireAuth, async (req, res, next) => {
       [req.user.id, clientMessageId]
     );
     let savedMessage;
+    let isNewMessage = false;
     if (existing.rowCount) {
       const old = existing.rows[0];
       const sameAttachment = (!attachmentData && !old.attachment_data) ||
@@ -120,6 +122,7 @@ router.post('/', requireAuth, async (req, res, next) => {
         [conversationId, req.user.id, clientMessageId, body, attachmentName, attachmentType, attachmentData, attachmentSize]
       );
       savedMessage = inserted.rows[0];
+      isNewMessage = true;
     }
     await client.query('COMMIT');
     transactionOpen = false;
@@ -130,6 +133,7 @@ router.post('/', requireAuth, async (req, res, next) => {
       type: savedMessage.attachment_type,
       size: savedMessage.attachment_size
     } : null;
+    if (isNewMessage) notifyConversationMembers(conversationId, req.user.id, body).catch(() => {});
     const realtime = req.app.get('realtime');
     if (realtime) {
       realtime.to('conversation:' + conversationId).emit('message:new', {
