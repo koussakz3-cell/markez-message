@@ -423,7 +423,7 @@ function callUI(name,txt){var d=document.createElement("div");d.id="callui";d.st
   document.body.appendChild(d);
   $("cmu").onclick=function(){CALL.st.getAudioTracks().forEach(function(t){t.enabled=!t.enabled;});};
   $("ccm").onclick=function(){CALL.st.getVideoTracks().forEach(function(t){t.enabled=!t.enabled;});};
-  $("chg").onclick=function(){if(CALL){csend(CALL.peer,"end");endCall("Appel terminé");}};}
+  $("chg").onclick=function(){if(CALL){csend(CALL.peer,"end").catch(function(){});endCall("Appel terminé");}};}
 function endCall(msg){clearInterval(CPOLL);CPOLL=null;if(CALL){clearTimeout(CALL.t);try{CALL.st&&CALL.st.getTracks().forEach(function(t){t.stop();});}catch(e){}try{CALL.pc&&CALL.pc.close();}catch(e){}}CALL=null;ICEQ=[];var d=$("callui");if(d)d.remove();if(msg)toast(msg);}
 function startCallPoll(){clearInterval(CPOLL);CPOLL=null;}
 function startCall(c,vid){if(!c||!c.phone||c.group)return toast("Appel : seulement avec un contact qui a un numéro");if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord");if(CALL||INC)return;
@@ -435,15 +435,15 @@ function startCall(c,vid){if(!c||!c.phone||c.group)return toast("Appel : seuleme
 function showIncoming(s){var d=document.createElement("div");d.id="incui";d.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:45;background:#102b36;border:1px solid #24434c;border-radius:16px;padding:14px;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.6)";
   d.innerHTML='<b>'+(s.data&&s.data.vid?"🎥 Appel vidéo":"📞 Appel audio")+' de '+esc(s.name||s.from)+'</b><div style="display:flex;gap:10px;margin-top:10px"><button class="btn" id="cac" style="flex:1">Répondre</button><button class="btn g" id="cre" style="flex:1">Refuser</button></div>';
   document.body.appendChild(d);if(navigator.vibrate)navigator.vibrate([400,200,400]);
-  $("cac").onclick=function(){acceptCall(s);};$("cre").onclick=function(){csend(s.from,"end");closeIncoming();};
-  setTimeout(function(){if(INC&&INC.id===s.id){csend(s.from,"end");closeIncoming();}},40000);}
+  $("cac").onclick=function(){acceptCall(s);};$("cre").onclick=function(){csend(s.from,"end").catch(function(){});closeIncoming();};
+  setTimeout(function(){if(INC&&INC.id===s.id){csend(s.from,"end").catch(function(){});closeIncoming();}},40000);}
 function closeIncoming(){var d=$("incui");if(d)d.remove();INC=null;}
 function acceptCall(s){closeIncoming();var vid=!!(s.data&&s.data.vid);
   navigator.mediaDevices.getUserMedia(media(vid)).then(function(st){CALL={peer:s.from,name:s.name,st:st,vid:vid,signalingReady:false,pendingIce:[]};callUI(s.name||s.from,"Connexion…");$("lv").srcObject=st;
     return mkPc(s.from).then(function(pc){CALL.pc=pc;st.getTracks().forEach(function(t){pc.addTrack(t,st);});return pc.setRemoteDescription(s.data.d);}).then(function(){ICEQ.splice(0).forEach(function(x){CALL.pc.addIceCandidate(x).catch(function(){});});return CALL.pc.createAnswer();}).then(function(a){return CALL.pc.setLocalDescription(a).then(function(){return csend(s.from,"answer",a);});}).then(function(){flushCallIce();startCallPoll();CALL.t=setTimeout(function(){if(CALL&&!CALL.ok){csend(CALL.peer,"end").catch(function(){});endCall("Connexion impossible");}},30000);});
-  }).catch(function(){csend(s.from,"end");endCall("Micro ou caméra refusés");});}
+  }).catch(function(){csend(s.from,"end").catch(function(){});endCall("Micro ou caméra refusés");});}
 function onCall(s){if(CSEEN[s.id])return;CSEEN[s.id]=1;CAFTER=Math.max(CAFTER,s.id);
-  if(s.type==="offer"){if(Date.now()-s.ts>45000)return;if(CALL||INC){csend(s.from,"busy");return;}INC=s;ICEQ=[];showIncoming(s);return;}
+  if(s.type==="offer"){if(Date.now()-s.ts>45000)return;if(CALL||INC){csend(s.from,"busy").catch(function(){});return;}INC=s;ICEQ=[];showIncoming(s);return;}
   if(!CALL&&INC&&INC.from===s.from){if(s.type==="ice")ICEQ.push(s.data);else if(s.type==="end"){var nm=INC.name||INC.from;closeIncoming();toast("Appel manqué de "+nm);}return;}
   if(!CALL||CALL.peer!==s.from)return;
   if(s.type==="answer")CALL.pc.setRemoteDescription(s.data).catch(function(){endCall("Connexion impossible");});
