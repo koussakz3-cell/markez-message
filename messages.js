@@ -69,6 +69,23 @@ router.post('/', requireAuth, async (req, res, next) => {
       return res.status(403).json({ error: 'NOT_CONVERSATION_MEMBER' });
     }
 
+    const blocked = await client.query(
+      `SELECT 1
+       FROM conversations c
+       JOIN conversation_members peer ON peer.conversation_id=c.id AND peer.user_id<>$2
+       JOIN contact_blocks b
+         ON (b.blocker_user_id=$2 AND b.blocked_user_id=peer.user_id)
+         OR (b.blocker_user_id=peer.user_id AND b.blocked_user_id=$2)
+       WHERE c.id=$1 AND c.kind='direct'
+       LIMIT 1`,
+      [conversationId, req.user.id]
+    );
+    if (blocked.rowCount) {
+      await client.query('ROLLBACK');
+      transactionOpen = false;
+      return res.status(403).json({ error: 'CONTACT_BLOCKED' });
+    }
+
     const existing = await client.query(
       'SELECT id, conversation_id, body, attachment_name, attachment_type, attachment_data, attachment_size, status, created_at FROM messages WHERE sender_user_id = $1 AND client_message_id = $2 FOR UPDATE',
       [req.user.id, clientMessageId]
