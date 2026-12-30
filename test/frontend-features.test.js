@@ -1,0 +1,25 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+test('hidden discussions are reversible and excluded from the normal list', () => {
+  assert.match(html, /var showHiddenChats=false/);
+  assert.match(html, /\(\!\!c\.hidden\)===showHiddenChats/);
+  assert.match(html, /Masquer cette discussion/);
+  assert.match(html, /Réafficher cette discussion/);
+});
+
+test('international country calling codes include broad regional coverage', () => {
+  for (const code of ['+237', '+33', '+234', '+212', '+225', '+254', '+27', '+91', '+81', '+61', '+55', '+971']) {
+    assert.ok(html.includes(code), 'missing calling code ' + code);
+  }
+});
+
+test('push logout deletes the server subscription before clearing the session', () => {
+  assert.match(html, /var token=ac\.token/);
+  assert.match(html, /fetch\("\/api\/push\/subscription",\{method:"DELETE"/);
+  assert.match(html, /refreshTokenMemory=null/);
+});
