@@ -4,11 +4,11 @@ services:
     runtime: node
     region: frankfurt
     plan: free
-    branch: deploy-render-free-2026-12-30
+    branch: main
     buildCommand: npm install --omit=dev --no-audit --no-fund
     startCommand: node scripts/migrate.js && node server.js
     healthCheckPath: /api/health/ready
-    autoDeploy: true
+    autoDeployTrigger: checksPass
     envVars:
       - key: NODE_ENV
         value: production
