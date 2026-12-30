@@ -413,8 +413,8 @@ test('Socket.IO exige un JWT RS256 valide et refuse les salles sans appartenance
 
 
 test('la connexion depuis Réglages conserve le jeton de renouvellement', () => {
-  assert.match(html, /refreshTokenMemory=j\\.refreshToken/);
-  assert.match(html, /S\\.acc=\\{phone:j\\.phone,token:j\\.token/);
+  assert.match(html, /refreshTokenMemory=j\.refreshToken/);
+  assert.match(html, /S\.acc=\{phone:j\.phone,token:j\.token/);
 });
 
 
