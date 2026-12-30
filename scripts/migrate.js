@@ -30,7 +30,8 @@ const migrationFiles = [
   '009_cloud_backups.sql',
   '010_social_feed_communities.sql',
   '011_web_push_subscriptions.sql',
-  '012_hidden_conversations.sql'
+  '012_hidden_conversations.sql',
+  '013_profile_avatars.sql'
 ];
 const advisoryLockKey = 1296388931;
 
