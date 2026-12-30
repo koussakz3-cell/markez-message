@@ -450,3 +450,30 @@ test('un appel sortant crée ou retrouve la conversation directe avant la signal
   assert.match(html, /CALL\.signalingReady=true/);
   assert.doesNotMatch(html, /\/api\/ice|\/api\/callpoll|\/api\/call\"/);
 });
+
+
+test('les pièces jointes sont transmises, stockées et récupérées avec autorisation', () => {
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
+  const conversations = fs.readFileSync(path.join(root, 'conversations.js'), 'utf8');
+  const schema = fs.readFileSync(path.join(root, 'schema.sql'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'migrations', '005_message_attachments.sql'), 'utf8');
+  const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.match(schema, /attachment_data BYTEA/);
+  assert.match(schema, /attachment_size INTEGER CHECK/);
+  assert.match(migration, /ALTER TABLE messages ADD COLUMN IF NOT EXISTS attachment_data BYTEA/);
+  assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
+  assert.match(runner, /005_message_attachments\.sql/);
+  assert.match(app, /express\.json\(\{ limit: '5mb' \}\)/);
+  assert.match(messages, /const MAX_ATTACHMENT_BYTES = 3000000/);
+  assert.match(messages, /FREE_ATTACHMENT_QUOTA_BYTES = 250 \* 1024 \* 1024/);
+  assert.match(messages, /ATTACHMENT_QUOTA_EXCEEDED/);
+  assert.match(messages, /router\.get\('\/:id\/file', requireAuth/);
+  assert.match(messages, /JOIN conversation_members cm/);
+  assert.match(messages, /attachment_data = NULL/);
+  assert.match(conversations, /AS file/);
+  assert.match(html, /function upl\(m\)/);
+  assert.match(html, /attachment:attachment/);
+  assert.match(html, /\/api\/messages\/.*\/file/);
+  assert.doesNotMatch(html, /\/api\/upload|\/api\/file\//);
+});
