@@ -5,7 +5,7 @@ const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
 
-const phoneSchema = z.string().regex(/^\\+[1-9][0-9]{7,14}$/);
+const phoneSchema = z.string().regex(/^\+[1-9][0-9]{7,14}$/);
 
 router.get('/', requireAuth, async (req, res, next) => {
   const parsed = phoneSchema.safeParse(req.query.phone);
