@@ -432,6 +432,7 @@ test('la signalisation WebRTC Socket.IO est authentifiée, limitée aux conversa
   assert.match(realtime, /io\.to\('user:' \+ participants\.rows\[0\]\.recipient_id\)\.emit\('call:signal'/);
   assert.match(realtime, /CALL_NOT_ALLOWED/);
   assert.match(realtime, /CALL_SIGNAL_TOO_LARGE/);
+  assert.match(realtime, /socket\.join\('user:' \+ socket\.data\.userId\)/);
   assert.match(html, /ES\.on\('call:signal'/);
   assert.match(html, /ES\.emit\("call:signal"/);
   assert.doesNotMatch(html, /\/api\/callpoll|\/api\/call"/);
@@ -443,4 +444,5 @@ test('un appel sortant crée ou retrouve la conversation directe avant la signal
   assert.match(html, /function flushCallIce\(\)/);
   assert.match(html, /signalingReady:false,pendingIce:\[\]/);
   assert.match(html, /CALL\.signalingReady=true/);
+  assert.doesNotMatch(html, /\/api\/ice|\/api\/callpoll|\/api\/call\"/);
 });
