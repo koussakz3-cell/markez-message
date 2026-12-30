@@ -11,7 +11,6 @@ function unavailable(res) {
   res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
   return true;
 }
-}
 
 router.get('/lookup', requireAuth, async (req, res, next) => {
   const parsed = phone.safeParse(req.query.phone);
@@ -63,8 +62,8 @@ router.get('/discover', requireAuth, async (req, res, next) => {
       `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name
        FROM accounts a
        LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE account_id=a.id ORDER BY created_at LIMIT 1) p ON true
-       JOIN account_preferences ap ON ap.account_id=a.id AND ap.discoverable=true
-       WHERE a.status='active' AND a.id<>$1
+       LEFT JOIN account_preferences ap ON ap.account_id=a.id
+       WHERE a.status='active' AND COALESCE(ap.discoverable,true) AND a.id<>$1
          AND NOT EXISTS (SELECT 1 FROM conversation_members cm
                          WHERE cm.user_id=$1 AND cm.conversation_id IN
                            (SELECT conversation_id FROM conversation_members WHERE user_id=a.id))
