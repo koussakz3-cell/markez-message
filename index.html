@@ -221,7 +221,7 @@ function renderAcct(a){
   '<div class="note">Le numéro n’est pas vérifié par SMS : n’importe qui peut s’inscrire avec n’importe quel numéro. Utilisez ce serveur seulement pour des tests. Le mode local reste disponible sans compte.</div></div></main>';
   $("bk").onclick=function(){view="settings";render();};
   if(ac){$("lo").onclick=function(){if(ES)ES.close();ES=null;LIVE=false;delete S.acc;save();render();};return;}
-  function go(k){var ph=normPhone($("aph").value);if(!okPhone(ph))return toast("Numéro invalide");api("/api/"+k,{body:{phone:ph,password:$("apw").value,name:$("anm").value}}).then(function(j){if(!j._ok)return toast(j.error||"Erreur");S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="settings";render();toast("Connecté : "+j.phone);}).catch(function(){toast("Serveur injoignable : ouvrez l’application depuis l’adresse du serveur.");});}
+  function go(k){var ph=normPhone($("aph").value);if(!okPhone(ph))return toast("Numéro invalide");api("/api/"+k,{body:{phone:ph,password:$("apw").value,name:$("anm").value}}).then(function(j){if(!j._ok)return toast(j.error||"Erreur");refreshTokenMemory=j.refreshToken;S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="settings";render();toast("Connecté : "+j.phone);}).catch(function(){toast("Serveur injoignable : ouvrez l’application depuis l’adresse du serveur.");});}
   $("rg").onclick=function(){go("register");};$("li").onclick=function(){go("login");};
 }
 function limitBytes(){return((S.acc&&S.acc.plan==="premium")?700:250)*1048576;}
