@@ -26,10 +26,12 @@ router.get('/', requireAuth, async (req, res, next) => {
     );
     if (!result.rowCount) return res.status(404).json({ error: 'CONTACT_NOT_FOUND' });
 
+    const privacy = await pool.query('SELECT hide_presence FROM account_preferences WHERE account_id=$1', [result.rows[0].id]);
+    const hidden = privacy.rowCount && privacy.rows[0].hide_presence;
     const realtime = req.app.get('realtime');
     const room = 'user:' + result.rows[0].id;
     const sockets = realtime && realtime.sockets && realtime.sockets.adapter.rooms.get(room);
-    res.json({ online: !!(sockets && sockets.size > 0) });
+    res.json({ online: !hidden && !!(sockets && sockets.size > 0) });
   } catch (error) {
     next(error);
   }

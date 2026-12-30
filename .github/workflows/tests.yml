@@ -88,6 +88,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/006_statuses.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/006_statuses.sql
+      - name: Apply migration 007 for contact privacy and reports on disposable CI database
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/007_contacts_privacy.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/007_contacts_privacy.sql
       - name: Verify deploy-time migration runner is idempotent
         env:
           DATABASE_URL: postgresql://markez_ci:markez_ci_only_password@127.0.0.1:5432/markez_ci

@@ -110,6 +110,11 @@ function attachRealtime(httpServer) {
            ) profile ON true
            WHERE mine.id = $1 AND other.phone_e164 = $2
              AND mine.status = 'active' AND other.status = 'active'
+             AND NOT EXISTS (
+               SELECT 1 FROM contact_blocks b
+               WHERE (b.blocker_user_id = mine.id AND b.blocked_user_id = other.id)
+                  OR (b.blocker_user_id = other.id AND b.blocked_user_id = mine.id)
+             )
            LIMIT 1`,
           [socket.data.userId, signal.to]
         );
