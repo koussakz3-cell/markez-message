@@ -31,6 +31,6 @@ test('incoming call push is generic and opens app for pending invitation recover
   assert.match(worker, /notificationclick/);
   assert.match(html, /loadPendingCalls\(\)/);
   assert.match(html, /\/api\/call-invitations\/pending/);
-  assert.match(html, /status:"accepted"/);
+  assert.match(html, /function acceptCall\(s\)/);
   assert.match(html, /status:"declined"/);
 });
