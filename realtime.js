@@ -78,8 +78,16 @@ function attachRealtime(httpServer) {
     }
   });
 
-  io.on('connection', (socket) => {
-    socket.join('user:' + socket.data.userId);
+  io.on('connection', async (socket) => {
+    try {
+      const active = await pool.query('SELECT active_profile_id FROM accounts WHERE id=$1 AND status=\'active\'', [socket.data.userId]);
+      if (!active.rowCount || !active.rows[0].active_profile_id) return socket.disconnect(true);
+      socket.data.profileId = active.rows[0].active_profile_id;
+      socket.join('user:' + socket.data.userId);
+      socket.join('profile:' + socket.data.profileId);
+    } catch {
+      return socket.disconnect(true);
+    }
     socket.emit('server:ready', { service: 'MARKEZ MESSAGE' });
 
     // Ephemeral typing signal, restricted to an allowed direct conversation.
@@ -90,7 +98,7 @@ function attachRealtime(httpServer) {
       if (!isDatabaseAvailable()) return reply({ ok: false, error: 'DATABASE_UNAVAILABLE' });
       try {
         const peer = await pool.query(
-          `SELECT other.id AS recipient_id, mine.phone_e164 AS sender_phone
+          `SELECT other.id AS recipient_id, other_member.profile_id AS recipient_profile_id, mine.phone_e164 AS sender_phone
            FROM accounts mine
            JOIN conversation_members mine_member ON mine_member.user_id = mine.id AND mine_member.profile_id = mine.active_profile_id
            JOIN conversations c ON c.id = mine_member.conversation_id AND c.kind = 'direct'
@@ -109,7 +117,7 @@ function attachRealtime(httpServer) {
           [socket.data.userId, parsed.data.to]
         );
         if (!peer.rowCount) return reply({ ok: false, error: 'TYPING_NOT_ALLOWED' });
-        io.to('user:' + peer.rows[0].recipient_id).emit('typing:state', {
+        io.to('profile:' + peer.rows[0].recipient_profile_id).emit('typing:state', {
           from: peer.rows[0].sender_phone,
           until: Date.now() + 5000
         });
@@ -133,6 +141,7 @@ function attachRealtime(httpServer) {
       try {
         const participants = await pool.query(
           `SELECT other.id AS recipient_id,
+                  other_member.profile_id AS recipient_profile_id,
                   mine.phone_e164 AS sender_phone,
                   COALESCE(profile.display_name, mine.phone_e164) AS sender_name
            FROM accounts mine
@@ -165,7 +174,7 @@ function attachRealtime(httpServer) {
           data: signal.data,
           ts: Date.now()
         };
-        io.to('user:' + participants.rows[0].recipient_id).emit('call:signal', event);
+        io.to('profile:' + participants.rows[0].recipient_profile_id).emit('call:signal', event);
         reply({ ok: true });
       } catch {
         reply({ ok: false, error: 'CALL_SIGNAL_UNAVAILABLE' });
@@ -181,11 +190,12 @@ function attachRealtime(httpServer) {
 
       try {
         const membership = await pool.query(
-          'SELECT 1 FROM conversation_members cm JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id WHERE cm.conversation_id=$1 AND cm.user_id=$2 LIMIT 1',
+          'SELECT cm.profile_id FROM conversation_members cm JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id WHERE cm.conversation_id=$1 AND cm.user_id=$2 LIMIT 1',
           [parsed.data, socket.data.userId]
         );
         if (!membership.rowCount) return reply({ ok: false, error: 'NOT_CONVERSATION_MEMBER' });
-        await socket.join('conversation:' + parsed.data);
+        socket.data.profileId = membership.rows[0].profile_id;
+        await socket.join('conversation:' + parsed.data + ':profile:' + socket.data.profileId);
         reply({ ok: true });
       } catch {
         reply({ ok: false, error: 'REALTIME_UNAVAILABLE' });
@@ -196,7 +206,7 @@ function attachRealtime(httpServer) {
       const reply = typeof acknowledge === 'function' ? acknowledge : () => {};
       const parsed = conversationIdSchema.safeParse(input && input.conversationId);
       if (!parsed.success) return reply({ ok: false, error: 'INVALID_CONVERSATION_ID' });
-      socket.leave('conversation:' + parsed.data);
+      socket.leave('conversation:' + parsed.data + ':profile:' + socket.data.profileId);
       reply({ ok: true });
     });
   });
