@@ -7,7 +7,7 @@ const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
 
 const requestSchema = z.object({
-  method: z.enum(['orange', 'momo']),
+  method: z.enum(['orange', 'momo', 'visa', 'mastercard', 'amex', 'paypal']),
   ref: z.string().trim().min(6).max(40).regex(/^[A-Za-z0-9._-]+$/)
 }).strict();
 
