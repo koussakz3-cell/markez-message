@@ -53,5 +53,16 @@ test('active profile selection is authenticated and restricted to profiles owned
   assert.match(runner, /'014_active_profile\.sql'/);
   assert.match(html, /data-active=/);
   assert.match(html, /\/api\/profiles\/active/);
-  assert.match(html, /l’isolation complète des discussions entre profils reste à terminer/);
+  assert.match(html, /Les conversations et messages privés sont associés au profil actif/);
+});
+
+test('conversation and message isolation migrations are registered', () => {
+  const conversationMigration = fs.readFileSync(path.join(root, 'migrations', '015_profile_conversation_isolation.sql'), 'utf8');
+  const hiddenMigration = fs.readFileSync(path.join(root, 'migrations', '016_profile_hidden_conversations.sql'), 'utf8');
+  assert.match(conversationMigration, /conversation_members ADD COLUMN IF NOT EXISTS profile_id UUID/);
+  assert.match(conversationMigration, /messages ADD COLUMN IF NOT EXISTS profile_id UUID/);
+  assert.match(conversationMigration, /FOREIGN KEY \(profile_id,user_id\) REFERENCES profiles\(id,account_id\)/);
+  assert.match(hiddenMigration, /hidden_conversations ADD COLUMN IF NOT EXISTS profile_id UUID/);
+  assert.match(runner, /'015_profile_conversation_isolation\.sql'/);
+  assert.match(runner, /'016_profile_hidden_conversations\.sql'/);
 });
