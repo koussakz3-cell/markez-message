@@ -2,7 +2,7 @@
 
 ## Ce qui est préparé
 
-Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Les migrations 001 à 004 sont exécutées automatiquement uniquement lors de l'initialisation d'un volume PostgreSQL neuf par Compose.
+Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Le déploiement Render applique `schema.sql` puis les migrations versionnées 001 à 013 via `scripts/migrate.js`. Le Dockerfile seul démarre le serveur sans exécuter les migrations ; sur un hébergeur qui utilise directement le Dockerfile, configurez explicitement une étape de migration avant le démarrage ou utilisez une base déjà migrée.
 
 ## Prérequis
 
@@ -38,7 +38,7 @@ Les scripts placés dans `/docker-entrypoint-initdb.d` ne sont exécutés par Po
 
 ## Limites avant d'accueillir de vrais utilisateurs
 
-Cette configuration est une base de déploiement, pas une certification de production. Avant un usage réel, terminer et tester notamment : appels, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements, diffusion temps réel des messages (à valider sur deux appareils en production), appels audio/vidéo et relais TURN, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements et chiffrement de bout en bout audité. Le statut `phoneVerified` ne signifie pas qu'une vérification SMS existe : elle n'est pas encore implémentée. Ne pas annoncer de chiffrement E2EE.
+Cette configuration est une base de déploiement, pas une certification de production. Avant un usage réel, terminer et tester notamment : appels, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements, diffusion temps réel des messages (à valider sur deux appareils en production), appels audio/vidéo et relais TURN, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements et chiffrement de bout en bout audité. Le statut `phoneVerified` ne signifie pas qu'une vérification SMS existe : elle n'est pas encore implémentée. Les profils peuvent être créés, renommés, supprimés et dotés d'un avatar, mais les conversations, contacts et messages ne sont pas encore isolés par profil. Ne pas annoncer de chiffrement E2EE.
 
 ## Sécurité opérationnelle
 
