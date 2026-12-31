@@ -14,6 +14,16 @@ test('manual payment routes are mounted and authenticated for customers', () => 
   assert.ok(routes.includes("router.get('/info', requireAuth"));
   assert.ok(routes.includes("router.post('/admin/review'"));
   assert.ok(routes.includes('timingSafeEqual'));
+  assert.match(routes, /visa/);
+  assert.match(routes, /mastercard/);
+  assert.match(routes, /amex/);
+  assert.match(routes, /paypal/);
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /Visa \(vérification manuelle\)/);
+  assert.match(html, /Mastercard \(vérification manuelle\)/);
+  assert.match(html, /American Express \(vérification manuelle\)/);
+  assert.match(html, /PayPal \(vérification manuelle\)/);
+  assert.match(html, /aucune donnée de carte ou mot de passe ne doit être saisie ici/);
 });
 
 test('payment migration stores fixed-price requests and subscription expiry', () => {
@@ -25,6 +35,16 @@ test('payment migration stores fixed-price requests and subscription expiry', ()
   assert.doesNotMatch(sql, /DROP TABLE|TRUNCATE|DELETE FROM/i);
   const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
   assert.ok(runner.includes("'008_manual_payments.sql'"));
+});
+
+test('payment channel migration allows only explicitly supported manual reference methods', () => {
+  const migration = fs.readFileSync(path.join(root, 'migrations', '019_payment_channels.sql'), 'utf8');
+  const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'tests.yml'), 'utf8');
+  assert.match(migration, /CHECK \(method IN \('orange','momo','visa','mastercard','amex','paypal'\)\)/);
+  assert.match(runner, /019_payment_channels\.sql/);
+  assert.match(workflow, /migrations\/019_payment_channels\.sql/);
+  assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
 });
 
 test('login and refresh sessions return the actual subscription state', () => {
