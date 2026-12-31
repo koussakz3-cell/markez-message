@@ -137,7 +137,7 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -c "
           BEGIN;
-          DO \\$\\$
+          DO \$\$
           DECLARE
             account_one UUID;
             account_two UUID;
@@ -170,7 +170,7 @@ jobs:
               RAISE EXCEPTION 'profile_avatars table missing';
             END IF;
           END
-          \\$\\$;
+          \$\$;
           ROLLBACK;"
       - name: Verify deploy-time migration runner is idempotent
         env:
