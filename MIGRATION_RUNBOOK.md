@@ -114,7 +114,7 @@ Ne pas demander ni transmettre de mot de passe, clé privée ou URL de base de d
 - la CI vérifie le schéma et les migrations sur PostgreSQL jetable, y compris le plafond de trois profils, le profil actif, l'association profil/conversation/message et le masquage par profil ; les tests d'intégration complets et l'isolation des fonctions sociales restent à terminer ;
 - aucun déploiement ni test entre deux téléphones n'est déclaré.
 
-Les migrations 014 à 016 ajoutent le profil actif, l'association des conversations/messages au profil, les salles temps réel par profil, la découverte de contacts par profil et le masquage indépendant. Les préférences de compte, blocages, statuts, publications et communautés restent partagés. Des tests d'intégration multi-comptes et multi-profils ainsi que des essais sur deux appareils restent obligatoires avant toute préproduction.
+Les migrations 014 à 016 ajoutent le profil actif, l'association des conversations/messages au profil, les salles temps réel par profil, la découverte de contacts par profil et le masquage indépendant. Un compte ne peut être membre d'une conversation qu'avec un seul de ses profils ; les profils ayant des messages ou des appartenances sont protégés contre la suppression. Les préférences de compte, blocages, statuts, publications et communautés restent partagés. Des tests d'intégration multi-comptes et multi-profils ainsi que des essais sur deux appareils restent obligatoires avant toute préproduction.
 
 
 ## Migration 004 — réactions aux messages
