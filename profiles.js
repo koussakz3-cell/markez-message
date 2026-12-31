@@ -100,6 +100,11 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // Serialize profile deletions and creations for this account before counting.
+    // The profile-limit trigger also locks this account row, so both operations
+    // follow the same lock order and cannot race the last-profile invariant.
+    const account = await client.query('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [req.user.id]);
+    if (!account.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'ACCOUNT_NOT_FOUND' }); }
     const owned = await client.query('SELECT id FROM profiles WHERE id=$1 AND account_id=$2 FOR UPDATE', [req.params.id, req.user.id]);
     if (!owned.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'PROFILE_NOT_FOUND' }); }
     const count = await client.query('SELECT count(*)::int AS total FROM profiles WHERE account_id=$1', [req.user.id]);
