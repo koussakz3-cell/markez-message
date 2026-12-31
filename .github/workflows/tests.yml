@@ -188,6 +188,13 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/017_profile_scoped_statuses.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/017_profile_scoped_statuses.sql
+      - name: Apply migration 019 for manually verifiable payment channels
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/019_payment_channels.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/019_payment_channels.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -c "INSERT INTO payment_requests(account_id,method,reference) SELECT id,'visa','ci-card-ref-019' FROM accounts LIMIT 1;"
       - name: Verify legacy conversation and message profile backfill
         env:
           PGPASSWORD: markez_ci_only_password
