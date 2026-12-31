@@ -153,7 +153,7 @@ function attachRealtime(httpServer) {
            JOIN accounts other ON other.id = other_member.user_id
            LEFT JOIN LATERAL (
              SELECT display_name FROM profiles
-             WHERE account_id = mine.id ORDER BY created_at ASC LIMIT 1
+             WHERE id = mine.active_profile_id AND account_id = mine.id LIMIT 1
            ) profile ON true
            WHERE mine.id = $1 AND other.phone_e164 = $2 AND mine.active_profile_id = $3
              AND mine.status = 'active' AND other.status = 'active'
