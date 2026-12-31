@@ -106,7 +106,7 @@ function attachRealtime(httpServer) {
              AND other_member.user_id <> mine.id
              AND other_member.profile_id = (SELECT active_profile_id FROM accounts WHERE id=other_member.user_id)
            JOIN accounts other ON other.id = other_member.user_id
-           WHERE mine.id = $1 AND other.phone_e164 = $2
+           WHERE mine.id = $1 AND other.phone_e164 = $2 AND mine.active_profile_id = $3
              AND mine.status = 'active' AND other.status = 'active'
              AND NOT EXISTS (
                SELECT 1 FROM contact_blocks b
@@ -114,7 +114,7 @@ function attachRealtime(httpServer) {
                   OR (b.blocker_user_id = other.id AND b.blocked_user_id = mine.id)
              )
            LIMIT 1`,
-          [socket.data.userId, parsed.data.to]
+          [socket.data.userId, parsed.data.to, socket.data.profileId]
         );
         if (!peer.rowCount) return reply({ ok: false, error: 'TYPING_NOT_ALLOWED' });
         io.to('profile:' + peer.rows[0].recipient_profile_id).emit('typing:state', {
@@ -155,7 +155,7 @@ function attachRealtime(httpServer) {
              SELECT display_name FROM profiles
              WHERE account_id = mine.id ORDER BY created_at ASC LIMIT 1
            ) profile ON true
-           WHERE mine.id = $1 AND other.phone_e164 = $2
+           WHERE mine.id = $1 AND other.phone_e164 = $2 AND mine.active_profile_id = $3
              AND mine.status = 'active' AND other.status = 'active'
              AND NOT EXISTS (
                SELECT 1 FROM contact_blocks b
@@ -163,7 +163,7 @@ function attachRealtime(httpServer) {
                   OR (b.blocker_user_id = other.id AND b.blocked_user_id = mine.id)
              )
            LIMIT 1`,
-          [socket.data.userId, signal.to]
+          [socket.data.userId, signal.to, socket.data.profileId]
         );
         if (!participants.rowCount) return reply({ ok: false, error: 'CALL_NOT_ALLOWED' });
         const event = {
@@ -190,8 +190,8 @@ function attachRealtime(httpServer) {
 
       try {
         const membership = await pool.query(
-          'SELECT cm.profile_id FROM conversation_members cm JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id WHERE cm.conversation_id=$1 AND cm.user_id=$2 LIMIT 1',
-          [parsed.data, socket.data.userId]
+          'SELECT cm.profile_id FROM conversation_members cm JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id WHERE cm.conversation_id=$1 AND cm.user_id=$2 AND a.active_profile_id=$3 LIMIT 1',
+          [parsed.data, socket.data.userId, socket.data.profileId]
         );
         if (!membership.rowCount) return reply({ ok: false, error: 'NOT_CONVERSATION_MEMBER' });
         socket.data.profileId = membership.rows[0].profile_id;
