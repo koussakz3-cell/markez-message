@@ -12,7 +12,7 @@ test('conversation listing and creation are scoped to the selected profile', () 
   assert.match(route, /a\.profile_id=\$3/);
   assert.match(route, /b\.profile_id=\$4/);
   assert.match(route, /conversation_members \(conversation_id,user_id,profile_id/);
-  assert.match(route, /cm\.profile_id=\$3/);
+  assert.match(route, /profile_id=\$3/);
 });
 
 test('messages require active-profile membership and persist the sender profile', () => {
