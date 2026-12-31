@@ -66,6 +66,8 @@ router.post('/active', requireAuth, async (req, res, next) => {
       [req.user.id, parsed.data.profileId]
     );
     if (!result.rowCount) return res.status(404).json({ error: 'PROFILE_NOT_FOUND' });
+    const realtime = req.app.get('realtime');
+    if (realtime) realtime.to('user:' + req.user.id).emit('profile:changed');
     res.json({ activeProfileId: result.rows[0].id, name: result.rows[0].display_name });
   } catch (error) { next(error); }
 });
