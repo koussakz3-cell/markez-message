@@ -33,3 +33,12 @@ test('profile management UI supports create, rename, avatar update and delete', 
 test('profile avatar migration is included in deployment migration runner', () => {
   assert.ok(runner.includes("'013_profile_avatars.sql'"));
 });
+
+test('profile deletion locks the account before counting profiles', () => {
+  const accountLock = route.indexOf("SELECT id FROM accounts WHERE id=$1 FOR UPDATE");
+  const profileLock = route.indexOf("SELECT id FROM profiles WHERE id=$1 AND account_id=$2 FOR UPDATE");
+  const countProfiles = route.indexOf("SELECT count(*)::int AS total FROM profiles WHERE account_id=$1");
+  assert.ok(accountLock >= 0, 'account row must be locked');
+  assert.ok(profileLock > accountLock, 'account lock must precede profile lock');
+  assert.ok(countProfiles > profileLock, 'profile count must happen after locks');
+});
