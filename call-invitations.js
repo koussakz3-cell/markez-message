@@ -37,6 +37,33 @@ router.get('/pending', requireAuth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.get('/history', requireAuth, async (req, res, next) => {
+  if (!isDatabaseAvailable()) return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
+  try {
+    await pool.query(
+      `UPDATE call_invitations SET status='missed',updated_at=now()
+       WHERE recipient_user_id=$1
+         AND recipient_profile_id=(SELECT active_profile_id FROM accounts WHERE id=$1)
+         AND status='pending' AND expires_at<=now()`,
+      [req.user.id]
+    );
+    const result = await pool.query(
+      `SELECT i.id,i.status,i.created_at,a.phone_e164 AS "from",
+              COALESCE(p.display_name,a.phone_e164) AS name
+       FROM call_invitations i
+       JOIN accounts a ON a.id=i.caller_user_id
+       LEFT JOIN profiles p ON p.id=i.caller_profile_id AND p.account_id=i.caller_user_id
+       JOIN accounts me ON me.id=i.recipient_user_id
+       WHERE i.recipient_user_id=$1 AND i.recipient_profile_id=me.active_profile_id
+         AND i.status IN ('missed','declined','accepted')
+       ORDER BY i.created_at DESC LIMIT 20`,
+      [req.user.id]
+    );
+    res.set('Cache-Control','private, no-store');
+    res.json({ calls: result.rows.map(row => ({ id:row.id,status:row.status,from:row.from,name:row.name,ts:new Date(row.created_at).getTime() })) });
+  } catch (error) { next(error); }
+});
+
 router.patch('/:id', requireAuth, async (req, res, next) => {
   const id = z.string().uuid().safeParse(req.params.id);
   const status = z.enum(['accepted','declined','cancelled']).safeParse(req.body && req.body.status);
