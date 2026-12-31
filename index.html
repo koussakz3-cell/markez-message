@@ -210,6 +210,7 @@ function startLive(){
   });
   ES.on('profile:changed',function(){location.reload();});
   ES.on('call:signal',function(event){if(event)onCall(event);});
+  ES.on('connect',function(){loadPendingCalls();});
   ES.on('typing:state',function(event){if(!event||!event.from||event.until<Date.now())return;TYP[event.from]=Date.now();var c=contact(cur);if(c&&c.phone===event.from&&view==='chat')refreshView();});
   ES.on('message:new',function(event){
     if(!event||!event.conversationId)return;
@@ -460,8 +461,11 @@ function startCall(c,vid){if(!c||!c.phone||c.group)return toast("Appel : seuleme
 function showIncoming(s){var d=document.createElement("div");d.id="incui";d.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:45;background:#102b36;border:1px solid #24434c;border-radius:16px;padding:14px;color:#fff;box-shadow:0 6px 24px rgba(0,0,0,.6)";
   d.innerHTML='<b>'+(s.data&&s.data.vid?"🎥 Appel vidéo":"📞 Appel audio")+' de '+esc(s.name||s.from)+'</b><div style="display:flex;gap:10px;margin-top:10px"><button class="btn" id="cac" style="flex:1">Répondre</button><button class="btn g" id="cre" style="flex:1">Refuser</button></div>';
   document.body.appendChild(d);if(navigator.vibrate)navigator.vibrate([400,200,400]);
-  $("cac").onclick=function(){acceptCall(s);};$("cre").onclick=function(){csend(s.from,"end").catch(function(){});closeIncoming();};
-  setTimeout(function(){if(INC&&INC.id===s.id){csend(s.from,"end").catch(function(){});closeIncoming();}},40000);}
+  $("cac").onclick=function(){acceptCall(s);};
+  $("cre").onclick=function(){api("/api/call-invitations/"+encodeURIComponent(s.id),{method:"PATCH",body:{status:"declined"}}).catch(function(){});csend(s.from,"end").catch(function(){});closeIncoming();};
+  setTimeout(function(){if(INC&&INC.id===s.id){api("/api/call-invitations/"+encodeURIComponent(s.id),{method:"PATCH",body:{status:"declined"}}).catch(function(){});csend(s.from,"end").catch(function(){});closeIncoming();toast("Appel manqué de "+(s.name||s.from));}},40000);}
+function loadPendingCalls(){if(!S.acc||!sessionOk()||CALL||INC)return;api("/api/call-invitations/pending").then(function(j){if(!j||!j._ok||!Array.isArray(j.invitations)||!j.invitations.length||CALL||INC)return;var s=j.invitations[0];if(s&&s.id&&s.data&&s.data.d){INC=s;ICEQ=[];showIncoming(s);}}).catch(function(){});}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)loadPendingCalls();});
 function closeIncoming(){var d=$("incui");if(d)d.remove();INC=null;}
 function acceptCall(s){closeIncoming();var vid=!!(s.data&&s.data.vid);
   navigator.mediaDevices.getUserMedia(media(vid)).then(function(st){CALL={peer:s.from,name:s.name,st:st,vid:vid,signalingReady:false,pendingIce:[]};callUI(s.name||s.from,"Connexion…");$("lv").srcObject=st;

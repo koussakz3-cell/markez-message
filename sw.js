@@ -4,7 +4,7 @@ self.addEventListener("activate",e=>{e.waitUntil(self.clients.claim());});
 self.addEventListener("push",e=>{
  let data={};
  try{data=e.data?e.data.json():{};}catch(_){data={body:e.data?e.data.text():"Vous avez reçu un message"};}
- e.waitUntil(self.registration.showNotification(data.title||"MARKEZ MESSAGE",{body:data.body||"Vous avez reçu un message",icon:"/icon-192.png",badge:"/icon-192.png",data:{url:data.url||"/"},tag:"markez-message"}));
+ e.waitUntil(self.registration.showNotification(data.title||"MARKEZ MESSAGE",{body:data.body||"Vous avez reçu un message",icon:"/icon-192.png",badge:"/icon-192.png",data:{url:data.url||"/"},tag:data.tag||"markez-message"}));
 });
 self.addEventListener("notificationclick",e=>{
  e.notification.close();

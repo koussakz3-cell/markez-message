@@ -85,4 +85,29 @@ async function notifyConversationMembers(conversationId, senderId, body) {
   }));
 }
 
-module.exports = { router, notifyConversationMembers };
+
+async function notifyCallInvitation(recipientId) {
+  if (!vapidReady() || !isDatabaseAvailable()) return;
+  configure();
+  const result = await pool.query(
+    `SELECT endpoint, subscription FROM push_subscriptions WHERE account_id=$1`,
+    [recipientId]
+  );
+  const payload = JSON.stringify({
+    title: 'Appel entrant · MARKEZ MESSAGE',
+    body: 'Vous recevez un appel. Ouvrez MARKEZ MESSAGE pour répondre.',
+    url: '/',
+    tag: 'markez-incoming-call'
+  });
+  await Promise.allSettled(result.rows.map(async row => {
+    try {
+      await webpush.sendNotification(row.subscription, payload, { TTL: 45 });
+    } catch (error) {
+      if (error.statusCode === 404 || error.statusCode === 410) {
+        await pool.query('DELETE FROM push_subscriptions WHERE endpoint=$1', [row.endpoint]);
+      }
+    }
+  }));
+}
+
+module.exports = { router, notifyConversationMembers, notifyCallInvitation };
