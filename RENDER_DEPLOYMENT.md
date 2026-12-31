@@ -21,7 +21,7 @@
 
 ## Préparation de la base
 
-Le démarrage Render exécute `scripts/migrate.js` avant le serveur. Le script applique `schema.sql` puis les migrations 001 à 014 dans l'ordre, dont les notifications Web Push (011), les discussions masquées (012), les avatars de profils (013) et le profil actif (014). Ces fichiers sont conçus pour être réexécutables et additifs ; ils ne suppriment pas les données existantes. Il utilise un verrou consultatif PostgreSQL pour éviter deux exécutions simultanées.
+Le démarrage Render exécute `scripts/migrate.js` avant le serveur. Le script applique `schema.sql` puis les migrations 001 à 016 dans l'ordre, dont les notifications Web Push (011), les avatars (013), le profil actif (014), l'isolation des conversations et messages (015) et le masquage par profil (016). Ces fichiers sont conçus pour être réexécutables et additifs ; ils ne suppriment pas les données existantes. Il utilise un verrou consultatif PostgreSQL pour éviter deux exécutions simultanées.
 
 Pour la première mise en service, utiliser une base Neon neuve. Ne pas pointer le script vers une base contenant des données importantes avant d'avoir une sauvegarde restaurable et d'avoir contrôlé son schéma.
 
@@ -32,7 +32,7 @@ Pour la première mise en service, utiliser une base Neon neuve. Ne pas pointer 
 - Neon Free s'endort après 5 minutes d'inactivité et impose des quotas mensuels.
 - Cette configuration ne garantit donc pas un service de messagerie public toujours disponible. Elle permet de tester l'application et les WebSockets sans abonnement obligatoire.
 - Les appels WebRTC nécessitent encore une validation sur deux appareils et un relais TURN correctement configuré. Ce déploiement ne prouve pas que les appels fonctionnent partout.
-- Les notifications Web Push nécessitent les trois variables VAPID et l'autorisation du navigateur. Les paiements restent une vérification manuelle Orange Money/MTN MoMo ; les cartes et PayPal ne sont pas intégrés. La vérification SMS et le chiffrement de bout en bout audité ne sont pas implémentés. La sélection du profil actif est persistée côté serveur, mais les messages, contacts et conversations ne sont pas encore isolés entre profils.
+- Les notifications Web Push nécessitent les trois variables VAPID et l'autorisation du navigateur. Les paiements restent une vérification manuelle Orange Money/MTN MoMo ; les cartes et PayPal ne sont pas intégrés. La vérification SMS et le chiffrement de bout en bout audité ne sont pas implémentés. Les conversations privées, messages et discussions masquées sont associés au profil actif ; la découverte de contacts utilise aussi le profil actif. Les blocages, préférences de confidentialité, statuts, publications sociales et communautés restent partagés au niveau du compte.
 
 ## Contrôles après déploiement
 
