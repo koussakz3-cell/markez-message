@@ -20,14 +20,17 @@ router.get('/lookup', requireAuth, async (req, res, next) => {
     const result = await pool.query(
       `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name
        FROM accounts a
-       LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE account_id=a.id ORDER BY created_at LIMIT 1) p ON true
+       LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE id=a.active_profile_id AND account_id=a.id LIMIT 1) p ON true
        LEFT JOIN account_preferences ap ON ap.account_id=a.id
        WHERE a.phone_e164=$1 AND a.status='active'
          AND (COALESCE(ap.discoverable, true) OR EXISTS (
            SELECT 1 FROM conversation_members mine
            JOIN conversation_members other ON other.conversation_id=mine.conversation_id
            JOIN conversations c ON c.id=mine.conversation_id AND c.kind='direct'
-           WHERE mine.user_id=$2 AND other.user_id=a.id
+           WHERE mine.user_id=$2
+             AND mine.profile_id=(SELECT active_profile_id FROM accounts WHERE id=$2)
+             AND other.user_id=a.id
+             AND other.profile_id=a.active_profile_id
          )) LIMIT 1`,
       [parsed.data, req.user.id]
     );
@@ -43,7 +46,7 @@ router.get('/suggest', requireAuth, async (req, res, next) => {
     const result = await pool.query(
       `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name
        FROM accounts a
-       LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE account_id=a.id ORDER BY created_at LIMIT 1) p ON true
+       LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE id=a.active_profile_id AND account_id=a.id LIMIT 1) p ON true
        LEFT JOIN account_preferences ap ON ap.account_id=a.id
        WHERE a.status='active' AND COALESCE(ap.discoverable,true)
          AND regexp_replace(a.phone_e164, '\\D', '', 'g') LIKE '%' || $1 || '%'
@@ -61,12 +64,16 @@ router.get('/discover', requireAuth, async (req, res, next) => {
     const result = await pool.query(
       `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name
        FROM accounts a
-       LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE account_id=a.id ORDER BY created_at LIMIT 1) p ON true
+       LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE id=a.active_profile_id AND account_id=a.id LIMIT 1) p ON true
        LEFT JOIN account_preferences ap ON ap.account_id=a.id
        WHERE a.status='active' AND COALESCE(ap.discoverable,true) AND a.id<>$1
          AND NOT EXISTS (SELECT 1 FROM conversation_members cm
-                         WHERE cm.user_id=$1 AND cm.conversation_id IN
-                           (SELECT conversation_id FROM conversation_members WHERE user_id=a.id))
+                         WHERE cm.user_id=$1
+                           AND cm.profile_id=(SELECT active_profile_id FROM accounts WHERE id=$1)
+                           AND cm.conversation_id IN (
+                             SELECT conversation_id FROM conversation_members other
+                             WHERE other.user_id=a.id AND other.profile_id=a.active_profile_id
+                           ))
        ORDER BY a.created_at DESC LIMIT 20`,
       [req.user.id]
     );
