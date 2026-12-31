@@ -131,6 +131,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/013_profile_avatars.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/013_profile_avatars.sql
+      - name: Apply migration 014 for active profile selection
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/014_active_profile.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/014_active_profile.sql
       - name: Verify profile quota and avatar storage in PostgreSQL
         env:
           PGPASSWORD: markez_ci_only_password
@@ -189,6 +195,13 @@ jobs:
             END IF;
             IF to_regclass('public.profiles') IS NULL THEN
               RAISE EXCEPTION 'profiles table missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'accounts'
+                AND column_name = 'active_profile_id'
+            ) THEN
+              RAISE EXCEPTION 'active profile column missing';
             END IF;
             IF to_regclass('public.conversations') IS NULL THEN
               RAISE EXCEPTION 'conversations table missing';
