@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { createCorsOptions } = require('./cors-policy');
+const { notifyCallInvitation } = require('./push');
 
 const conversationIdSchema = z.string().uuid();
 const callRecipientSchema = z.string().regex(/^\+[1-9][0-9]{7,14}$/);
@@ -142,6 +143,8 @@ function attachRealtime(httpServer) {
         const participants = await pool.query(
           `SELECT other.id AS recipient_id,
                   other_member.profile_id AS recipient_profile_id,
+                  mine.active_profile_id AS sender_profile_id,
+                  c.id AS conversation_id,
                   mine.phone_e164 AS sender_phone,
                   COALESCE(profile.display_name, mine.phone_e164) AS sender_name
            FROM accounts mine
@@ -174,6 +177,27 @@ function attachRealtime(httpServer) {
           data: signal.data,
           ts: Date.now()
         };
+        if (signal.type === 'offer') {
+          await pool.query(
+            `INSERT INTO call_invitations
+             (id,conversation_id,caller_user_id,caller_profile_id,recipient_user_id,recipient_profile_id,call_data,expires_at)
+             VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,now()+interval '45 seconds')`,
+            [event.id, participants.rows[0].conversation_id, socket.data.userId,
+              participants.rows[0].sender_profile_id, participants.rows[0].recipient_id,
+              participants.rows[0].recipient_profile_id, JSON.stringify(signal.data)]
+          );
+          notifyCallInvitation(participants.rows[0].recipient_id).catch(() => {});
+        } else if (signal.type === 'answer' || signal.type === 'end' || signal.type === 'busy') {
+          const nextStatus = signal.type === 'answer' ? 'accepted' : 'missed';
+          await pool.query(
+            `UPDATE call_invitations SET status=$1,updated_at=now()
+             WHERE caller_user_id=$2 AND recipient_user_id=$3
+               AND caller_profile_id=$4 AND recipient_profile_id=$5
+               AND status='pending' AND expires_at>now()`,
+            [nextStatus, participants.rows[0].recipient_id, socket.data.userId,
+              participants.rows[0].recipient_profile_id, socket.data.profileId]
+          );
+        }
         io.to('profile:' + participants.rows[0].recipient_profile_id).emit('call:signal', event);
         reply({ ok: true });
       } catch {
