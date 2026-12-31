@@ -23,3 +23,9 @@ test('push logout deletes the server subscription before clearing the session', 
   assert.match(html, /fetch\("\/api\/push\/subscription",\{method:"DELETE"/);
   assert.match(html, /refreshTokenMemory=null/);
 });
+
+test('production chat does not expose the fake incoming-message simulator', () => {
+  assert.doesNotMatch(html, /id="sim"|function simulate\(\)|var FAKE=/);
+  assert.match(html, /\$\("sd"\)\.onclick=send/);
+  assert.match(html, /\$\("mn"\)\.onclick=chatMenu/);
+});
