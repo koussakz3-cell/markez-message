@@ -80,8 +80,10 @@ router.post('/direct', requireAuth, async (req, res, next) => {
       await client.query('ROLLBACK');
       return res.status(400).json({ error: 'CANNOT_CHAT_WITH_SELF' });
     }
-    const ids = [req.user.id, otherId].sort();
-    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [ids.join(':') + ':' + ownProfileId + ':' + otherProfileId]);
+    const participants = [[req.user.id, ownProfileId], [otherId, otherProfileId]]
+      .sort((left, right) => left[0].localeCompare(right[0]));
+    const directLockKey = participants.map(([accountId, profileId]) => accountId + ':' + profileId).join(':');
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [directLockKey]);
     const existing = await client.query(
       `SELECT c.id FROM conversations c
        JOIN conversation_members a ON a.conversation_id=c.id AND a.user_id=$1 AND a.profile_id=$3
