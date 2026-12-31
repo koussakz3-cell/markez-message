@@ -2,7 +2,7 @@
 
 ## Ce qui est préparé
 
-Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Le déploiement Render applique `schema.sql` puis les migrations versionnées 001 à 019 via `scripts/migrate.js`. Le Dockerfile seul démarre le serveur sans exécuter les migrations ; sur un hébergeur qui utilise directement le Dockerfile, configurez explicitement une étape de migration avant le démarrage ou utilisez une base déjà migrée.
+Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Le déploiement Render applique `schema.sql` puis les migrations versionnées via `scripts/migrate.js` (y compris les migrations 019 pour les canaux de paiement manuels et 020 pour les invitations d’appel). Le Dockerfile seul démarre le serveur sans exécuter les migrations ; sur un hébergeur qui utilise directement le Dockerfile, configurez explicitement une étape de migration avant le démarrage ou utilisez une base déjà migrée.
 
 ## Prérequis
 
@@ -38,7 +38,7 @@ Les scripts placés dans `/docker-entrypoint-initdb.d` ne sont exécutés par Po
 
 ## Limites avant d'accueillir de vrais utilisateurs
 
-Cette configuration est une base de déploiement, pas une certification de production. Avant un usage réel, terminer et tester notamment : appels, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements, diffusion temps réel des messages (à valider sur deux appareils en production), appels audio/vidéo et relais TURN, médias, notifications distantes, blocage/signalement, communautés, fil social, paiements et chiffrement de bout en bout audité. Le statut `phoneVerified` ne signifie pas qu'une vérification SMS existe : elle n'est pas encore implémentée. Les profils peuvent être créés, renommés, supprimés, dotés d'un avatar et sélectionnés comme profil actif. Les conversations privées, messages, appartenances aux conversations et discussions masquées sont rattachés au profil actif. La découverte de contacts suit ce profil ; les statuts sont désormais isolés par profil. Les blocages, préférences de confidentialité, publications sociales et communautés restent partagés au niveau du compte. Un compte ne peut avoir qu'un seul profil membre d'une conversation donnée ; changer de profil ne transfère pas l'historique, et un profil associé à des conversations ou messages ne peut pas encore être supprimé. Ne pas annoncer de chiffrement E2EE.
+Cette configuration est une base de déploiement, pas une certification de production. Avant un usage réel, terminer et tester notamment : diffusion temps réel des messages sur deux appareils, appels audio/vidéo avec TURN réellement configuré, notifications distantes sur Android, médias, blocage/signalement, communautés, fil social, paiements via un prestataire et chiffrement de bout en bout audité. Les invitations d’appel sont stockées et récupérables à la reconnexion ; la notification ouvre l’application, mais le service worker ne peut pas négocier un appel audio/vidéo lorsque l’application est fermée. L’historique récent d’appels est visible dans l’onglet Appels. Le statut `phoneVerified` ne signifie pas qu'une vérification SMS existe : elle n'est pas encore implémentée. Les profils peuvent être créés, renommés, supprimés, dotés d'un avatar et sélectionnés comme profil actif. Les conversations privées, messages, appartenances aux conversations et discussions masquées sont rattachés au profil actif. La découverte de contacts suit ce profil ; les statuts sont désormais isolés par profil. Les blocages, préférences de confidentialité, publications sociales et communautés restent partagés au niveau du compte. Un compte ne peut avoir qu'un seul profil membre d'une conversation donnée ; changer de profil ne transfère pas l'historique, et un profil associé à des conversations ou messages ne peut pas encore être supprimé. Ne pas annoncer de chiffrement E2EE.
 
 ## Sécurité opérationnelle
 
@@ -63,4 +63,14 @@ La migration `011_web_push_subscriptions.sql` doit être appliquée par le lance
 
 ### Canaux de paiement
 
-Les demandes peuvent référencer Orange Money, MTN MoMo, Visa, Mastercard, American Express ou PayPal. Dans cette version, tous ces canaux restent soumis à une vérification manuelle par un opérateur autorisé ; aucune API de paiement ni validation automatique n'est activée. Ne jamais collecter de numéro de carte, CVV, mot de passe ou code OTP dans MARKEZ MESSAGE.
+Les demandes peuvent référencer Orange Money, MTN MoMo, Visa, Mastercard, American Express ou PayPal. Dans cette version, tous ces canaux restent soumis à une vérification manuelle par un opérateur autorisé ; aucune API de paiement ni validation automatique n'est activée. Les reversements vers une carte virtuelle ne sont pas configurés ni garantis : ils dépendent du prestataire et de l'émetteur de la carte. Toute ouverture et gestion de compte marchand ou de paiement doit être effectuée par un parent ou représentant légal. Ne jamais collecter de numéro de carte, CVV, mot de passe ou code OTP dans MARKEZ MESSAGE.
+
+## Relais TURN pour les appels audio/vidéo
+
+Le code génère des identifiants TURN temporaires à partir du secret REST partagé avec un serveur coturn. Sur l'hébergeur, renseigner :
+- `TURN_URLS` : URL(s) `turn:` ou `turns:` du serveur TURN, séparées par des virgules ;
+- `TURN_SHARED_SECRET` : secret REST partagé avec coturn, conservé uniquement côté serveur ;
+- `TURN_CREDENTIAL_TTL` : durée des identifiants en secondes (facultatif, défaut 3600).
+
+Sans ces valeurs, l'application n'utilise que le serveur STUN de secours ; les appels peuvent échouer selon les réseaux et NAT. Ne pas inventer de secret ni confondre une configuration présente dans le code avec un relais TURN opérationnel. Après configuration, tester des appels entrants et sortants entre deux téléphones sur des réseaux différents.
+
