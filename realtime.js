@@ -92,10 +92,11 @@ function attachRealtime(httpServer) {
         const peer = await pool.query(
           `SELECT other.id AS recipient_id, mine.phone_e164 AS sender_phone
            FROM accounts mine
-           JOIN conversation_members mine_member ON mine_member.user_id = mine.id
+           JOIN conversation_members mine_member ON mine_member.user_id = mine.id AND mine_member.profile_id = mine.active_profile_id
            JOIN conversations c ON c.id = mine_member.conversation_id AND c.kind = 'direct'
            JOIN conversation_members other_member ON other_member.conversation_id = c.id
              AND other_member.user_id <> mine.id
+             AND other_member.profile_id = (SELECT active_profile_id FROM accounts WHERE id=other_member.user_id)
            JOIN accounts other ON other.id = other_member.user_id
            WHERE mine.id = $1 AND other.phone_e164 = $2
              AND mine.status = 'active' AND other.status = 'active'
@@ -135,10 +136,11 @@ function attachRealtime(httpServer) {
                   mine.phone_e164 AS sender_phone,
                   COALESCE(profile.display_name, mine.phone_e164) AS sender_name
            FROM accounts mine
-           JOIN conversation_members mine_member ON mine_member.user_id = mine.id
+           JOIN conversation_members mine_member ON mine_member.user_id = mine.id AND mine_member.profile_id = mine.active_profile_id
            JOIN conversations c ON c.id = mine_member.conversation_id AND c.kind = 'direct'
            JOIN conversation_members other_member ON other_member.conversation_id = c.id
              AND other_member.user_id <> mine.id
+             AND other_member.profile_id = (SELECT active_profile_id FROM accounts WHERE id=other_member.user_id)
            JOIN accounts other ON other.id = other_member.user_id
            LEFT JOIN LATERAL (
              SELECT display_name FROM profiles
@@ -179,7 +181,7 @@ function attachRealtime(httpServer) {
 
       try {
         const membership = await pool.query(
-          'SELECT 1 FROM conversation_members WHERE conversation_id = $1 AND user_id = $2 LIMIT 1',
+          'SELECT 1 FROM conversation_members cm JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id WHERE cm.conversation_id=$1 AND cm.user_id=$2 LIMIT 1',
           [parsed.data, socket.data.userId]
         );
         if (!membership.rowCount) return reply({ ok: false, error: 'NOT_CONVERSATION_MEMBER' });
