@@ -181,7 +181,7 @@ router.get('/:id/file', requireAuth, async (req, res, next) => {
     }
     if (!isDatabaseAvailable()) return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
     const result = await pool.query(
-      'SELECT m.attachment_name, m.attachment_type, m.attachment_data FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id AND cm.user_id=$2 AND cm.profile_id=m.profile_id JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id WHERE m.id=$1 AND m.deleted_at IS NULL AND m.attachment_data IS NOT NULL LIMIT 1',
+      'SELECT m.attachment_name, m.attachment_type, m.attachment_data FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id AND cm.user_id=$2 JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id WHERE m.id=$1 AND m.deleted_at IS NULL AND m.attachment_data IS NOT NULL LIMIT 1',
       [req.params.id, req.user.id]
     );
     if (!result.rowCount) return res.status(404).json({ error: 'FILE_NOT_AVAILABLE' });
