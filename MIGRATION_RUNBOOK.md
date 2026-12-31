@@ -110,11 +110,11 @@ Ne pas demander ni transmettre de mot de passe, clé privée ou URL de base de d
 À la date de ce document :
 - `schema.sql` contient `messages`, `conversation_members`, `message_receipts` et `message_reactions` ;
 - la migration 001 crée les fondations `accounts`, `profiles`, `conversations` et `refresh_sessions` ; la migration 002 ajoute `message_receipts`, la migration 003 ajoute `messages.deleted_at` pour la suppression logique et la migration 004 ajoute `message_reactions` et la migration 005 ajoute le stockage des pièces jointes aux messages ;
-- les migrations versionnées 001 à 013 sont exécutées dans la base PostgreSQL jetable de CI ; cela ne prouve pas qu'une base distante a été migrée ;
-- la CI vérifie le schéma et les migrations sur PostgreSQL jetable, y compris le plafond de trois profils ; les tests d'API et l'isolation multi-profils restent incomplets ;
+- les migrations versionnées 001 à 014 sont exécutées dans la base PostgreSQL jetable de CI ; cela ne prouve pas qu'une base distante a été migrée ;
+- la CI vérifie le schéma et les migrations sur PostgreSQL jetable, y compris le plafond de trois profils et la colonne du profil actif ; les tests d'API complets et l'isolation multi-profils restent incomplets ;
 - aucun déploiement ni test entre deux téléphones n'est déclaré.
 
-La prochaine étape technique est de construire l'isolation multi-profils de bout en bout et d'ajouter des tests d'intégration des API et des accès avant d'envisager une préproduction.
+La migration 014 et la sélection persistante du profil actif sont ajoutées. La prochaine étape est l'isolation multi-profils de bout en bout : conversations, contacts, messages, notifications et appels, avec tests d'intégration avant toute préproduction.
 
 
 ## Migration 004 — réactions aux messages
