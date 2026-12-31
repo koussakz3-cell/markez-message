@@ -14,6 +14,9 @@ test('conversation listing and creation are scoped to the selected profile', () 
   assert.match(route, /conversation_members \(conversation_id,user_id,profile_id/);
   assert.match(route, /profile_id=\$3/);
   assert.match(route, /directLockKey/);
+  const migration = read('migrations/015_profile_conversation_isolation.sql');
+  assert.match(migration, /conversation_members_conversation_user_unique/);
+
   assert.match(route, /sort\(\(left, right\) => left\[0\]\.localeCompare\(right\[0\]\)\)/);
 });
 
