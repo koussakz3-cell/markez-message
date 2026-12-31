@@ -131,7 +131,7 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
     const messageUsage = await client.query('SELECT 1 FROM messages WHERE profile_id=$1 LIMIT 1', [req.params.id]);
     if (messageUsage.rowCount) {
       await client.query('ROLLBACK');
-      return res.status(409).json({ error: 'PROFILE_HAS_MESSAGES', message: 'Ce profil contient des messages. Archive-le ou transfère ses données avant de le supprimer.' });
+      return res.status(409).json({ error: 'PROFILE_HAS_MESSAGES', message: 'Ce profil contient des messages et ne peut pas être supprimé sans risquer de perdre l’historique.' });
     }
     await client.query(
       `UPDATE accounts SET active_profile_id=(
