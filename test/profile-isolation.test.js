@@ -51,7 +51,7 @@ test('hidden discussions and contact discovery use profile-scoped memberships', 
   assert.match(presence, /other\.active_profile_id=other_member\.profile_id/);
   assert.match(statuses, /author_profile_id/);
   assert.match(statuses, /recipient_profile_id/);
-  assert.match(statuses, /mine_member\.profile_id = \$3/);
+  assert.match(statuses, /mine_member\.profile_id=\$3/);
 
 });
 
