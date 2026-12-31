@@ -307,7 +307,7 @@ test('l’historique des conversations renvoie les réactions enregistrées pour
   assert.match(conversations, /json_object_agg\(r\.user_id::text,r\.emoji\)/);
   assert.match(conversations, /FROM message_reactions r/);
   assert.match(conversations, /AS reactions/);
-  assert.match(conversations, /WHERE r\.message_id = m\.id/);
+  assert.match(conversations, /WHERE r\.message_id=m\.id/);
 });
 
 
@@ -359,7 +359,7 @@ test('les nouveaux messages sont diffusés uniquement dans le salon autorisé et
   const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.match(messages, /req\.app\.get\('realtime'\)/);
-  assert.match(messages, /realtime\.to\('conversation:' \+ conversationId\)\.emit\('message:new'/);
+  assert.match(messages, /realtime\.to\('conversation:' \+ conversationId \+ ':profile:' \+ member\.profile_id\)\.emit\('message:new'/);
   assert.match(server, /app\.set\('realtime', realtime\)/);
   assert.match(html, /socket\.io\/socket\.io\.js/);
   assert.match(html, /window\.io\(\{auth:\{token:S\.acc\.token\}/);
@@ -406,7 +406,7 @@ test('Socket.IO exige un JWT RS256 valide et refuse les salles sans appartenance
   }
   assert.match(realtime, /io\.use\(\(socket, next\)/);
   assert.match(realtime, /socket\.handshake\.auth/);
-  assert.match(realtime, /conversation_members WHERE conversation_id = \$1 AND user_id = \$2/);
+  assert.match(realtime, /cm\.conversation_id=\$1 AND cm\.user_id=\$2 AND a\.active_profile_id=\$3/);
   assert.match(realtime, /NOT_CONVERSATION_MEMBER/);
   assert.doesNotMatch(realtime, /handshake\.query/);
 });
@@ -433,7 +433,7 @@ test('la signalisation WebRTC Socket.IO est authentifiée, limitée aux conversa
   assert.match(realtime, /socket\.on\('call:signal'/);
   assert.match(realtime, /c\.kind = 'direct'/);
   assert.match(realtime, /other\.phone_e164 = \$2/);
-  assert.match(realtime, /io\.to\('user:' \+ participants\.rows\[0\]\.recipient_id\)\.emit\('call:signal'/);
+  assert.match(realtime, /io\.to\('profile:' \+ participants\.rows\[0\]\.recipient_profile_id\)\.emit\('call:signal'/);
   assert.match(realtime, /CALL_NOT_ALLOWED/);
   assert.match(realtime, /CALL_SIGNAL_TOO_LARGE/);
   assert.match(realtime, /socket\.join\('user:' \+ socket\.data\.userId\)/);
