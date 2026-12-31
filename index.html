@@ -109,7 +109,7 @@ var LOGO='<div class="logo"><div class="logo-icon"><svg viewBox="0 0 40 40" aria
 var LIVE=false,ES=null;function stTxt(){return'<b style="color:#00c896">'+modeName()+'</b> · <b>GRATUIT</b> · <i class="d" style="background:'+(navigator.onLine?"#e6a100":"#8a9aa0")+'"></i>'+(navigator.onLine?"Internet détecté":"Hors connexion")+" · Serveur : "+(netOff()?"désactivé (mode local)":LIVE?(POLL?"connecté (vérification toutes les 15 s)":"connecté"):S.acc?(sessionOk()?"reconnexion…":"connexion expirée"):"non connecté");}
 function shell(a,title,body,tab,extra){
   a.innerHTML="<header>"+LOGO+'</header><div class="stt" id="st">'+stTxt()+'</div><main><p class="st">'+title+"</p>"+body+"</main>"+(extra||"")+
-  '<nav class="nv">'+[["list","💬","Messages"],["status","🟢","Statuts"],["contacts","👥","Contacts"],["feed","📰","Fil"],["settings","⚙","Réglages"]].map(function(x){return'<button data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'"><b>'+x[1]+"</b>"+x[2]+"</button>";}).join("")+"</nav>";
+  '<nav class="nv">'+[["list","💬","Messages"],["calls","📞","Appels"],["status","🟢","Statuts"],["contacts","👥","Contacts"],["feed","📰","Fil"],["settings","⚙","Réglages"]].map(function(x){return'<button data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'"><b>'+x[1]+"</b>"+x[2]+"</button>";}).join("")+"</nav>";
   Array.prototype.forEach.call(a.querySelectorAll(".nv button"),function(b){b.onclick=function(){view=b.getAttribute("data-t");render();};});
 }
 window.addEventListener("online",function(){if($("st"))$("st").innerHTML=stTxt();});
@@ -121,6 +121,7 @@ function render(){
   if(view==="add")return renderAdd(a);
   if(view==="chat")return renderChat(a);
   if(view==="contacts")return renderContacts(a);
+  if(view==="calls")return renderCalls(a);
   if(view==="profile")return renderProfile(a,false);
   if(view==="feed")return renderFeed(a);
   if(view==="circles")return renderCircles(a);
@@ -148,6 +149,25 @@ function renderList(a){setTimeout(bindConn,0);
     L.forEach(function(c){var l=lastMsg(c.id),u=S.unread[c.id]||0;h+='<div class="row" data-id="'+c.id+'">'+avatar(c)+'<div class="mid"><div class="nm">'+esc(c.name)+'</div><div class="pv">'+(l?(l.from==="me"?"Vous : ":"")+esc(l.text):"Aucun message")+'</div></div><div class="meta">'+(l?hhmm(l.ts):"")+(u?'<br><span class="badge">'+u+"</span>":"")+"</div></div>";});
     $("lst").innerHTML=h;bindRows();}
   $("q").oninput=f;f();
+}
+function renderCalls(a){
+  shell(a,"APPELS",'<div class="form"><div id="callhistory" class="opt">Chargement de l’historique…</div><button class="btn g" id="callrefresh">Actualiser</button><small>Les appels récents sont liés au profil actif.</small></div>',"calls");
+  function load(){
+    var el=$("callhistory"); if(!el)return;
+    if(!S.acc||!sessionOk()){el.innerHTML='<div class="note">Connecte-toi pour consulter ton historique d’appels.</div>';return;}
+    el.textContent="Chargement…";
+    api("/api/call-invitations/history").then(function(j){
+      if(!$( "callhistory"))return;
+      var L=Array.isArray(j.calls)?j.calls:[];
+      if(!L.length){$("callhistory").innerHTML='<div class="empty">Aucun appel récent.</div>';return;}
+      $("callhistory").innerHTML=L.map(function(c){
+        var status=c.status==="missed"?"Manqué":c.status==="declined"?"Refusé":"Connecté";
+        var direction=c.direction==="outgoing"?"Appel sortant":"Appel entrant";
+        return '<div class="row"><div class="mid"><div class="nm">'+esc(c.name||c.phone||"Contact")+'</div><div class="pv">'+direction+' · '+status+'</div></div><div class="meta">'+hhmm(c.ts)+'</div></div>';
+      }).join("");
+    }).catch(function(){$("callhistory").innerHTML='<div class="note">Historique indisponible pour le moment.</div>';});
+  }
+  $("callrefresh").onclick=load;load();
 }
 function renderContacts(a){setTimeout(friendsLoad,0);setTimeout(bindCtBtns,0);
   shell(a,"MES CONTACTS",'<div style="display:flex;gap:8px;padding:10px 12px 0"><button class="btn g" id="bcr" style="flex:1">⭕ Cercles</button><button class="btn g" id="bcm" style="flex:1">🌐 Communautés</button></div><div id="fr"></div><div class="sr"><input type="text" id="q" placeholder="Rechercher un contact"></div><div id="lst"></div>',"contacts",'<button class="fab" id="fab">+</button>');
