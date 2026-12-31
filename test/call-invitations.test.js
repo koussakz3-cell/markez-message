@@ -34,3 +34,15 @@ test('incoming call push is generic and opens app for pending invitation recover
   assert.match(html, /function acceptCall\(s\)/);
   assert.match(html, /status:"declined"/);
 });
+
+
+test('call history includes both incoming and outgoing calls for the active profile', () => {
+  const route = read('call-invitations.js');
+  const html = read('index.html');
+  assert.match(route, /CASE WHEN i\.caller_user_id=\$1 THEN 'outgoing' ELSE 'incoming' END AS direction/);
+  assert.match(route, /i\.caller_profile_id=me\.active_profile_id/);
+  assert.match(route, /i\.recipient_profile_id=me\.active_profile_id/);
+  assert.match(html, /function renderCalls\(a\)/);
+  assert.match(html, /\/api\/call-invitations\/history/);
+  assert.match(html, /\[\"calls\",\"📞\",\"Appels\"\]/);
+});
