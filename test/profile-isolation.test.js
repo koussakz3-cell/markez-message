@@ -47,7 +47,10 @@ test('hidden discussions and contact discovery use profile-scoped memberships', 
   assert.match(presence, /other\.active_profile_id=other_member\.profile_id/);
 });
 
-test('profile switch reloads the client so old realtime rooms are closed', () => {
+test('profile switch refreshes all connected devices and closes stale realtime rooms', () => {
   const html = read('index.html');
+  const profiles = read('profiles.js');
   assert.match(html, /api\("\/api\/profiles\/active"[\s\S]*?location\.reload\(\)/);
+  assert.match(html, /ES\.on\('profile:changed',function\(\)\{location\.reload\(\)\}\)/);
+  assert.match(profiles, /realtime\.to\('user:' \+ req\.user\.id\)\.emit\('profile:changed'\)/);
 });
