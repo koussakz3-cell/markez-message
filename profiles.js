@@ -128,10 +128,13 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
     if (!owned.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'PROFILE_NOT_FOUND' }); }
     const count = await client.query('SELECT count(*)::int AS total FROM profiles WHERE account_id=$1', [req.user.id]);
     if (count.rows[0].total <= 1) { await client.query('ROLLBACK'); return res.status(409).json({ error: 'LAST_PROFILE_REQUIRED' }); }
-    const messageUsage = await client.query('SELECT 1 FROM messages WHERE profile_id=$1 LIMIT 1', [req.params.id]);
-    if (messageUsage.rowCount) {
+    const profileUsage = await client.query(
+      'SELECT 1 FROM messages WHERE profile_id=$1 UNION ALL SELECT 1 FROM conversation_members WHERE profile_id=$1 LIMIT 1',
+      [req.params.id]
+    );
+    if (profileUsage.rowCount) {
       await client.query('ROLLBACK');
-      return res.status(409).json({ error: 'PROFILE_HAS_MESSAGES', message: 'Ce profil contient des messages et ne peut pas être supprimé sans risquer de perdre l’historique.' });
+      return res.status(409).json({ error: 'PROFILE_IN_USE', message: 'Ce profil est associé à des conversations ou messages et ne peut pas encore être supprimé.' });
     }
     await client.query(
       `UPDATE accounts SET active_profile_id=(
