@@ -28,3 +28,15 @@ services:
         value: markez-message-app
       - key: CORS_ORIGINS
         value: ""
+      - key: TURN_URLS
+        value: ""
+      - key: TURN_SHARED_SECRET
+        sync: false
+      - key: TURN_CREDENTIAL_TTL
+        value: "3600"
+      - key: VAPID_PUBLIC_KEY
+        value: ""
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: mailto:admin@example.com
