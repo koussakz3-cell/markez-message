@@ -54,6 +54,6 @@ test('profile switch refreshes all connected devices and closes stale realtime r
   const html = read('index.html');
   const profiles = read('profiles.js');
   assert.match(html, /api\("\/api\/profiles\/active"[\s\S]*?location\.reload\(\)/);
-  assert.match(html, /ES\.on\('profile:changed',function\(\)\{location\.reload\(\)\}\)/);
+  assert.match(html, /ES\.on\('profile:changed',function\(\)\{location\.reload\(\);\}\)/);
   assert.match(profiles, /realtime\.to\('user:' \+ req\.user\.id\)\.emit\('profile:changed'\)/);
 });
