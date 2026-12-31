@@ -1,0 +1,48 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('conversation listing and creation are scoped to the selected profile', () => {
+  const route = read('conversations.js');
+  assert.match(route, /mine\.profile_id = current_account\.active_profile_id/);
+  assert.match(route, /a\.profile_id=\$3/);
+  assert.match(route, /b\.profile_id=\$4/);
+  assert.match(route, /conversation_members \(conversation_id,user_id,profile_id/);
+  assert.match(route, /cm\.profile_id=\$3/);
+});
+
+test('messages require active-profile membership and persist the sender profile', () => {
+  const route = read('messages.js');
+  assert.match(route, /SELECT active_profile_id FROM accounts WHERE id=\$1 FOR SHARE/);
+  assert.match(route, /profile_id=\$3 LIMIT 1/);
+  assert.match(route, /INSERT INTO messages \(conversation_id, sender_user_id, profile_id/);
+  assert.match(route, /old\.profile_id !== activeProfileId/);
+  assert.match(route, /a\.active_profile_id=cm\.profile_id/);
+});
+
+test('realtime, push and update sync use active-profile membership', () => {
+  const realtime = read('realtime.js');
+  const push = read('push.js');
+  const updates = read('updates.js');
+  assert.match(realtime, /mine_member\.profile_id = mine\.active_profile_id/);
+  assert.match(realtime, /a\.active_profile_id=cm\.profile_id/);
+  assert.match(push, /cm\.profile_id = \(SELECT active_profile_id FROM accounts WHERE id=ps\.account_id\)/);
+  assert.match(updates, /current_account\.active_profile_id = mine\.profile_id/);
+});
+
+test('hidden discussions and contact discovery use profile-scoped memberships', () => {
+  const hidden = read('hidden-conversations.js');
+  const contacts = read('contacts.js');
+  assert.match(hidden, /active_profile_id=h\.profile_id/);
+  assert.match(contacts, /mine\.profile_id=\(SELECT active_profile_id FROM accounts WHERE id=\$2\)/);
+  assert.match(contacts, /other\.profile_id=a\.active_profile_id/);
+});
+
+test('profile switch reloads the client so old realtime rooms are closed', () => {
+  const html = read('index.html');
+  assert.match(html, /api\("\/api\/profiles\/active"[\s\S]*?location\.reload\(\)/);
+});
