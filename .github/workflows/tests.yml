@@ -137,6 +137,18 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/014_active_profile.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/014_active_profile.sql
+      - name: Apply migration 015 for profile-scoped conversations and messages
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/015_profile_conversation_isolation.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/015_profile_conversation_isolation.sql
+      - name: Apply migration 016 for profile-scoped hidden conversations
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/016_profile_hidden_conversations.sql
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/016_profile_hidden_conversations.sql
       - name: Verify profile quota and avatar storage in PostgreSQL
         env:
           PGPASSWORD: markez_ci_only_password
@@ -230,6 +242,24 @@ jobs:
             END IF;
             IF to_regclass('public.hidden_conversations') IS NULL THEN
               RAISE EXCEPTION 'hidden_conversations table missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public' AND table_name='conversation_members' AND column_name='profile_id'
+            ) THEN
+              RAISE EXCEPTION 'conversation member profile scope missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public' AND table_name='messages' AND column_name='profile_id'
+            ) THEN
+              RAISE EXCEPTION 'message profile scope missing';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema='public' AND table_name='hidden_conversations' AND column_name='profile_id'
+            ) THEN
+              RAISE EXCEPTION 'hidden conversation profile scope missing';
             END IF;
             IF NOT EXISTS (
               SELECT 1 FROM pg_trigger
