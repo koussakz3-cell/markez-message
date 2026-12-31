@@ -131,6 +131,47 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/013_profile_avatars.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/013_profile_avatars.sql
+      - name: Verify profile quota and avatar storage in PostgreSQL
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -c "
+          BEGIN;
+          DO \\$\\$
+          DECLARE
+            account_one UUID;
+            account_two UUID;
+            rejected BOOLEAN := FALSE;
+          BEGIN
+            INSERT INTO accounts (phone_e164, password_hash)
+            VALUES ('+237600000001', 'ci-profile-test-password-hash')
+            RETURNING id INTO account_one;
+            INSERT INTO profiles (account_id, display_name)
+            VALUES (account_one, 'Profil 1'), (account_one, 'Profil 2'), (account_one, 'Profil 3');
+            BEGIN
+              INSERT INTO profiles (account_id, display_name)
+              VALUES (account_one, 'Profil interdit');
+            EXCEPTION WHEN raise_exception THEN
+              IF SQLERRM = 'PROFILE_LIMIT_REACHED' THEN
+                rejected := TRUE;
+              ELSE
+                RAISE;
+              END IF;
+            END;
+            IF NOT rejected THEN
+              RAISE EXCEPTION 'fourth profile was not rejected';
+            END IF;
+            INSERT INTO accounts (phone_e164, password_hash)
+            VALUES ('+237600000002', 'ci-profile-test-password-hash')
+            RETURNING id INTO account_two;
+            INSERT INTO profiles (account_id, display_name)
+            VALUES (account_two, 'Profil indépendant');
+            IF NOT EXISTS (SELECT 1 FROM profile_avatars WHERE false) THEN
+              RAISE NOTICE 'profile avatar table is available';
+            END IF;
+          END
+          \\$\\$;
+          ROLLBACK;"
       - name: Verify deploy-time migration runner is idempotent
         env:
           DATABASE_URL: postgresql://markez_ci:markez_ci_only_password@127.0.0.1:5432/markez_ci
