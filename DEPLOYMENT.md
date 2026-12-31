@@ -2,7 +2,7 @@
 
 ## Ce qui est préparé
 
-Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Le déploiement Render applique `schema.sql` puis les migrations versionnées 001 à 017 via `scripts/migrate.js`. Le Dockerfile seul démarre le serveur sans exécuter les migrations ; sur un hébergeur qui utilise directement le Dockerfile, configurez explicitement une étape de migration avant le démarrage ou utilisez une base déjà migrée.
+Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Le déploiement Render applique `schema.sql` puis les migrations versionnées 001 à 019 via `scripts/migrate.js`. Le Dockerfile seul démarre le serveur sans exécuter les migrations ; sur un hébergeur qui utilise directement le Dockerfile, configurez explicitement une étape de migration avant le démarrage ou utilisez une base déjà migrée.
 
 ## Prérequis
 
@@ -59,3 +59,8 @@ Pour activer les notifications lorsque l'application est fermée, configurer sur
 Générer une paire dédiée avec `npx web-push generate-vapid-keys`, puis enregistrer les deux clés comme variables d'environnement/secrets du service. Définir un sujet de contact valide dans `VAPID_SUBJECT`. Sans ces trois valeurs, l'API de souscription renvoie `PUSH_NOT_CONFIGURED` et aucun push distant n'est envoyé.
 
 La migration `011_web_push_subscriptions.sql` doit être appliquée par le lanceur de migrations. Les utilisateurs doivent autoriser les notifications dans leur navigateur et activer la souscription depuis Réglages. Le navigateur et le système Android doivent autoriser les notifications pour que la livraison soit possible.
+
+
+### Canaux de paiement
+
+Les demandes peuvent référencer Orange Money, MTN MoMo, Visa, Mastercard, American Express ou PayPal. Dans cette version, tous ces canaux restent soumis à une vérification manuelle par un opérateur autorisé ; aucune API de paiement ni validation automatique n'est activée. Ne jamais collecter de numéro de carte, CVV, mot de passe ou code OTP dans MARKEZ MESSAGE.
