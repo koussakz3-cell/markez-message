@@ -126,7 +126,10 @@ router.post('/community',requireAuth,async(req,res,next)=>{
     const gid=c.rows[0].id;
     const community=await client.query('INSERT INTO communities(conversation_id,owner_id,name,description) VALUES($1,$2,$3,$4) RETURNING id',[gid,req.user.id,parsed.data.name,parsed.data.desc]);
     await client.query('INSERT INTO community_members(community_id,user_id) VALUES($1,$2)',[community.rows[0].id,req.user.id]);
-    await client.query('INSERT INTO conversation_members(conversation_id,user_id,role) VALUES($1,$2,\'admin\')',[gid,req.user.id]);
+    await client.query(
+      "INSERT INTO conversation_members(conversation_id,user_id,profile_id,role) SELECT $1,a.id,a.active_profile_id,'admin' FROM accounts a WHERE a.id=$2 AND a.active_profile_id IS NOT NULL",
+      [gid,req.user.id]
+    );
     await client.query('COMMIT');
     res.status(201).json({gid,name:parsed.data.name,n:1});
   }catch(e){try{await client.query('ROLLBACK')}catch{}next(e)}
@@ -146,7 +149,10 @@ router.post('/community/join',requireAuth,async(req,res,next)=>{
     const already=await client.query('SELECT 1 FROM community_members WHERE community_id=$1 AND user_id=$2',[c.id,req.user.id]);
     if(!already.rowCount&&count.rows[0].n>=100){await client.query('ROLLBACK');return res.status(409).json({_ok:false,error:'COMMUNITY_FULL'});}
     await client.query('INSERT INTO community_members(community_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[c.id,req.user.id]);
-    await client.query('INSERT INTO conversation_members(conversation_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[c.conversation_id,req.user.id]);
+    await client.query(
+      'INSERT INTO conversation_members(conversation_id,user_id,profile_id) SELECT $1,a.id,a.active_profile_id FROM accounts a WHERE a.id=$2 AND a.active_profile_id IS NOT NULL ON CONFLICT DO NOTHING',
+      [c.conversation_id,req.user.id]
+    );
     await client.query('COMMIT');
     res.json({gid:c.conversation_id,name:c.name,n:count.rows[0].n+(already.rowCount?0:1)});
   }catch(e){try{await client.query('ROLLBACK')}catch{}next(e)}
