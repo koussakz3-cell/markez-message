@@ -65,6 +65,7 @@ async function notifyConversationMembers(conversationId, senderId, body) {
     `SELECT DISTINCT ps.endpoint, ps.subscription
      FROM push_subscriptions ps
      JOIN conversation_members cm ON cm.user_id = ps.account_id
+       AND cm.profile_id = (SELECT active_profile_id FROM accounts WHERE id=ps.account_id)
      WHERE cm.conversation_id = $1 AND ps.account_id <> $2`,
     [conversationId, senderId]
   );
