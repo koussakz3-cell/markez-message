@@ -49,7 +49,7 @@ test('le sujet du JWT doit être un UUID', () => {
 test('refuse la réutilisation d’un identifiant client avec un contenu différent', () => {
   const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
   assert.match(messages, /WHERE sender_user_id = \$1 AND client_message_id = \$2 FOR UPDATE/);
-  assert.match(messages, /old\.conversation_id !== conversationId \|\| old\.body !== body \|\| !sameAttachment/);
+  assert.match(messages, /old\.conversation_id !== conversationId \|\| old\.profile_id !== activeProfileId \|\| old\.body !== body \|\| !sameAttachment/);
   assert.match(messages, /CLIENT_MESSAGE_ID_CONFLICT/);
 });
 
@@ -274,7 +274,7 @@ test('la suppression pour tous est authentifiée, limitée à un message direct 
   assert.match(schema, /deleted_at TIMESTAMPTZ/);
   assert.match(migration, /ALTER TABLE messages ADD COLUMN IF NOT EXISTS deleted_at/);
   assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
-  assert.match(conversations, /AS deleted, m\.status, m\.created_at/);
+  assert.match(conversations, /AS deleted,m\.status,m\.created_at/);
 });
 
 test('le menu de message utilise la suppression authentifiée et synchronise le marqueur supprimé', () => {
@@ -304,7 +304,7 @@ test('les réactions sont authentifiées, limitées aux six emojis de l’interf
 
 test('l’historique des conversations renvoie les réactions enregistrées pour chaque message', () => {
   const conversations = fs.readFileSync(path.join(root, 'conversations.js'), 'utf8');
-  assert.match(conversations, /json_object_agg\(r\.user_id::text, r\.emoji\)/);
+  assert.match(conversations, /json_object_agg\(r\.user_id::text,r\.emoji\)/);
   assert.match(conversations, /FROM message_reactions r/);
   assert.match(conversations, /AS reactions/);
   assert.match(conversations, /WHERE r\.message_id = m\.id/);
