@@ -19,7 +19,7 @@ test('les statuts sont authentifiés et leurs destinataires doivent être des co
   assert.match(routes, /router\.get\('\/', requireAuth/);
   assert.match(routes, /router\.post\('\/', requireAuth/);
   assert.match(routes, /c\.kind = 'direct'/);
-  assert.match(routes, /mine_member\.profile_id = \$3/);
+  assert.match(routes, /mine_member\.profile_id=\$3/);
   assert.match(routes, /other_member\.profile_id=a\.active_profile_id/);
   assert.match(routes, /author_profile_id/);
   assert.match(routes, /recipient_profile_id/);
