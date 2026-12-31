@@ -18,6 +18,8 @@ test('profile creation, update and deletion enforce the three-profile model', ()
   assert.match(route, /router\.post\('\/', requireAuth/);
   assert.match(route, /PROFILE_LIMIT_REACHED/);
   assert.match(route, /LAST_PROFILE_REQUIRED/);
+  assert.match(route, /PROFILE_HAS_MESSAGES/);
+
   assert.match(route, /router\.patch\('\/:id', requireAuth/);
   assert.match(route, /router\.delete\('\/:id', requireAuth/);
 });
