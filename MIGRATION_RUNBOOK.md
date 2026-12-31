@@ -110,7 +110,7 @@ Ne pas demander ni transmettre de mot de passe, clé privée ou URL de base de d
 À la date de ce document :
 - `schema.sql` contient `messages`, `conversation_members`, `message_receipts` et `message_reactions` ;
 - la migration 001 crée les fondations `accounts`, `profiles`, `conversations` et `refresh_sessions` ; la migration 002 ajoute `message_receipts`, la migration 003 ajoute `messages.deleted_at` pour la suppression logique et la migration 004 ajoute `message_reactions` et la migration 005 ajoute le stockage des pièces jointes aux messages ;
-- les migrations versionnées 001 à 017 sont exécutées dans la base PostgreSQL jetable de CI ; cela ne prouve pas qu'une base distante a été migrée ;
+- les migrations versionnées 001 à 019 sont exécutées dans la base PostgreSQL jetable de CI ; cela ne prouve pas qu'une base distante a été migrée ;
 - la CI vérifie le schéma et les migrations sur PostgreSQL jetable, y compris le plafond de trois profils, le profil actif, l'association profil/conversation/message, le masquage par profil et les statuts associés aux profils ; les tests d'intégration complets et l'isolation des fonctions sociales restent à terminer ;
 - aucun déploiement ni test entre deux téléphones n'est déclaré.
 
