@@ -60,9 +60,15 @@ router.post('/', requireAuth, async (req, res, next) => {
     await client.query('BEGIN');
     transactionOpen = true;
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [req.user.id]);
+    const active = await client.query('SELECT active_profile_id FROM accounts WHERE id=$1 FOR SHARE', [req.user.id]);
+    const activeProfileId = active.rows[0] && active.rows[0].active_profile_id;
+    if (!activeProfileId) {
+      await client.query('ROLLBACK'); transactionOpen = false;
+      return res.status(409).json({ error: 'ACTIVE_PROFILE_REQUIRED' });
+    }
     const membership = await client.query(
-      'SELECT 1 FROM conversation_members WHERE conversation_id = $1 AND user_id = $2 LIMIT 1',
-      [conversationId, req.user.id]
+      'SELECT 1 FROM conversation_members WHERE conversation_id=$1 AND user_id=$2 AND profile_id=$3 LIMIT 1',
+      [conversationId, req.user.id, activeProfileId]
     );
     if (!membership.rowCount) {
       await client.query('ROLLBACK');
@@ -88,7 +94,7 @@ router.post('/', requireAuth, async (req, res, next) => {
     }
 
     const existing = await client.query(
-      'SELECT id, conversation_id, body, attachment_name, attachment_type, attachment_data, attachment_size, status, created_at FROM messages WHERE sender_user_id = $1 AND client_message_id = $2 FOR UPDATE',
+      'SELECT id, conversation_id, profile_id, body, attachment_name, attachment_type, attachment_data, attachment_size, status, created_at FROM messages WHERE sender_user_id = $1 AND client_message_id = $2 FOR UPDATE',
       [req.user.id, clientMessageId]
     );
     let savedMessage;
@@ -99,7 +105,7 @@ router.post('/', requireAuth, async (req, res, next) => {
         (attachmentData && old.attachment_data &&
          Buffer.from(old.attachment_data).equals(attachmentData) &&
          old.attachment_name === attachmentName && old.attachment_type === attachmentType);
-      if (old.conversation_id !== conversationId || old.body !== body || !sameAttachment) {
+      if (old.conversation_id !== conversationId || old.profile_id !== activeProfileId || old.body !== body || !sameAttachment) {
         await client.query('ROLLBACK');
         transactionOpen = false;
         return res.status(409).json({ error: 'CLIENT_MESSAGE_ID_CONFLICT' });
@@ -118,8 +124,8 @@ router.post('/', requireAuth, async (req, res, next) => {
         }
       }
       const inserted = await client.query(
-        "INSERT INTO messages (conversation_id, sender_user_id, client_message_id, body, attachment_name, attachment_type, attachment_data, attachment_size, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'accepted_by_server') RETURNING id, conversation_id, body, attachment_name, attachment_type, attachment_size, status, created_at",
-        [conversationId, req.user.id, clientMessageId, body, attachmentName, attachmentType, attachmentData, attachmentSize]
+        "INSERT INTO messages (conversation_id, sender_user_id, profile_id, client_message_id, body, attachment_name, attachment_type, attachment_data, attachment_size, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'accepted_by_server') RETURNING id, conversation_id, profile_id, body, attachment_name, attachment_type, attachment_size, status, created_at",
+        [conversationId, req.user.id, activeProfileId, clientMessageId, body, attachmentName, attachmentType, attachmentData, attachmentSize]
       );
       savedMessage = inserted.rows[0];
       isNewMessage = true;
@@ -175,7 +181,7 @@ router.get('/:id/file', requireAuth, async (req, res, next) => {
     }
     if (!isDatabaseAvailable()) return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
     const result = await pool.query(
-      'SELECT m.attachment_name, m.attachment_type, m.attachment_data FROM messages m JOIN conversation_members cm ON cm.conversation_id = m.conversation_id AND cm.user_id = $2 WHERE m.id = $1 AND m.deleted_at IS NULL AND m.attachment_data IS NOT NULL LIMIT 1',
+      'SELECT m.attachment_name, m.attachment_type, m.attachment_data FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id AND cm.user_id=$2 AND cm.profile_id=m.profile_id JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id WHERE m.id=$1 AND m.deleted_at IS NULL AND m.attachment_data IS NOT NULL LIMIT 1',
       [req.params.id, req.user.id]
     );
     if (!result.rowCount) return res.status(404).json({ error: 'FILE_NOT_AVAILABLE' });
@@ -211,6 +217,7 @@ router.post('/react', requireAuth, async (req, res, next) => {
        JOIN conversation_members cm
          ON cm.conversation_id = m.conversation_id
         AND cm.user_id = $2
+        AND cm.profile_id = (SELECT active_profile_id FROM accounts WHERE id=$2)
        WHERE m.id = $1 AND m.deleted_at IS NULL`,
       [sid, req.user.id]
     );
@@ -268,6 +275,7 @@ router.post('/:id/delete', requireAuth, async (req, res, next) => {
          AND c.id = m.conversation_id
          AND c.kind = 'direct'
          AND m.sender_user_id = $2
+         AND m.profile_id = (SELECT active_profile_id FROM accounts WHERE id=$2)
          AND m.created_at >= now() - interval '1 hour'
        RETURNING m.id, m.deleted_at`,
       [req.params.id, req.user.id]
@@ -308,6 +316,7 @@ router.post('/:id/receipt', requireAuth, async (req, res, next) => {
        JOIN conversation_members cm
          ON cm.conversation_id = m.conversation_id
         AND cm.user_id = $2
+        AND cm.profile_id = (SELECT active_profile_id FROM accounts WHERE id=$2)
        WHERE m.id = $1 AND m.sender_user_id <> $2
        ON CONFLICT (message_id, recipient_user_id)
        DO UPDATE SET
