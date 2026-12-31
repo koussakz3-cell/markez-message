@@ -96,7 +96,8 @@ async function notifyCallInvitation(recipientId) {
   const payload = JSON.stringify({
     title: 'Appel entrant · MARKEZ MESSAGE',
     body: 'Vous recevez un appel. Ouvrez MARKEZ MESSAGE pour répondre.',
-    url: '/'
+    url: '/',
+    tag: 'markez-incoming-call'
   });
   await Promise.allSettled(result.rows.map(async row => {
     try {
