@@ -113,7 +113,11 @@ router.post('/register', async (req, res, next) => {
       [phone, passwordHash]
     );
     const account = created.rows[0];
-    await client.query('INSERT INTO profiles (account_id, display_name) VALUES ($1, $2)', [account.id, name]);
+    const profile = await client.query(
+      'INSERT INTO profiles (account_id, display_name) VALUES ($1, $2) RETURNING id',
+      [account.id, name]
+    );
+    await client.query('UPDATE accounts SET active_profile_id=$1 WHERE id=$2', [profile.rows[0].id, account.id]);
     const session = await createSession(client, account.id);
     await client.query('COMMIT');
     await sendSession(res, { ...account, display_name: name }, session.refreshToken);
