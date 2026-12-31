@@ -29,16 +29,14 @@ router.get('/', requireAuth, async (req, res, next) => {
               (s.author_user_id = $1) AS mine
        FROM statuses s
        JOIN accounts a ON a.id = s.author_user_id
-       LEFT JOIN LATERAL (
-         SELECT display_name FROM profiles
-         WHERE account_id = a.id ORDER BY created_at LIMIT 1
-       ) p ON true
+       JOIN profiles p ON p.id=s.author_profile_id AND p.account_id=a.id
        WHERE s.expires_at > now()
          AND (
-           s.author_user_id = $1
+           (s.author_user_id = $1 AND s.author_profile_id=(SELECT active_profile_id FROM accounts WHERE id=$1))
            OR EXISTS (
              SELECT 1 FROM status_recipients sr
              WHERE sr.status_id = s.id AND sr.recipient_user_id = $1
+               AND sr.recipient_profile_id=(SELECT active_profile_id FROM accounts WHERE id=$1)
            )
          )
        ORDER BY s.created_at DESC
@@ -71,27 +69,36 @@ router.post('/', requireAuth, async (req, res, next) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    const active = await client.query(
+      'SELECT active_profile_id FROM accounts WHERE id=$1 AND status=\'active\' FOR SHARE',
+      [req.user.id]
+    );
+    if (!active.rowCount || !active.rows[0].active_profile_id) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ _ok: false, error: 'ACTIVE_PROFILE_REQUIRED' });
+    }
+    const activeProfileId = active.rows[0].active_profile_id;
     const allowed = await client.query(
       `SELECT DISTINCT a.id, a.phone_e164
        FROM accounts a
-       JOIN conversation_members other_member ON other_member.user_id = a.id
+       JOIN conversation_members other_member ON other_member.user_id = a.id AND other_member.profile_id=a.active_profile_id
        JOIN conversations c ON c.id = other_member.conversation_id AND c.kind = 'direct'
        JOIN conversation_members mine_member
-         ON mine_member.conversation_id = c.id AND mine_member.user_id = $1
+         ON mine_member.conversation_id = c.id AND mine_member.user_id = $1 AND mine_member.profile_id=$3
        WHERE a.phone_e164 = ANY($2::text[]) AND a.status = 'active'`,
-      [req.user.id, recipients]
+      [req.user.id, recipients, activeProfileId]
     );
     if (allowed.rowCount !== recipients.length) {
       await client.query('ROLLBACK');
       return res.status(403).json({ _ok: false, error: 'STATUS_RECIPIENT_NOT_ALLOWED' });
     }
     const inserted = await client.query(
-      'INSERT INTO statuses (author_user_id, body, background_color) VALUES ($1, $2, $3) RETURNING id, created_at, expires_at',
-      [req.user.id, parsed.data.text, parsed.data.bg]
+      'INSERT INTO statuses (author_user_id, author_profile_id, body, background_color) VALUES ($1, $2, $3, $4) RETURNING id, created_at, expires_at',
+      [req.user.id, activeProfileId, parsed.data.text, parsed.data.bg]
     );
     const status = inserted.rows[0];
     await client.query(
-      'INSERT INTO status_recipients (status_id, recipient_user_id) SELECT $1, id FROM accounts WHERE phone_e164 = ANY($2::text[])',
+      'INSERT INTO status_recipients (status_id, recipient_user_id, recipient_profile_id) SELECT $1, id, active_profile_id FROM accounts WHERE phone_e164 = ANY($2::text[]) AND active_profile_id IS NOT NULL',
       [status.id, recipients]
     );
     await client.query('COMMIT');
@@ -110,7 +117,7 @@ router.post('/delete', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;
   try {
     const result = await pool.query(
-      'DELETE FROM statuses WHERE id = $1 AND author_user_id = $2 RETURNING id',
+      'DELETE FROM statuses WHERE id = $1 AND author_user_id = $2 AND author_profile_id=(SELECT active_profile_id FROM accounts WHERE id=$2) RETURNING id',
       [parsed.data.id, req.user.id]
     );
     if (!result.rowCount) return res.status(404).json({ error: 'STATUS_NOT_FOUND' });
