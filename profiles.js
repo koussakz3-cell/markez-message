@@ -28,10 +28,12 @@ router.get('/', requireAuth, async (req, res, next) => {
        WHERE p.account_id=$1 ORDER BY p.created_at, p.id`,
       [req.user.id]
     );
-    res.json({ profiles: result.rows.map(row => ({
-      id: row.id, name: row.display_name, createdAt: row.created_at,
-      avatar: row.avatar_data ? 'data:' + row.content_type + ';base64,' + row.avatar_data : null
-    })) });
+    const active = await pool.query('SELECT active_profile_id FROM accounts WHERE id=$1', [req.user.id]);
+    res.json({ activeProfileId: active.rows[0] && active.rows[0].active_profile_id || null,
+      profiles: result.rows.map(row => ({
+        id: row.id, name: row.display_name, createdAt: row.created_at,
+        avatar: row.avatar_data ? 'data:' + row.content_type + ';base64,' + row.avatar_data : null
+      })) });
   } catch (error) { next(error); }
 });
 router.post('/', requireAuth, async (req, res, next) => {
@@ -44,11 +46,28 @@ router.post('/', requireAuth, async (req, res, next) => {
       [req.user.id, parsed.data.name]
     );
     const row = result.rows[0];
+    await pool.query('UPDATE accounts SET active_profile_id=$1 WHERE id=$2 AND active_profile_id IS NULL', [row.id, req.user.id]);
     res.status(201).json({ profile: { id: row.id, name: row.display_name, createdAt: row.created_at, avatar: null } });
   } catch (error) {
     if (error.message === 'PROFILE_LIMIT_REACHED') return res.status(409).json({ error: 'PROFILE_LIMIT_REACHED', message: 'Trois profils maximum.' });
     next(error);
   }
+});
+router.post('/active', requireAuth, async (req, res, next) => {
+  const parsed = z.object({ profileId: z.string().uuid() }).strict().safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'INVALID_PROFILE' });
+  if (unavailable(res)) return;
+  try {
+    const result = await pool.query(
+      `UPDATE accounts a SET active_profile_id=p.id, updated_at=now()
+       FROM profiles p
+       WHERE a.id=$1 AND p.id=$2 AND p.account_id=a.id
+       RETURNING p.id, p.display_name`,
+      [req.user.id, parsed.data.profileId]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: 'PROFILE_NOT_FOUND' });
+    res.json({ activeProfileId: result.rows[0].id, name: result.rows[0].display_name });
+  } catch (error) { next(error); }
 });
 router.patch('/:id', requireAuth, async (req, res, next) => {
   const parsed = z.object({
@@ -109,6 +128,14 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
     if (!owned.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'PROFILE_NOT_FOUND' }); }
     const count = await client.query('SELECT count(*)::int AS total FROM profiles WHERE account_id=$1', [req.user.id]);
     if (count.rows[0].total <= 1) { await client.query('ROLLBACK'); return res.status(409).json({ error: 'LAST_PROFILE_REQUIRED' }); }
+    await client.query(
+      `UPDATE accounts SET active_profile_id=(
+         SELECT id FROM profiles WHERE account_id=$1 AND id<>$2
+         ORDER BY created_at, id LIMIT 1
+       ), updated_at=now()
+       WHERE id=$1 AND active_profile_id=$2`,
+      [req.user.id, req.params.id]
+    );
     await client.query('DELETE FROM profiles WHERE id=$1 AND account_id=$2', [req.params.id, req.user.id]);
     await client.query('COMMIT');
     res.json({ deleted: true });
