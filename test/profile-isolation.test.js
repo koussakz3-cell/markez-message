@@ -43,11 +43,16 @@ test('hidden discussions and contact discovery use profile-scoped memberships', 
   const hidden = read('hidden-conversations.js');
   const contacts = read('contacts.js');
   const presence = read('presence.js');
+  const statuses = read('statuses.js');
   assert.match(hidden, /active_profile_id=h\.profile_id/);
   assert.match(contacts, /mine\.profile_id=\(SELECT active_profile_id FROM accounts WHERE id=\$2\)/);
   assert.match(contacts, /other\.profile_id=a\.active_profile_id/);
   assert.match(presence, /mine\.active_profile_id=mine_member\.profile_id/);
   assert.match(presence, /other\.active_profile_id=other_member\.profile_id/);
+  assert.match(statuses, /author_profile_id/);
+  assert.match(statuses, /recipient_profile_id/);
+  assert.match(statuses, /mine_member\.profile_id = \$3/);
+
 });
 
 test('profile switch refreshes all connected devices and closes stale realtime rooms', () => {
