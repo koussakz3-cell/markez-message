@@ -137,6 +137,36 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/014_active_profile.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/014_active_profile.sql
+      - name: Seed legacy profile conversation data before isolation migrations
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -c "
+          DO \$\$
+          DECLARE
+            account_one UUID;
+            account_two UUID;
+            profile_one UUID;
+            profile_two UUID;
+            conversation UUID;
+          BEGIN
+            INSERT INTO accounts(phone_e164,password_hash)
+            VALUES('+237600000003','ci-profile-isolation-test-password-hash')
+            RETURNING id INTO account_one;
+            INSERT INTO accounts(phone_e164,password_hash)
+            VALUES('+237600000004','ci-profile-isolation-test-password-hash')
+            RETURNING id INTO account_two;
+            INSERT INTO profiles(account_id,display_name) VALUES(account_one,'Profil privé 1') RETURNING id INTO profile_one;
+            INSERT INTO profiles(account_id,display_name) VALUES(account_two,'Profil privé 2') RETURNING id INTO profile_two;
+            UPDATE accounts SET active_profile_id=profile_one WHERE id=account_one;
+            UPDATE accounts SET active_profile_id=profile_two WHERE id=account_two;
+            INSERT INTO conversations(kind,created_by) VALUES('direct',account_one) RETURNING id INTO conversation;
+            INSERT INTO conversation_members(conversation_id,user_id) VALUES(conversation,account_one),(conversation,account_two);
+            INSERT INTO messages(conversation_id,sender_user_id,client_message_id,body,status)
+            VALUES(conversation,account_one,gen_random_uuid(),'message de migration','accepted_by_server');
+            INSERT INTO hidden_conversations(user_id,conversation_id) VALUES(account_one,conversation);
+          END
+          \$\$;"
       - name: Apply migration 015 for profile-scoped conversations and messages
         env:
           PGPASSWORD: markez_ci_only_password
@@ -149,6 +179,31 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/016_profile_hidden_conversations.sql
           psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -f migrations/016_profile_hidden_conversations.sql
+      - name: Verify legacy conversation and message profile backfill
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -c "
+          DO \$\$
+          BEGIN
+            IF EXISTS (SELECT 1 FROM conversation_members WHERE profile_id IS NULL) THEN
+              RAISE EXCEPTION 'conversation membership profile backfill failed';
+            END IF;
+            IF EXISTS (SELECT 1 FROM messages WHERE profile_id IS NULL) THEN
+              RAISE EXCEPTION 'message profile backfill failed';
+            END IF;
+            IF EXISTS (SELECT 1 FROM hidden_conversations WHERE profile_id IS NULL) THEN
+              RAISE EXCEPTION 'hidden conversation profile backfill failed';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1 FROM messages m
+              JOIN conversation_members cm ON cm.conversation_id=m.conversation_id AND cm.user_id=m.sender_user_id
+              WHERE m.profile_id=cm.profile_id AND m.body='message de migration'
+            ) THEN
+              RAISE EXCEPTION 'message sender profile mapping failed';
+            END IF;
+          END
+          \$\$;"
       - name: Verify profile quota and avatar storage in PostgreSQL
         env:
           PGPASSWORD: markez_ci_only_password
