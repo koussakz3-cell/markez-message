@@ -35,7 +35,8 @@ const migrationFiles = [
   '014_active_profile.sql',
   '015_profile_conversation_isolation.sql',
   '016_profile_hidden_conversations.sql',
-  '017_profile_scoped_statuses.sql'
+  '017_profile_scoped_statuses.sql',
+  '019_payment_channels.sql'
 ];
 const advisoryLockKey = 1296388931;
 
