@@ -27,6 +27,8 @@ router.get('/', requireAuth, async (req, res, next) => {
        FROM messages m
        JOIN conversation_members mine
          ON mine.conversation_id = m.conversation_id AND mine.user_id = $1
+       JOIN accounts current_account
+         ON current_account.id = mine.user_id AND current_account.active_profile_id = mine.profile_id
        LEFT JOIN LATERAL (
          SELECT bool_or(mr.read_at IS NOT NULL) AS read_at,
                 bool_or(mr.delivered_at IS NOT NULL) AS delivered_at,
