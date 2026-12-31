@@ -143,29 +143,29 @@ router.post('/', requireAuth, async (req, res, next) => {
     const realtime = req.app.get('realtime');
     if (realtime) {
       try {
-      const activeMembers = await pool.query(
-        `SELECT cm.profile_id
-         FROM conversation_members cm
-         JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id
-         WHERE cm.conversation_id=$1`,
-        [conversationId]
-      );
-      const event = {
-        conversationId,
-        message: {
-          id: savedMessage.id,
-          sender_user_id: req.user.id,
-          client_message_id: clientMessageId,
-          body,
-          file,
-          status: savedMessage.status,
-          created_at: savedMessage.created_at
-          } catch {}
-    }
-      };
-      for (const member of activeMembers.rows) {
-        realtime.to('conversation:' + conversationId + ':profile:' + member.profile_id).emit('message:new', event);
-      }
+        const activeMembers = await pool.query(
+          `SELECT cm.profile_id
+           FROM conversation_members cm
+           JOIN accounts a ON a.id=cm.user_id AND a.active_profile_id=cm.profile_id
+           WHERE cm.conversation_id=$1`,
+          [conversationId]
+        );
+        const event = {
+          conversationId,
+          message: {
+            id: savedMessage.id,
+            sender_user_id: req.user.id,
+            client_message_id: clientMessageId,
+            body,
+            file,
+            status: savedMessage.status,
+            created_at: savedMessage.created_at
+          }
+        };
+        for (const member of activeMembers.rows) {
+          realtime.to('conversation:' + conversationId + ':profile:' + member.profile_id).emit('message:new', event);
+        }
+      } catch {}
     }
     res.status(201).json({
       message: {
