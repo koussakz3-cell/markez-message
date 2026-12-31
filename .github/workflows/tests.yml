@@ -166,8 +166,8 @@ jobs:
             RETURNING id INTO account_two;
             INSERT INTO profiles (account_id, display_name)
             VALUES (account_two, 'Profil indépendant');
-            IF NOT EXISTS (SELECT 1 FROM profile_avatars WHERE false) THEN
-              RAISE NOTICE 'profile avatar table is available';
+            IF to_regclass('public.profile_avatars') IS NULL THEN
+              RAISE EXCEPTION 'profile_avatars table missing';
             END IF;
           END
           \\$\\$;
