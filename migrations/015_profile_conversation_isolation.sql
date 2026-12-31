@@ -15,6 +15,8 @@ BEGIN
   END IF;
 END $$;
 ALTER TABLE conversation_members ALTER COLUMN profile_id SET NOT NULL;
+ALTER TABLE conversation_members DROP CONSTRAINT IF EXISTS conversation_members_pkey;
+ALTER TABLE conversation_members ADD CONSTRAINT conversation_members_pkey PRIMARY KEY(conversation_id,profile_id);
 CREATE UNIQUE INDEX IF NOT EXISTS profiles_id_account_unique ON profiles(id, account_id);
 DO $$
 BEGIN
