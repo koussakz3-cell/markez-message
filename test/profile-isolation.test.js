@@ -13,6 +13,8 @@ test('conversation listing and creation are scoped to the selected profile', () 
   assert.match(route, /b\.profile_id=\$4/);
   assert.match(route, /conversation_members \(conversation_id,user_id,profile_id/);
   assert.match(route, /profile_id=\$3/);
+  assert.match(route, /directLockKey/);
+  assert.match(route, /sort\(\(left, right\) => left\[0\]\.localeCompare\(right\[0\]\)\)/);
 });
 
 test('messages require active-profile membership and persist the sender profile', () => {
@@ -37,9 +39,12 @@ test('realtime, push and update sync use active-profile membership', () => {
 test('hidden discussions and contact discovery use profile-scoped memberships', () => {
   const hidden = read('hidden-conversations.js');
   const contacts = read('contacts.js');
+  const presence = read('presence.js');
   assert.match(hidden, /active_profile_id=h\.profile_id/);
   assert.match(contacts, /mine\.profile_id=\(SELECT active_profile_id FROM accounts WHERE id=\$2\)/);
   assert.match(contacts, /other\.profile_id=a\.active_profile_id/);
+  assert.match(presence, /mine\.active_profile_id=mine_member\.profile_id/);
+  assert.match(presence, /other\.active_profile_id=other_member\.profile_id/);
 });
 
 test('profile switch reloads the client so old realtime rooms are closed', () => {
