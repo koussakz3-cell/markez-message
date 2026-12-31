@@ -191,11 +191,16 @@ function attachRealtime(httpServer) {
           const nextStatus = signal.type === 'answer' ? 'accepted' : 'missed';
           await pool.query(
             `UPDATE call_invitations SET status=$1,updated_at=now()
-             WHERE caller_user_id=$2 AND recipient_user_id=$3
-               AND caller_profile_id=$4 AND recipient_profile_id=$5
-               AND status='pending' AND expires_at>now()`,
-            [nextStatus, participants.rows[0].recipient_id, socket.data.userId,
-              participants.rows[0].recipient_profile_id, socket.data.profileId]
+             WHERE status='pending' AND expires_at>now()
+               AND (
+                 (caller_user_id=$2 AND recipient_user_id=$3
+                   AND caller_profile_id=$4 AND recipient_profile_id=$5)
+                 OR
+                 (caller_user_id=$3 AND recipient_user_id=$2
+                   AND caller_profile_id=$5 AND recipient_profile_id=$4)
+               )`,
+            [nextStatus, socket.data.userId, participants.rows[0].recipient_id,
+              socket.data.profileId, participants.rows[0].recipient_profile_id]
           );
         }
         io.to('profile:' + participants.rows[0].recipient_profile_id).emit('call:signal', event);
