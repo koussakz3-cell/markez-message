@@ -21,7 +21,7 @@
 
 ## Préparation de la base
 
-Le démarrage Render exécute `scripts/migrate.js` avant le serveur. Le script applique `schema.sql` puis les migrations 001 à 017 dans l'ordre, dont les notifications Web Push (011), les avatars (013), le profil actif (014), l'isolation des conversations et messages (015) et le masquage par profil (016) et les statuts par profil (017). Ces fichiers sont conçus pour être réexécutables et additifs ; ils ne suppriment pas les données existantes. Il utilise un verrou consultatif PostgreSQL pour éviter deux exécutions simultanées.
+Le démarrage Render exécute `scripts/migrate.js` avant le serveur. Le script applique `schema.sql` puis les migrations 001 à 019 dans l'ordre, dont les notifications Web Push (011), les avatars (013), le profil actif (014), l'isolation des conversations et messages (015) et le masquage par profil (016) et les statuts par profil (017). Ces fichiers sont conçus pour être réexécutables et additifs ; ils ne suppriment pas les données existantes. Il utilise un verrou consultatif PostgreSQL pour éviter deux exécutions simultanées.
 
 Pour la première mise en service, utiliser une base Neon neuve. Ne pas pointer le script vers une base contenant des données importantes avant d'avoir une sauvegarde restaurable et d'avoir contrôlé son schéma.
 
