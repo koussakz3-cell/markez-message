@@ -7,6 +7,7 @@ const root = path.join(__dirname, '..');
 const route = fs.readFileSync(path.join(root, 'profiles.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'migrations', '013_profile_avatars.sql'), 'utf8');
+const activeMigration = fs.readFileSync(path.join(root, 'migrations', '014_active_profile.sql'), 'utf8');
 const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
 test('profile API is authenticated and only reads profiles owned by the account', () => {
   assert.match(route, /router\.get\('\/', requireAuth/);
@@ -41,4 +42,16 @@ test('profile deletion locks the account before counting profiles', () => {
   assert.ok(accountLock >= 0, 'account row must be locked');
   assert.ok(profileLock > accountLock, 'account lock must precede profile lock');
   assert.ok(countProfiles > profileLock, 'profile count must happen after locks');
+});
+
+test('active profile selection is authenticated and restricted to profiles owned by the account', () => {
+  assert.match(route, /router\.post\('\/active', requireAuth/);
+  assert.match(route, /p\.account_id=a\.id/);
+  assert.match(route, /active_profile_id=p\.id/);
+  assert.match(activeMigration, /ADD COLUMN IF NOT EXISTS active_profile_id UUID/);
+  assert.match(activeMigration, /FOREIGN KEY \(active_profile_id\) REFERENCES profiles\(id\)/);
+  assert.match(runner, /'014_active_profile\.sql'/);
+  assert.match(html, /data-active=/);
+  assert.match(html, /\/api\/profiles\/active/);
+  assert.match(html, /l’isolation complète des discussions entre profils reste à terminer/);
 });
