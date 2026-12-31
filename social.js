@@ -149,8 +149,9 @@ router.post('/community/join',requireAuth,async(req,res,next)=>{
     const already=await client.query('SELECT 1 FROM community_members WHERE community_id=$1 AND user_id=$2',[c.id,req.user.id]);
     if(!already.rowCount&&count.rows[0].n>=100){await client.query('ROLLBACK');return res.status(409).json({_ok:false,error:'COMMUNITY_FULL'});}
     await client.query('INSERT INTO community_members(community_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[c.id,req.user.id]);
+    await client.query('DELETE FROM conversation_members WHERE conversation_id=$1 AND user_id=$2',[c.conversation_id,req.user.id]);
     await client.query(
-      'INSERT INTO conversation_members(conversation_id,user_id,profile_id) SELECT $1,a.id,a.active_profile_id FROM accounts a WHERE a.id=$2 AND a.active_profile_id IS NOT NULL ON CONFLICT DO NOTHING',
+      'INSERT INTO conversation_members(conversation_id,user_id,profile_id) SELECT $1,a.id,a.active_profile_id FROM accounts a WHERE a.id=$2 AND a.active_profile_id IS NOT NULL',
       [c.conversation_id,req.user.id]
     );
     await client.query('COMMIT');
