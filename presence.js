@@ -16,10 +16,12 @@ router.get('/', requireAuth, async (req, res, next) => {
     const result = await pool.query(
       `SELECT other.id
        FROM conversation_members mine_member
+       JOIN accounts mine ON mine.id=mine_member.user_id AND mine.active_profile_id=mine_member.profile_id
        JOIN conversations c ON c.id = mine_member.conversation_id AND c.kind = 'direct'
        JOIN conversation_members other_member
          ON other_member.conversation_id = c.id AND other_member.user_id <> mine_member.user_id
-       JOIN accounts other ON other.id = other_member.user_id AND other.status = 'active'
+       JOIN accounts other ON other.id = other_member.user_id
+         AND other.status = 'active' AND other.active_profile_id=other_member.profile_id
        WHERE mine_member.user_id = $1 AND other.phone_e164 = $2
        LIMIT 1`,
       [req.user.id, parsed.data]
