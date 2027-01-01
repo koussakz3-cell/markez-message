@@ -1,0 +1,45 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
+const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
+const profiles = fs.readFileSync(path.join(root, 'profiles.js'), 'utf8');
+
+test('SnapDeploy Docker startup runs migrations only when PostgreSQL is attached', () => {
+  assert.match(dockerfile, /DATABASE_URL/);
+  assert.match(dockerfile, /npm run migrate/);
+  assert.match(dockerfile, /exec node server\.js/);
+  assert.match(dockerfile, /mode limité/);
+});
+
+test('migration runner records checksums and applies each schema change transactionally', () => {
+  assert.match(runner, /app_schema_migrations/);
+  assert.match(runner, /createHash\('sha256'\)/);
+  assert.match(runner, /pg_advisory_lock/);
+  assert.match(runner, /SELECT checksum FROM app_schema_migrations/);
+  assert.match(runner, /INSERT INTO app_schema_migrations/);
+  assert.match(runner, /await client\.query\('BEGIN'\)/);
+  assert.match(runner, /await client\.query\('COMMIT'\)/);
+  assert.match(runner, /await client\.query\('ROLLBACK'\)/);
+  assert.match(runner, /readdir\(migrationsDirectory\)/);
+  assert.match(runner, /stripOuterTransaction/);
+});
+
+test('profile name and avatar changes share one locked database transaction', () => {
+  const start = profiles.indexOf("router.patch('/:id', requireAuth");
+  const end = profiles.indexOf("router.delete('/:id', requireAuth", start);
+  assert.ok(start >= 0 && end > start, 'profile PATCH route must exist');
+  const patch = profiles.slice(start, end);
+  assert.match(patch, /SELECT id FROM profiles WHERE id=\$1 AND account_id=\$2 FOR UPDATE/);
+  assert.match(patch, /await client\.query\('BEGIN'\)/);
+  assert.match(patch, /await client\.query\('COMMIT'\)/);
+  assert.match(patch, /await client\.query\('ROLLBACK'\)/);
+  assert.match(patch, /INSERT INTO profile_avatars/);
+  assert.match(patch, /UPDATE profiles SET display_name/);
+  assert.ok(patch.indexOf("await client.query('COMMIT')") < patch.indexOf("emit('profile:updated')"),
+    'realtime updates must be emitted only after commit');
+});
