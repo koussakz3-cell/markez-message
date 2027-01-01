@@ -12,6 +12,7 @@ on:
       - feature/contact-avatar-payment-foundation-20270101
       - feature/subscriptions-annual-10pct-20270101
       - feature/creator-dashboard-theme-sync-20270102
+      - fix/no-turn-single-bottom-nav-registration-20270102
       - feature/web-push-notifications
   pull_request:
 
