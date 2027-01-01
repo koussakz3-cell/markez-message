@@ -27,12 +27,18 @@ function checksum(sql) {
 }
 
 function stripOuterTransaction(sql, filename) {
-  const withoutBegin = sql.replace(/^\uFEFF?\s*BEGIN\s*;\s*/i, '');
-  const withoutCommit = withoutBegin.replace(/\s*COMMIT\s*;\s*$/i, '');
-  if (withoutCommit === sql) {
-    throw new Error(filename + ': migration must have one outer BEGIN; and COMMIT;');
+  // SQL migration files start with comments, so the outer BEGIN is not
+  // necessarily the first non-whitespace token in the file.
+  const beginPattern = /\\bBEGIN\\s*;/i;
+  if (!beginPattern.test(sql)) {
+    throw new Error(filename + ': outer BEGIN; statement is missing.');
   }
-  return withoutCommit;
+  const withoutBegin = sql.replace(beginPattern, '');
+  const commitPattern = /\\bCOMMIT\\s*;\\s*$/i;
+  if (!commitPattern.test(withoutBegin)) {
+    throw new Error(filename + ': outer COMMIT; statement is missing.');
+  }
+  return withoutBegin.replace(commitPattern, '');
 }
 
 async function applyTrackedSql(client, filename, sql) {
