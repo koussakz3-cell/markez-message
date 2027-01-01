@@ -46,3 +46,9 @@ test('call history includes both incoming and outgoing calls for the active prof
   assert.match(html, /\/api\/call-invitations\/history/);
   assert.match(html, /\[\"calls\",\"📞\",\"Appels\"\]/);
 });
+
+
+test('call signal lifecycle maps answer, busy and end to valid invitation states', () => {
+  const realtime = read('realtime.js');
+  assert.match(realtime, /signal\.type === 'answer'[\s\S]*?\? 'accepted'[\s\S]*?: signal\.type === 'busy' \? 'declined' : 'cancelled'/);
+});
