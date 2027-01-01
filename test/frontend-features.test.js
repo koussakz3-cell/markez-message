@@ -239,21 +239,20 @@ test('reference main menu has no generic cancel button and highlights BitChat Pr
   assert.match(html, /margin-top:auto/);
 });
 
-test('reference conversation header uses handset and video-camera outline icons', () => {
-  assert.match(html, /id="callAudio"[\\s\\S]*?<svg viewBox="0 0 24 24"/);
-  assert.match(html, /id="callVideo"[\\s\\S]*?<svg viewBox="0 0 24 24"/);
-  assert.match(html, /id="cam" title="Photo ou vidéo"/);
-  assert.match(html, /id="mic" title="Message vocal"/);
-  assert.match(html, /read-arrows/);
-  assert.match(html, /title="Message lu">↗↙/);
+test('reference conversation controls use matching phone, video, camera and voice icons', () => {
+  assert.ok(html.includes('id="callAudio"') && html.includes('<path d="M5 3h4l2 5'));
+  assert.ok(html.includes('id="callVideo"') && html.includes('<rect x="3" y="6" width="13" height="12"'));
+  assert.ok(html.includes('id="cam" title="Photo ou vidéo"'));
+  assert.ok(html.includes('id="mic" title="Message vocal"'));
 });
 
-test('read receipts update locally sent messages and only read receipts show red arrows', () => {
-  assert.match(html, /if\\(\\(m\\.serverId\\|\\|m\\.sid\\)!==u\\.id\\)return/);
-  assert.ok(html.includes("read-arrows"));
+test('read receipts update the sender message and red arrows are reserved for read state', () => {
+  assert.ok(html.includes('if((m.serverId||m.sid)!==u.id)return'));
+  assert.ok(html.includes('read-arrows'));
+  assert.ok(html.includes('title="Message lu">↗↙'));
 });
 
-test('peer profile avatars are refreshed from the authenticated conversation index', () => {
-  assert.match(html, /if\\(x\\.other_avatar\\)c\\.photo=x\\.other_avatar/);
-  assert.match(html, /profile:updated/);
+test('peer profile photos are shared to conversation participants and refreshed live', () => {
+  assert.ok(html.includes('if(x.other_avatar)c.photo=x.other_avatar'));
+  assert.ok(html.includes("profile:updated"));
 });
