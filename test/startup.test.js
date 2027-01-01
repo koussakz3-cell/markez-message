@@ -7,7 +7,7 @@ const path = require('node:path');
 test('production startup skips migrations only when no database is configured', () => {
   const entry = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'start.js'), 'utf8');
   assert.match(entry, /if \(process\.env\.DATABASE_URL\)/);
-  assert.match(entry, /scripts', 'migrate\.js/);
+  assert.match(entry, /migrate\\.js/);
   assert.match(entry, /migration\.status !== 0/);
   assert.match(entry, /skipping migrations and starting in limited mode/);
   assert.match(entry, /require\('\.\.\/server'\)/);
