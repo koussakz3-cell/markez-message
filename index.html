@@ -424,12 +424,12 @@ function hiddenGate(){
 }
 function renderHiddenGate(){
   var a=$("app"),setup=hiddenPinMode==="setup"||hiddenPinMode==="confirm";
-  a.innerHTML='<div class="hidden-screen"><header class="hidden-header"><button class="ib" id="hiddenBackTop" aria-label="Retour">←</button><span>DISCUSSIONS MASQUÉES</span><button class="ib" id="hiddenMenu" aria-label="Menu principal">⋮</button></header><section class="hidden-lock"><div class="hidden-lock-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="27" width="38" height="31" rx="7" fill="#00d8f4"/><path d="M21 27v-9a11 11 0 0 1 22 0v9" fill="none" stroke="#00d8f4" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="41" r="4" fill="#052044"/><path d="M32 44v6" stroke="#052044" stroke-width="4" stroke-linecap="round"/></svg></div><h2>Discussions masquées</h2><p>'+(setup?(hiddenPinMode==="setup"?"Crée ton code secret pour protéger tes discussions.":"Confirme ton code secret."):"Accès protégé par votre code secret.")+'</p><div class="hidden-dots" id="hiddenDots" aria-live="polite"></div><div class="hidden-keypad">'+["1","2","3","4","5","6","7","8","9","effacer","0","valider"].map(function(k){return'<button type="button" data-key="'+k+'">'+(k==="effacer"?"⌫":k==="valider"?"✓":k)+"</button>";}).join("")+'</div><p class="hidden-foot"><span>◇</span> Vos discussions masquées<br>restent totalement invisibles.</p></section></div>';
+  a.innerHTML='<div class="hidden-screen"><header class="hidden-header"><button class="ib" id="hiddenBackTop" aria-label="Retour">←</button><span>DISCUSSIONS MASQUÉES</span><button class="ib" id="hiddenMenu" aria-label="Réglages">⚙</button></header><section class="hidden-lock"><div class="hidden-lock-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="27" width="38" height="31" rx="7" fill="#00d8f4"/><path d="M21 27v-9a11 11 0 0 1 22 0v9" fill="none" stroke="#00d8f4" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="41" r="4" fill="#052044"/><path d="M32 44v6" stroke="#052044" stroke-width="4" stroke-linecap="round"/></svg></div><h2>Entrez ton code PIN</h2><p>'+(setup?(hiddenPinMode==="setup"?"Crée ton code secret pour protéger tes discussions.":"Confirme ton code secret."):"Accès protégé par votre code secret.")+'</p><div class="hidden-dots" id="hiddenDots" aria-live="polite"></div><div class="hidden-keypad">'+["1","2","3","4","5","6","7","8","9","effacer","0","valider"].map(function(k){return'<button type="button" data-key="'+k+'">'+(k==="effacer"?"⌫":k==="valider"?"✓":k)+"</button>";}).join("")+'</div><p class="hidden-foot"><span>◇</span> Vos discussions masquées<br>restent totalement invisibles.</p></section></div>';
   function paint(){var e=$("hiddenDots");if(e)e.textContent=Array(Math.max(4,hiddenPinDraft.length)).fill(0).map(function(_,i){return i<hiddenPinDraft.length?"●":"○";}).join(" ");}
   paint();
   Array.prototype.forEach.call(a.querySelectorAll("[data-key]"),function(b){b.onclick=function(){var k=b.getAttribute("data-key");if(k==="effacer"){hiddenPinDraft=hiddenPinDraft.slice(0,-1);paint();return;}if(k==="valider"){submitHiddenPin();return;}if(hiddenPinDraft.length<6){hiddenPinDraft+=k;paint();if(hiddenPinDraft.length===6)submitHiddenPin();}};});
   function back(){hiddenChatsUnlocked=false;showHiddenChats=false;hiddenPinDraft="";view="list";render();}
-  $("hiddenBackTop").onclick=back;$("hiddenMenu").onclick=mainMenu;
+  $("hiddenBackTop").onclick=back;$("hiddenMenu").onclick=function(){view="settings";render();};
 }
 var hiddenPinFirst="";
 function submitHiddenPin(){
@@ -1157,6 +1157,15 @@ main.ref-main{
  background-image:linear-gradient(rgba(2,12,31,.35),rgba(2,12,31,.55)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 900'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23020b25'/%3E%3Cstop offset='.65' stop-color='%230b3c78'/%3E%3Cstop offset='1' stop-color='%23051b3b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='900' height='900' fill='url(%23a)'/%3E%3Ccircle cx='690' cy='150' r='54' fill='%239bdfff' fill-opacity='.7'/%3E%3Cpath d='M0 500 Q140 410 280 490 T560 480 T900 440 V900 H0Z' fill='%23051b3b'/%3E%3Cpath d='M0 650 Q150 540 310 630 T620 600 T900 570 V900 H0Z' fill='%23030e25'/%3E%3Cg fill='%23020b20'%3E%3Cpath d='M0 900V510l-52 82h35l-56 83h43l-65 95h95zM115 900V570l-42 65h28l-48 73h35l-57 88h84zM830 900V510l-52 92h35l-58 86h42l-67 98h100zM960 900V570l-42 68h28l-48 75h36l-58 89h84z'/%3E%3C/g%3E%3C/svg%3E");
  background-size:cover;background-position:center;background-attachment:scroll
 }
+</style>
+<style id="reference-hidden-pin-refinement">
+.hidden-lock{margin:22px auto 0;background:transparent;border:0;box-shadow:none}
+.hidden-lock-icon{width:78px;height:78px;margin-bottom:20px;background:transparent;border:0}
+.hidden-lock h2{font-size:20px;font-weight:600}
+.hidden-lock p{margin-top:8px;color:#c4d8f2}
+.hidden-foot{display:none}
+.hidden-keypad{gap:12px;margin-top:24px}
+.hidden-keypad button{min-height:58px;border-radius:50%;background:linear-gradient(145deg,#0b2b5b,#061b3d);border:1px solid rgba(0,110,255,.2);font-size:22px}
 </style>
 </html>
 
