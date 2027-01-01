@@ -50,6 +50,7 @@ Le menu à trois points donne accès aux fonctions secondaires distinctes : BitC
 - Écran de conversation lisible avec en-tête du contact, avatar, état de présence, menu contextuel et zone de saisie ancrée en bas.
 - Messages texte, réponses/citations, réactions, traduction, suppression pour soi et suppression pour tous dans les conditions autorisées.
 - Pièces jointes et photos ; audio/notes vocales ; affichage et lecture des médias pris en charge.
+- Transfert de vidéos sans limite artificielle de durée, y compris des vidéos de 2 à 3 heures. La prise en charge doit reposer sur un téléversement de gros fichiers (envoi par blocs, reprise après coupure, progression, contrôle d'intégrité), un stockage adapté et des limites techniques/configurables de taille ou de quota clairement distinctes de la durée. Ne pas annoncer cette fonction comme disponible tant que l'ensemble client, serveur et stockage n'est pas implémenté et testé.
 - Accusés d'envoi, de réception et de lecture distincts.
 - Les doubles flèches rouges indiquent uniquement que le serveur a accepté le message ; elles ne signifient pas que le destinataire l'a reçu ou lu.
 - Les messages éphémères doivent proposer les durées déjà prévues dans l'application (désactivé, 1 heure, 24 heures, 7 jours) et supprimer localement les médias associés à l'expiration.
