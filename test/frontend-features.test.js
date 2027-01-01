@@ -317,3 +317,20 @@ test('latest reference secondary screens keep the status, community and call lay
   assert.match(html, /class="meta call-meta"/);
   assert.match(html, /id="reference-hidden-pin-refinement"/);
 });
+
+
+test('reference menu and application accents use vector icons and live profile counts', () => {
+  assert.match(html, /function referenceDrawerIcon\(name\)/);
+  assert.match(html, /drawer-crown/);
+  assert.match(html, /drawerProfileCount/);
+  assert.match(html, /api\("\/api\/profiles"\)/);
+  assert.match(html, /id="reference-global-accent-sync"/);
+  assert.match(html, /id="reference-vector-icons"/);
+});
+
+test('reference search and status actions stay compact until requested', () => {
+  assert.match(html, /id="reference-search-shortcut"/);
+  assert.match(html, /id="statusFab"/);
+  assert.match(html, /id="statusComposer" style="display:none"/);
+  assert.match(html, /showCommunityForm/);
+});
