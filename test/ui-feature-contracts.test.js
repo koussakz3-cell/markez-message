@@ -26,3 +26,25 @@ test('Creator analytics records visits, Premium views and subscription intent',(
  assert.match(html,/trackCreatorEvent\("premium_view"\)/);
  assert.match(html,/trackCreatorEvent\("subscription_attempt"\)/);
 });
+
+test('the reference navigation is the only primary navigation and is placed after main content',()=>{
+ const shell=html.slice(html.indexOf('function shell('),html.indexOf('function mainMenu('));
+ assert.match(shell,/referenceQuickNav\(tab\)/);
+ assert.doesNotMatch(shell,/<nav class="nv"/);
+ assert.doesNotMatch(shell,/querySelectorAll\("\.nv button"\)/);
+ assert.match(html,/\.reference-quick-nav\{flex:none;display:flex/);
+});
+test('account registration and login validate input and expose server errors',()=>{
+ const start=html.indexOf('function renderAcct');
+ const end=html.indexOf('function limitBytes',start);
+ const account=html.slice(start,end);
+ assert.match(account,/isRegister&&password\.length<8/);
+ assert.match(account,/apiMessage\(j\.error\)/);
+ assert.match(account,/Compte créé et connecté/);
+ assert.match(account,/finally\(function\(\)/);
+});
+test('WebRTC ICE configuration uses STUN only and contains no TURN configuration',()=>{
+ const ice=fs.readFileSync(path.join(__dirname,'..','ice.js'),'utf8');
+ assert.match(ice,/stun:stun\.l\.google\.com:19302/);
+ assert.doesNotMatch(ice,/TURN_URLS|TURN_SHARED_SECRET|turns?:/i);
+});
