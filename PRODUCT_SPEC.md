@@ -13,36 +13,37 @@ Ce document rassemble les décisions produit et les demandes de conception commu
 
 ## 2. Structure de navigation et écrans
 
-Navigation basse principale, dans cet ordre :
+La maquette validée le 1er janvier 2027 devient la référence visuelle de cette interface.
+
+Navigation basse unique, toujours limitée à quatre rubriques, dans cet ordre :
 1. Discussions
 2. Statuts
 3. Communautés
 4. Appels
 
-L'icône Appels doit être un combiné téléphonique classique, simple et immédiatement reconnaissable (style icône d'appel de WhatsApp), et non un symbole typographique de téléphone ou un pictogramme fantaisie.
+Règles anti-doublons :
+- Chaque rubrique principale apparaît une seule fois sur un écran.
+- Ne jamais ajouter une seconde rangée de navigation ni répéter Statuts, Communautés ou Appels dans le menu.
+- Chaînes est un écran dédié accessible depuis le menu à trois points ; ce n'est pas un cinquième onglet de navigation.
+- Le menu ne répète pas Communautés, déjà disponible dans la navigation basse.
+- Les écrans secondaires conservent la même barre basse à quatre rubriques, sans onglet supplémentaire.
+- L'icône Appels est un combiné téléphonique classique et immédiatement reconnaissable.
 
-Le menu à trois points dans l'en-tête donne accès aux fonctions secondaires :
-- Espace privé / discussions masquées
-- Contacts
-- Cercles
-- Fil d'actualité
-- Réglages
-- Profil
-- Compte et abonnement
+Le menu à trois points donne accès aux fonctions secondaires distinctes : BitChat Premium, Contacts, Chaînes, Espace privé, Mon profil, Paramètres, Aide et support, À propos et Déconnexion. Les options non encore implémentées ne doivent pas être affichées comme opérationnelles.
 
-Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, Réglages, Compte et Abonnement doivent partager une hiérarchie visuelle cohérente. Les commandes principales doivent rester accessibles sans masquer la barre de navigation.
-
-## 3. Discussions et espace privé
+## 3. Discussions, discussions masquées et espace privé
 
 - Liste normale des discussions avec avatar, nom, aperçu du dernier message, heure et compteur de non-lus.
 - Recherche des conversations.
 - Les discussions masquées ne doivent jamais apparaître dans la liste normale.
-- Ne pas afficher de bouton évident « Afficher les discussions masquées » au milieu de la liste.
-- L'accès à l'espace privé doit être discret, depuis le menu à trois points.
-- L'espace privé a son propre écran et sa propre recherche. Son titre et son contenu doivent indiquer clairement qu'on est dans l'espace privé, sans exposer les conversations dans la liste normale.
-- Le menu d'une conversation permet de masquer ou réafficher cette conversation.
+- Les discussions masquées constituent un espace distinct de l'Espace privé : ne jamais utiliser l'entrée « Espace privé » pour ouvrir les discussions masquées.
+- Aucun raccourci visible « Discussions masquées » dans le menu, la liste ou la navigation.
+- L'accès aux discussions masquées doit être discret, difficile à découvrir et protégé par un code secret, avec un écran de verrouillage dédié.
+- Le menu de conversation permet de masquer ou réafficher une discussion.
+- L'Espace privé reste une fonction séparée avec son propre écran et ses propres règles.
 - Synchroniser le masquage avec le compte et le serveur lorsqu'une session valide est disponible. En cas d'échec de synchronisation, afficher l'échec et restaurer l'état local précédent.
-- Les données des profils doivent rester isolées : un profil ne doit pas voir les discussions privées d'un autre profil.
+- Les données des profils doivent rester isolées : un profil ne doit pas voir les discussions privées ou masquées d'un autre profil.
+- Ne pas présenter une simple protection d'interface comme un chiffrement des données locales.
 
 ## 4. Conversation et messagerie
 
@@ -77,8 +78,10 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 
 ## 7. Chaînes
 
-- Les chaînes sont distinctes des communautés et doivent permettre de suivre les publications d’un créateur ou d’une organisation.
-- L’entrée Chaînes est ajoutée au menu, mais le service serveur, la création, l’abonnement, la publication et la modération des chaînes restent à construire. Ne pas afficher de faux contenu.
+- Les chaînes sont distinctes des communautés et doivent permettre de suivre les publications d'un créateur ou d'une organisation.
+- L'accès aux Chaînes se fait depuis le menu à trois points ; Chaînes ne doit pas être ajouté à la barre basse principale.
+- Ne jamais répéter Chaînes dans plusieurs zones du même écran.
+- Le service serveur, la création, l'abonnement, la publication et la modération des chaînes restent à construire. Ne pas afficher de faux contenu.
 
 ## 8. Appels audio et vidéo
 
