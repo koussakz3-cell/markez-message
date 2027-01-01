@@ -31,6 +31,11 @@ test('production chat does not expose the fake incoming-message simulator', () =
 });
 
 
+test('communities appear only once in the bottom navigation, not in the side drawer', () => {
+  const drawer = html.slice(html.indexOf("function buildDr"), html.indexOf("function openDr"));
+  assert.doesNotMatch(drawer, /Communautés/);
+});
+
 test('main navigation exposes discussions, statuses, communities and calls only', () => {
   assert.match(html, /\["list","💬","Discussions"\],\["status","◉","Statuts"\],\["comm","🌐","Communautés"\],\["calls",\x27<svg class="nav-phone"/);
   assert.match(html, /function mainMenu\(\)/);
