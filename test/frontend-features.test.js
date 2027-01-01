@@ -221,14 +221,16 @@ test('main menu sign-out action uses the existing account logout flow', () => {
   assert.match(html, /\$\("lo"\)\.onclick=logoutAccount/);
 });
 
-test('reference chat composer keeps emoji, text, attachment, camera, voice and send controls', () => {
+test('reference chat composer is compact and opens photo/file choices from one attachment control', () => {
   assert.match(html, /id="em"/);
   assert.match(html, /id="tx" rows="1" placeholder="Écrire un message/);
   assert.match(html, /id="at"/);
-  assert.match(html, /id="cam"/);
+  assert.doesNotMatch(html, /id="cam"/);
   assert.match(html, /id="mic"/);
   assert.match(html, /id="sd" aria-label="Envoyer"/);
-  assert.match(html, /\$\("fi"\)\.accept="image\/\*,video\/\*"/);
+  assert.match(html, /function emojiPicker\(tx\)/);
+  assert.match(html, /Photo ou vidéo/);
+  assert.match(html, /Tous les fichiers/);
 });
 
 test('reference main menu has no generic cancel button and highlights BitChat Premium', () => {
