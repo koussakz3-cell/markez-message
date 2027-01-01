@@ -141,3 +141,18 @@ test('reference drawer separates BitChat Premium and profile sections', () => {
   assert.match(html, /data-v="premium"/);
   assert.match(html, /data-v="acct"/);
 });
+
+
+test('responsive layout preserves the four navigation entries across phone tablet and desktop', () => {
+  assert.match(html, /@media \(min-width: 1024px\)/);
+  assert.match(html, /@media \(min-width: 640px\) and \(max-width: 1023px\)/);
+  assert.match(html, /@media \(max-width: 639px\)/);
+  assert.match(html, /@media \(max-width: 380px\)/);
+  assert.match(html, /@media \(max-height: 520px\) and \(orientation: landscape\)/);
+  assert.match(html, /width:100%;max-width:1600px/);
+  assert.match(html, /flex-direction:column/);
+  assert.match(html, /Discussions/);
+  assert.match(html, /Statuts/);
+  assert.match(html, /Communautés/);
+  assert.match(html, /Appels/);
+});
