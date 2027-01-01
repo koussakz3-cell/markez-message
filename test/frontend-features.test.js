@@ -313,7 +313,7 @@ test('latest reference secondary screens keep the status, community and call lay
   assert.match(html, /class="status-own"/);
   assert.match(html, /class="community-empty"/);
   assert.match(html, /class="community-illustration"/);
-  assert.match(html, /class="call-row"/);
-  assert.match(html, /class="call-meta"/);
+  assert.match(html, /class="row call-row"/);
+  assert.match(html, /class="meta call-meta"/);
   assert.match(html, /id="reference-hidden-pin-refinement"/);
 });
