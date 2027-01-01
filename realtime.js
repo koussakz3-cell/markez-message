@@ -146,7 +146,9 @@ function attachRealtime(httpServer) {
                   mine.active_profile_id AS sender_profile_id,
                   c.id AS conversation_id,
                   mine.phone_e164 AS sender_phone,
-                  COALESCE(profile.display_name, mine.phone_e164) AS sender_name
+                  COALESCE(profile.display_name, mine.phone_e164) AS sender_name,
+                  CASE WHEN avatar.image_data IS NULL THEN NULL
+                       ELSE 'data:' || avatar.content_type || ';base64,' || encode(avatar.image_data,'base64') END AS sender_avatar
            FROM accounts mine
            JOIN conversation_members mine_member ON mine_member.user_id = mine.id AND mine_member.profile_id = mine.active_profile_id
            JOIN conversations c ON c.id = mine_member.conversation_id AND c.kind = 'direct'
@@ -158,6 +160,7 @@ function attachRealtime(httpServer) {
              SELECT display_name FROM profiles
              WHERE id = mine.active_profile_id AND account_id = mine.id LIMIT 1
            ) profile ON true
+           LEFT JOIN profile_avatars avatar ON avatar.profile_id=mine.active_profile_id
            WHERE mine.id = $1 AND other.phone_e164 = $2 AND mine.active_profile_id = $3
              AND mine.status = 'active' AND other.status = 'active'
              AND NOT EXISTS (
@@ -173,6 +176,7 @@ function attachRealtime(httpServer) {
           id: require('node:crypto').randomUUID(),
           from: participants.rows[0].sender_phone,
           name: participants.rows[0].sender_name,
+          avatar: participants.rows[0].sender_avatar,
           type: signal.type,
           data: signal.data,
           ts: Date.now()
