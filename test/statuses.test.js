@@ -96,3 +96,17 @@ test('la purge des statuts expirés ne supprime pas la ligne si la suppression d
   assert.match(setup, /STATUS_MEDIA_S3_ENDPOINT/);
   assert.match(setup, /npm run cleanup:statuses/);
 });
+
+test('les statuts médias exposent le MIME et le client permet de sélectionner, prévisualiser, publier et lire une photo ou vidéo', () => {
+  const routes = fs.readFileSync(path.join(root, 'statuses.js'), 'utf8');
+  const frontend = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(routes, /media: result\.rows\[0\]\.media_mime/);
+  assert.match(frontend, /id="statusFile"/);
+  assert.match(frontend, /accept="image\/jpeg,image\/png,image\/webp,image\/gif,video\/mp4,video\/webm,video\/quicktime"/);
+  assert.match(frontend, /URL\.createObjectURL/);
+  assert.match(frontend, /\/api\/statuses\/media\/upload-url/);
+  assert.match(frontend, /\/api\/statuses\/media\/complete/);
+  assert.match(frontend, /\/api\/statuses\/.*media-url/);
+  assert.match(frontend, /el\.controls=true/);
+  assert.match(frontend, /100\*1024\*1024/);
+});
