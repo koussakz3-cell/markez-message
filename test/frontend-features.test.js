@@ -334,3 +334,10 @@ test('reference search and status actions stay compact until requested', () => {
   assert.match(html, /id="statusComposer" style="display:none"/);
   assert.match(html, /showCommunityForm/);
 });
+
+
+test('conversation previews distinguish read arrows from delivered checks', () => {
+  assert.match(html, /l\.st==="rd"\?/);
+  assert.match(html, /class="read-arrows"/);
+  assert.match(html, /class="preview-checks"/);
+});
