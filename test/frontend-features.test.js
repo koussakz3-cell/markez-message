@@ -73,10 +73,11 @@ test('each conversation can keep its own selected color from the expanded palett
   assert.match(html, /Couleur par défaut/);
 });
 
-test('main menu removes the social feed and exposes the channels entry', () => {
+test('social feed is removed from the frontend and channels have their own entry', () => {
   assert.match(html, /📡 Chaînes/);
   assert.doesNotMatch(html, /📰 Fil d’actualité/);
   assert.match(html, /function renderChannels/);
+  assert.doesNotMatch(html, /function renderFeed|function loadFeed|\/api\/feed|\/api\/post/);
 });
 
 test('server indicator checks the HTTP health endpoint independently from realtime chats', () => {
