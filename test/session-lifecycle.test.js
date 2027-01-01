@@ -16,7 +16,7 @@ test('rotated refresh tokens are persisted after successful renewal', () => {
 });
 
 test('logout revokes the server refresh session before clearing local session data', () => {
-  const logout = html.slice(html.indexOf('function renderAcct'), html.indexOf('function limitBytes'));
+  const logout = html.slice(html.indexOf('function logoutAccount'), html.indexOf('function renderAcct'));
   assert.match(logout, /api\("\/api\/logout",\{body:\{refreshToken:refreshTokenMemory\}\}\)/);
   assert.ok(logout.indexOf('var revoke=') < logout.indexOf('then(finish)'));
   assert.match(logout, /delete S\.refreshToken/);
