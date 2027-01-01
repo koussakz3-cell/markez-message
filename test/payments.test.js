@@ -23,7 +23,7 @@ test('manual payment routes are mounted and authenticated for customers', () => 
   assert.match(html, /Mastercard \(vérification manuelle\)/);
   assert.match(html, /American Express \(vérification manuelle\)/);
   assert.match(html, /PayPal \(vérification manuelle\)/);
-  assert.match(html, /aucune donnée de carte ou mot de passe ne doit être saisie ici/);
+  assert.match(html, /Ne saisis jamais ton numéro de carte, ton code secret ou ton mot de passe ici/);
 });
 
 test('payment migration stores fixed-price requests and subscription expiry', () => {
