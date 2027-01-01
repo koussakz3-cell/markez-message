@@ -299,6 +299,26 @@ body{background:#030b19;color:#f3f8ff}
 .ch .logo{flex:1}
 @media(max-width:380px){.header-actions{gap:5px}.header-search-btn{width:41px;height:43px}.main-menu-btn{width:47px;min-width:47px}.ch{gap:5px;padding-left:5px;padding-right:5px}.ch .chat-call-btn{width:34px;min-width:34px;height:36px;font-size:17px}}
 
+
+/* Écran Discussions masquées : composition dédiée comme sur la maquette. */
+.hidden-screen{min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 24%,rgba(0,216,244,.1),transparent 42%),linear-gradient(155deg,#061a37,#020b1d);color:#f4faff}
+.hidden-header{height:62px;min-height:62px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(0,216,244,.2);background:rgba(5,19,40,.88)}
+.hidden-header>span{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#c8f5ff}
+.hidden-header .ib{width:42px;height:42px;font-size:22px}
+.hidden-lock{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;margin:0;padding:28px 24px 34px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center}
+.hidden-lock-icon{width:92px;height:92px;display:grid;place-items:center;background:radial-gradient(circle,rgba(0,216,244,.2),rgba(0,216,244,0) 70%);box-shadow:none}
+.hidden-lock-icon svg{width:76px;height:76px;filter:drop-shadow(0 0 12px rgba(0,216,244,.42))}
+.hidden-lock h2{margin:0;color:#f4fbff;font-size:21px}
+.hidden-lock>p{margin:0;color:#b7d4e8;font-size:13px;line-height:1.5}
+.hidden-dots{display:flex;justify-content:center;gap:17px;margin:12px 0 9px;font-size:25px;letter-spacing:2px;color:#dffaff;text-shadow:0 0 10px rgba(0,216,244,.5)}
+.hidden-keypad{width:min(100%,350px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px auto 0}
+.hidden-keypad button{height:56px;border:1px solid rgba(77,149,216,.22);border-radius:28px;background:linear-gradient(145deg,#102e55,#0a2040);color:#f1f8ff;font-size:20px;font-weight:800;box-shadow:inset 0 1px rgba(255,255,255,.06),0 5px 13px rgba(0,0,0,.2)}
+.hidden-keypad button[data-key="valider"]{background:linear-gradient(145deg,#00d8f4,#087db5);color:#031326;border-color:#00e5ff}
+.hidden-keypad button:active{transform:scale(.96);filter:brightness(1.2)}
+.hidden-lock .hidden-foot{margin-top:14px;color:#c5e2f2;font-size:12px}
+.hidden-foot span{display:inline-block;margin-right:6px;color:#00d8f4;font-size:19px;vertical-align:middle}
+@media(max-width:380px){.hidden-lock{padding-left:16px;padding-right:16px}.hidden-keypad{gap:8px}.hidden-keypad button{height:52px}}
+
 </style>
 </head>
 <body>
@@ -366,7 +386,7 @@ function mainMenu(){
     ["⚙ Paramètres",function(){showHiddenChats=false;view="settings";render();}],
     ["❔ Aide et Support",function(){sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);} ],
     ["ⓘ À propos",function(){sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);} ],
-    ["↪ Se déconnecter",function(){view="acct";render();}]
+    ["↪ Se déconnecter",function(){if(!S.acc){view="acct";render();return;}if(confirm("Se déconnecter de MARKEZ MESSAGE ?"))logoutAccount();}]
   ];
   sheet("MENU PRINCIPAL",items,"main-menu-sheet");
 }
@@ -406,11 +426,12 @@ function hiddenGate(){
 }
 function renderHiddenGate(){
   var a=$("app"),setup=hiddenPinMode==="setup"||hiddenPinMode==="confirm";
-  shell(a,"DISCUSSIONS MASQUÉES",'<section class="hidden-lock"><div class="hidden-lock-icon">⌑</div><h2>'+(setup?(hiddenPinMode==="setup"?"Créer un code secret":"Confirmer le code secret"):"Accès protégé")+'</h2><p>'+(setup?"Choisis un code personnel de 4 à 6 chiffres.":"Saisis ton code pour afficher les discussions masquées.")+'</p><div class="hidden-dots" id="hiddenDots" aria-live="polite"></div><div class="hidden-keypad">'+["1","2","3","4","5","6","7","8","9","effacer","0","valider"].map(function(k){return'<button type="button" data-key="'+k+'">'+(k==="effacer"?"⌫":k==="valider"?"✓":k)+"</button>";}).join("")+'</div><button class="btn g" id="hiddenBack">Retour aux discussions</button></section>',"list");
+  a.innerHTML='<div class="hidden-screen"><header class="hidden-header"><button class="ib" id="hiddenBackTop" aria-label="Retour">←</button><span>DISCUSSIONS MASQUÉES</span><button class="ib" id="hiddenMenu" aria-label="Menu principal">⋮</button></header><section class="hidden-lock"><div class="hidden-lock-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="27" width="38" height="31" rx="7" fill="#00d8f4"/><path d="M21 27v-9a11 11 0 0 1 22 0v9" fill="none" stroke="#00d8f4" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="41" r="4" fill="#052044"/><path d="M32 44v6" stroke="#052044" stroke-width="4" stroke-linecap="round"/></svg></div><h2>Discussions masquées</h2><p>'+(setup?(hiddenPinMode==="setup"?"Crée ton code secret pour protéger tes discussions.":"Confirme ton code secret."):"Accès protégé par votre code secret.")+'</p><div class="hidden-dots" id="hiddenDots" aria-live="polite"></div><div class="hidden-keypad">'+["1","2","3","4","5","6","7","8","9","effacer","0","valider"].map(function(k){return'<button type="button" data-key="'+k+'">'+(k==="effacer"?"⌫":k==="valider"?"✓":k)+"</button>";}).join("")+'</div><p class="hidden-foot"><span>🛡</span> Vos discussions masquées<br>restent totalement invisibles.</p></section></div>';
   function paint(){var e=$("hiddenDots");if(e)e.textContent=Array(Math.max(4,hiddenPinDraft.length)).fill(0).map(function(_,i){return i<hiddenPinDraft.length?"●":"○";}).join(" ");}
   paint();
   Array.prototype.forEach.call(a.querySelectorAll("[data-key]"),function(b){b.onclick=function(){var k=b.getAttribute("data-key");if(k==="effacer"){hiddenPinDraft=hiddenPinDraft.slice(0,-1);paint();return;}if(k==="valider"){submitHiddenPin();return;}if(hiddenPinDraft.length<6){hiddenPinDraft+=k;paint();if(hiddenPinDraft.length===6)submitHiddenPin();}};});
-  $("hiddenBack").onclick=function(){hiddenChatsUnlocked=false;showHiddenChats=false;hiddenPinDraft="";view="list";render();};
+  function back(){hiddenChatsUnlocked=false;showHiddenChats=false;hiddenPinDraft="";view="list";render();}
+  $("hiddenBackTop").onclick=back;$("hiddenMenu").onclick=mainMenu;
 }
 var hiddenPinFirst="";
 function submitHiddenPin(){
@@ -529,6 +550,7 @@ function startLive(){
   ES.on('disconnect',function(){LIVE=false;upd();});
   ES.on('connect_error',function(){LIVE=false;upd();});
 }
+function logoutAccount(){var ac=S.acc;if(!ac)return;var token=ac.token;var finish=function(){if(ES)ES.close();ES=null;LIVE=false;delete S.acc;refreshTokenMemory=null;delete S.refreshToken;save();render();};var revoke=refreshTokenMemory?api("/api/logout",{body:{refreshToken:refreshTokenMemory}}).catch(function(){}):Promise.resolve();if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(!sub)return;return fetch("/api/push/subscription",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){}).then(function(){return sub.unsubscribe().catch(function(){});});});}).catch(function(){}).then(function(){return revoke;}).then(finish);}else revoke.then(finish);}
 function renderAcct(a){
   var ac=S.acc;
   a.innerHTML='<header class="ch"><button class="ib" id="bk">←</button><div class="logo"><h1 style="font-size:17px">Mon compte</h1></div></header><main><div class="form">'+
@@ -559,7 +581,7 @@ function renderAcct(a){
     }
     loadProfileManager();
     $("addProfile").onclick=function(){var name=prompt("Nom du nouveau profil");if(name===null)return;api("/api/profiles",{body:{name:name}}).then(function(j){if(!j._ok)return toast(j.message||j.error||(j.status===409?"Trois profils maximum.":"Création impossible"));loadProfileManager();toast("Profil ajouté");}).catch(function(){toast("Serveur injoignable");});};
-    $("lo").onclick=function(){var token=ac.token;var finish=function(){if(ES)ES.close();ES=null;LIVE=false;delete S.acc;refreshTokenMemory=null;delete S.refreshToken;save();render();};var revoke=refreshTokenMemory?api("/api/logout",{body:{refreshToken:refreshTokenMemory}}).catch(function(){}):Promise.resolve();if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(!sub)return;return fetch("/api/push/subscription",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){}).then(function(){return sub.unsubscribe().catch(function(){});});});}).catch(function(){}).then(function(){return revoke;}).then(finish);}else revoke.then(finish);};return;}
+    $("lo").onclick=logoutAccount;return;}
   function go(k){var ph=normPhone($("aph").value);if(!okPhone(ph))return toast("Numéro invalide");api("/api/"+k,{body:{phone:ph,password:$("apw").value,name:$("anm").value}}).then(function(j){if(!j._ok)return toast(j.error||"Erreur");refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="settings";render();toast("Connecté : "+j.phone);}).catch(function(){toast("Serveur injoignable : ouvrez l’application depuis l’adresse du serveur.");});}
   $("rg").onclick=function(){go("register");};$("li").onclick=function(){go("login");};
 }
