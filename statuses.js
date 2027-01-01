@@ -151,7 +151,7 @@ router.get('/:id/media-url', requireAuth, async (req, res, next) => {
     );
     if (!result.rowCount || !result.rows[0].media_object_key) return res.status(404).json({ error: 'STATUS_MEDIA_NOT_FOUND' });
     const url = await statusMedia.createReadUrl(result.rows[0].media_object_key);
-    res.json({ _ok: true, url, expiresIn: 120 });
+    res.json({ _ok: true, url, mime: result.rows[0].media_mime, expiresIn: 120 });
   } catch (error) { next(error); }
 });
 
