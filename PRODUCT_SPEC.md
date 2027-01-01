@@ -60,6 +60,7 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - Garder le bleu nuit et le turquoise comme identité de base de MARKEZ MESSAGE.
 - Proposer une palette sensiblement plus large que les cinq couleurs initiales pour les préférences d'interface et les bulles de conversation : turquoise, bleus, orange/ambre, roses, violets/lavande, rouge corail, verts, ardoise et tons chauds.
 - Le choix de couleur doit être persistant après fermeture et réouverture.
+- Chaque conversation doit pouvoir conserver sa propre couleur, choisie depuis le menu de la conversation, avec retour possible à la couleur par défaut.
 - Le changement de couleur ne doit jamais modifier le logo officiel, l'écran de lancement de marque ou les éléments fixes de l'identité.
 - Permettre de choisir la taille du texte des messages.
 - La personnalisation des couleurs de statut est distincte de la couleur principale de l'application.
