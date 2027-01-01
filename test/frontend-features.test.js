@@ -37,12 +37,15 @@ test('communities appear as circles in the reference drawer and only once in bot
   assert.doesNotMatch(drawer, /Communautés/);
 });
 
-test('main navigation exposes discussions, statuses, communities and calls only', () => {
-  assert.match(html, /\["list","💬","Discussions"\],\["status","◉","Statuts"\],\["comm","🌐","Communautés"\],\["calls",\x27<svg class="nav-phone"/);
-  assert.match(html, /function mainMenu\(\)/);
-  const menu=html.slice(html.indexOf("function mainMenu"),html.indexOf("window.addEventListener",html.indexOf("function mainMenu")));
-  assert.doesNotMatch(menu, /Communautés/);
-  assert.match(html, /\["⚙ Paramètres"/);
+test('main navigation exposes four bottom destinations and five reference quick links', () => {
+  assert.match(html, /data-t="list"/);
+  assert.match(html, /data-t="status"/);
+  assert.match(html, /data-t="comm"/);
+  assert.match(html, /data-t="calls"/);
+  assert.match(html, /function referenceQuickNav\(\)/);
+  for (const label of ['Discussions','Statuts','Communautés','Chaînes','Appels']) assert.ok(html.includes(label));
+  assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
+  assert.match(html, /data-v="settings"/);
 });
 
 test('hidden discussions open through a discreet long press on the original logo', () => {
