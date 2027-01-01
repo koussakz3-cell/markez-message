@@ -193,11 +193,11 @@ function shell(a,title,body,tab,extra){
 }
 function mainMenu(){
   var items=[
-    ["👑 BitChat Premium",function(){showHiddenChats=false;view="premium";render();}],
     ["👥 Contacts",function(){showHiddenChats=false;view="contacts";render();}],
     ["📡 Chaînes",function(){showHiddenChats=false;view="channels";render();}],
     ["🔒 Espace privé",function(){showHiddenChats=false;view="private";render();}],
-    ["👤 Mon profil",function(){showHiddenChats=false;view="profile";render();}],
+    ["👑 BitChat Premium",function(){showHiddenChats=false;view="premium";render();}],
+    ["👤 Profils",function(){showHiddenChats=false;view="acct";render();}],
     ["⚙ Paramètres",function(){showHiddenChats=false;view="settings";render();}],
     ["❔ Aide et Support",function(){sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);} ],
     ["ⓘ À propos",function(){sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);} ],
@@ -367,7 +367,7 @@ function startLive(){
 function renderAcct(a){
   var ac=S.acc;
   a.innerHTML='<header class="ch"><button class="ib" id="bk">←</button><div class="logo"><h1 style="font-size:17px">Mon compte</h1></div></header><main><div class="form">'+
-  (ac?'<div class="opt"><h3>Connecté</h3>Numéro : '+esc(ac.phone)+'<br>Nom : '+esc(ac.name)+'</div><div class="opt"><h3>Mes profils</h3><p class="note">Trois profils maximum. Les conversations et messages privés sont associés au profil actif. Les préférences du compte, blocages, statuts et publications restent partagés entre ses profils.</p><div id="profileManager">Chargement des profils…</div><button class="btn g" id="addProfile">Ajouter un profil</button></div><button class="btn r" id="lo">Se déconnecter</button>':
+  (ac?'<div class="opt"><h3>Connecté</h3>Numéro : '+esc(ac.phone)+'<br>Nom : '+esc(ac.name)+'</div><div class="opt"><h3>Profils</h3><p class="note">Jusqu’à 3 profils distincts. Les conversations et messages privés sont associés au profil actif.</p><div id="profileCount" class="dm">Chargement…</div><div id="profileManager">Chargement des profils…</div><button class="btn g" id="addProfile">Ajouter un profil</button></div><button class="btn r" id="lo">Se déconnecter</button>':
   '<div><label for="aph">Numéro de téléphone (avec l’indicatif, ex. +237…)</label><input type="text" id="aph" inputmode="tel" placeholder="+237 6XX XX XX XX"></div><div><label for="anm">Votre nom (pour l’inscription)</label><input type="text" id="anm" maxlength="30"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="current-password" autocapitalize="none"></div><button class="btn" id="rg">S’inscrire</button><button class="btn g" id="li">Se connecter</button>')+
   '<div class="note">Le numéro n’est pas vérifié par SMS : n’importe qui peut s’inscrire avec n’importe quel numéro. Utilisez ce serveur seulement pour des tests. Le mode local reste disponible sans compte.</div></div></main>';
   $("bk").onclick=function(){view="settings";render();};
@@ -376,9 +376,14 @@ function renderAcct(a){
       api("/api/profiles").then(function(j){
         var box=$("profileManager");if(!box)return;
         if(!j._ok||!Array.isArray(j.profiles))return box.textContent="Impossible de charger les profils.";
-        box.innerHTML=j.profiles.map(function(p){
+        var total=j.profiles.length;
+        var count=$("profileCount");
+        if(count)count.textContent=total+" profil(s) sur 3";
+        var add=$("addProfile");
+        if(add){add.disabled=total>=3;add.textContent=total>=3?"Limite atteinte (3/3)":"Ajouter un profil ("+total+"/3)";}
+        box.innerHTML=j.profiles.map(function(p,i){
           var active=String(j.activeProfileId||"")===String(p.id);
-          return '<div class="opt" style="display:flex;align-items:center;gap:9px;margin:8px 0">'+avatar({name:p.name,photo:p.avatar},"s")+'<div style="flex:1;min-width:0"><b>'+esc(p.name)+'</b><div class="note">'+(active?"Profil actif":"Profil disponible")+'</div></div>'+(active?'<span class="badge">Actif</span>':'<button class="btn" data-active="'+esc(p.id)+'">Utiliser</button>')+'<button class="btn g" data-rename="'+esc(p.id)+'">Nom</button><button class="btn g" data-avatar="'+esc(p.id)+'">Photo</button>'+(j.profiles.length>1?'<button class="btn r" data-delete="'+esc(p.id)+'">×</button>':'')+'<input type="file" accept="image/jpeg,image/png,image/webp" data-file="'+esc(p.id)+'" hidden></div>';
+          return '<div class="opt" style="display:flex;align-items:center;gap:9px;margin:8px 0">'+avatar({name:p.name,photo:p.avatar},"s")+'<div style="flex:1;min-width:0"><b>Profil '+(i+1)+' · '+esc(p.name)+'</b><div class="note">'+(active?"Profil actif":"Profil disponible")+'</div></div>'+(active?'<span class="badge">Actif</span>':'<button class="btn" data-active="'+esc(p.id)+'">Utiliser</button>')+'<button class="btn g" data-rename="'+esc(p.id)+'">Nom</button><button class="btn g" data-avatar="'+esc(p.id)+'">Photo</button>'+(total>1?'<button class="btn r" data-delete="'+esc(p.id)+'">×</button>':'')+'<input type="file" accept="image/jpeg,image/png,image/webp" data-file="'+esc(p.id)+'" hidden></div>';
         }).join("");
         Array.prototype.forEach.call(box.querySelectorAll("[data-active]"),function(b){b.onclick=function(){api("/api/profiles/active",{body:{profileId:b.getAttribute("data-active")}}).then(function(r){if(!r._ok)return toast(r.error||"Changement impossible");toast("Profil actif modifié");location.reload();}).catch(function(){toast("Serveur injoignable");});};});
         Array.prototype.forEach.call(box.querySelectorAll("[data-rename]"),function(b){b.onclick=function(){var p=j.profiles.find(function(x){return x.id===b.getAttribute("data-rename");});var name=prompt("Nouveau nom du profil",p&&p.name||"");if(name===null)return;api("/api/profiles/"+b.getAttribute("data-rename"),{method:"PATCH",body:{name:name}}).then(function(r){if(!r._ok)return toast(r.error||"Modification impossible");loadProfileManager();});};});
@@ -388,7 +393,7 @@ function renderAcct(a){
       }).catch(function(){var box=$("profileManager");if(box)box.textContent="Serveur indisponible.";});
     }
     loadProfileManager();
-    $("addProfile").onclick=function(){var name=prompt("Nom du nouveau profil");if(name===null)return;api("/api/profiles",{body:{name:name}}).then(function(j){if(!j._ok)return toast(j.message||j.error||"Création impossible");loadProfileManager();toast("Profil ajouté");}).catch(function(){toast("Serveur injoignable");});};
+    $("addProfile").onclick=function(){var name=prompt("Nom du nouveau profil");if(name===null)return;api("/api/profiles",{body:{name:name}}).then(function(j){if(!j._ok)return toast(j.message||j.error||(j.status===409?"Trois profils maximum.":"Création impossible"));loadProfileManager();toast("Profil ajouté");}).catch(function(){toast("Serveur injoignable");});};
     $("lo").onclick=function(){var token=ac.token;var finish=function(){if(ES)ES.close();ES=null;LIVE=false;delete S.acc;refreshTokenMemory=null;delete S.refreshToken;save();render();};var revoke=refreshTokenMemory?api("/api/logout",{body:{refreshToken:refreshTokenMemory}}).catch(function(){}):Promise.resolve();if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(!sub)return;return fetch("/api/push/subscription",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){}).then(function(){return sub.unsubscribe().catch(function(){});});});}).catch(function(){}).then(function(){return revoke;}).then(finish);}else revoke.then(finish);};return;}
   function go(k){var ph=normPhone($("aph").value);if(!okPhone(ph))return toast("Numéro invalide");api("/api/"+k,{body:{phone:ph,password:$("apw").value,name:$("anm").value}}).then(function(j){if(!j._ok)return toast(j.error||"Erreur");refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="settings";render();toast("Connecté : "+j.phone);}).catch(function(){toast("Serveur injoignable : ouvrez l’application depuis l’adresse du serveur.");});}
   $("rg").onclick=function(){go("register");};$("li").onclick=function(){go("login");};
@@ -408,7 +413,7 @@ function attHtml(m){if(!m.att)return"";if(/^audio\//.test(m.att.type))return'<au
 function loadAtts(){Array.prototype.forEach.call(document.querySelectorAll("audio[data-k]"),function(i){idbGet(i.getAttribute("data-k")).then(function(b){if(b)i.src=URL.createObjectURL(b);});});Array.prototype.forEach.call(document.querySelectorAll("img[data-k]"),function(i){idbGet(i.getAttribute("data-k")).then(function(b){if(b)i.src=URL.createObjectURL(b);});});Array.prototype.forEach.call(document.querySelectorAll("a[data-f]"),function(l){l.onclick=function(e){e.preventDefault();idbGet(l.getAttribute("data-f")).then(function(b){if(!b)return;var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=l.getAttribute("data-n");a.click();});};});}
 function openDr(){buildDr();$("dr").classList.add("on");$("dv").classList.add("on");}
 function closeDr(){$("dr").classList.remove("on");$("dv").classList.remove("on");}
-function buildDr(){var go=[["👑","BitChat Premium","premium"],["👥","Contacts","contacts"],["📡","Chaînes","channels"],["🔒","Espace privé","private"],["👤","Mon profil","profile"],["⚙","Paramètres","settings"],["❔","Aide et Support","support"],["ⓘ","À propos","about"],["↪","Se déconnecter","acct"]];
+function buildDr(){var go=[["👥","Contacts","contacts"],["📡","Chaînes","channels"],["🔒","Espace privé","private"],["👑","BitChat Premium","premium"],["👤","Profils","acct"],["⚙","Paramètres","settings"],["❔","Aide et Support","support"],["ⓘ","À propos","about"],["↪","Se déconnecter","acct"]];
   var plan=S.acc&&S.acc.plan==="premium"?"PREMIUM":"GRATUIT";
   $("dr").innerHTML='<h2>MARKEZ MESSAGE</h2><p class="dm">'+modeName()+" · "+plan+"</p>"+go.map(function(x){return'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span></div>";}).join("");
   Array.prototype.forEach.call($("dr").querySelectorAll(".it"),function(e){e.onclick=function(){closeDr();if(!S.profile)return;var v=e.getAttribute("data-v");if(v==="support")return sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);if(v==="about")return sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);view=v;render();};});
