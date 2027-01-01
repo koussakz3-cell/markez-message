@@ -133,3 +133,11 @@ test('reference menu keeps BitChat Premium visible and exposes the three-profile
   assert.match(html, /Profil '\+\(i\+1\)/);
   assert.match(html, /id="profileCount"/);
 });
+
+
+test('reference drawer separates BitChat Premium and profile sections', () => {
+  assert.match(html, /Messagerie maillée Bluetooth/);
+  assert.match(html, /dr-divider/);
+  assert.match(html, /data-v="premium"/);
+  assert.match(html, /data-v="acct"/);
+});
