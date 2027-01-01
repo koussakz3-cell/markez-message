@@ -460,19 +460,22 @@ function renderList(a){setTimeout(bindConn,0);
   $("q").oninput=f;f();
 }
 function renderCalls(a){
-  shell(a,"APPELS",'<div class="form"><div id="callhistory" class="opt">Chargement de l’historique…</div><button class="btn g" id="callrefresh">Actualiser</button><small>Les appels récents sont liés au profil actif.</small></div>',"calls");
+  shell(a,"APPELS",'<div class="form"><div id="callhistory" class="call-history">Chargement de l’historique…</div><button class="btn g" id="callrefresh" style="display:none">Actualiser</button><small class="call-history-note">Les appels récents sont liés au profil actif.</small></div>',"calls");
   function load(){
-    var el=$("callhistory"); if(!el)return;
+    var el=$("callhistory");if(!el)return;
     if(!S.acc||!sessionOk()){el.innerHTML='<div class="note">Connecte-toi pour consulter ton historique d’appels.</div>';return;}
     el.textContent="Chargement…";
     api("/api/call-invitations/history").then(function(j){
-      if(!$( "callhistory"))return;
+      if(!$("callhistory"))return;
       var L=Array.isArray(j.calls)?j.calls:[];
       if(!L.length){$("callhistory").innerHTML='<div class="empty">Aucun appel récent.</div>';return;}
       $("callhistory").innerHTML=L.map(function(c){
+        var person=S.contacts.find(function(p){return p.phone&&p.phone===c.phone;})||{name:c.name||c.phone||"Contact"};
         var status=c.status==="missed"?"Manqué":c.status==="declined"?"Refusé":"Connecté";
         var direction=c.direction==="outgoing"?"Appel sortant":"Appel entrant";
-        return '<div class="row"><div class="mid"><div class="nm">'+esc(c.name||c.phone||"Contact")+'</div><div class="pv">'+direction+' · '+status+'</div></div><div class="meta">'+hhmm(c.ts)+'</div></div>';
+        var video=!!(c.video||c.kind==="video"||c.type==="video");
+        var icon=video?'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 3.5 4.8 4.7a2 2 0 0 0-.9 2.4c2.2 5.5 6.5 9.8 12 12a2 2 0 0 0 2.4-.9l1.2-2.2-4-2-1.3 1.5a14.5 14.5 0 0 1-5.7-5.7L10 8.5l-3-5z"/></svg>';
+        return '<div class="row call-row">'+avatar(person,"s")+'<div class="mid"><div class="nm">'+esc(person.name||c.name||c.phone||"Contact")+'</div><div class="pv">'+(video?"Appel vidéo":"Appel vocal")+' · '+direction+' · '+status+'</div></div><div class="meta call-meta">'+icon+'<span>'+hhmm(c.ts)+'</span></div></div>';
       }).join("");
     }).catch(function(){$("callhistory").innerHTML='<div class="note">Historique indisponible pour le moment.</div>';});
   }
@@ -1132,6 +1135,13 @@ main:has(.reference-quick-nav)>.ref-screen-title{display:none!important}
 .community-empty p{font-size:14px;line-height:1.55;color:#b5c9e2;margin-bottom:22px}
 .community-empty .btn{width:min(100%,300px);min-height:48px;border-radius:25px;font-size:15px}
 .community-page>#cmq{margin:8px 0 0}
+</style>
+<style id="reference-call-screen">
+.call-row{min-height:82px;padding:10px 8px;gap:12px}
+.call-row .av{width:54px;height:54px}
+.call-meta{display:flex;flex-direction:column;align-items:center;gap:4px;color:#a9bdd8}
+.call-meta svg{width:24px;height:24px;fill:none;stroke:#00d8f4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.call-history-note{display:none}
 </style>
 </html>
 
