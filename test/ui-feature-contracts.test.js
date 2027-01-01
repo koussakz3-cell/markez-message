@@ -48,3 +48,13 @@ test('registration keeps account creation and existing-account sign-in paths',()
  assert.match(html,/api\("\/api\/login"/);
  assert.match(html,/ACCOUNT_ALREADY_EXISTS/);
 });
+
+test('ICE configuration is STUN-only and registration database failures are handled safely',()=>{
+ const ice=fs.readFileSync(path.join(__dirname,'..','ice.js'),'utf8');
+ const auth=fs.readFileSync(path.join(__dirname,'..','auth.js'),'utf8');
+ assert.match(ice,/stun:stun\\.l\\.google\\.com:19302/);
+ assert.match(ice,/iceServers: \\[\\{ urls: DEFAULT_STUN \\}\\]/);
+ assert.doesNotMatch(ice,/TURN_URLS|TURN_SHARED_SECRET|turns?:/i);
+ assert.match(auth,/async function rollbackQuietly\(client\)/);
+ assert.match(auth,/client = await pool\.connect\(\)/);
+});
