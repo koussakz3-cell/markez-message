@@ -156,3 +156,21 @@ test('responsive layout preserves the four navigation entries across phone table
   assert.match(html, /Communautés/);
   assert.match(html, /Appels/);
 });
+
+test('reference interface promotes the main three-dot menu and keeps settings inside it', () => {
+  assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
+  assert.match(html, /class="sheet"+(kind\?" "\+kind:""\)/);
+  assert.match(html, /sheet\("MENU PRINCIPAL",items,"main-menu-sheet"\)/);
+  assert.match(html, /\.main-menu-btn\{width:56px/);
+  assert.match(html, /\.main-menu-sheet>div/);
+  assert.match(html, /\["⚙ Paramètres"/);
+});
+
+test('hidden discussions use a tactile long press with clear feedback and a PIN gate', () => {
+  assert.match(html, /aria-label","Appui long pour ouvrir les discussions masquées"/);
+  assert.match(html, /logoTarget\.classList\.add\("hidden-pressing"\)/);
+  assert.match(html, /},650\)/);
+  assert.match(html, /hiddenGate\(\)/);
+  assert.match(html, /class="hidden-keypad"/);
+  assert.match(html, /function submitHiddenPin\(\)/);
+});
