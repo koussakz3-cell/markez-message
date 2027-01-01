@@ -44,7 +44,7 @@ test('call history includes both incoming and outgoing calls for the active prof
   assert.match(route, /i\.recipient_profile_id=me\.active_profile_id/);
   assert.match(html, /function renderCalls\(a\)/);
   assert.match(html, /\/api\/call-invitations\/history/);
-  assert.match(html, /\[\"calls\",\"📞\",\"Appels\"\]/);
+  assert.match(html, /\[\"calls\",\x27<svg class="nav-phone"/);
 });
 
 
