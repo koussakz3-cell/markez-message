@@ -256,3 +256,17 @@ test('peer profile photos are shared to conversation participants and refreshed 
   assert.ok(html.includes('if(x.other_avatar)c.photo=x.other_avatar'));
   assert.ok(html.includes("profile:updated"));
 });
+
+test('reference composer has a compact five-column layout with safe small-screen sizing', () => {
+  assert.match(html, /id="reference-clean-composer"/);
+  assert.match(html, /grid-template-columns:34px minmax\(0,1fr\) 34px 34px 44px/);
+  assert.match(html, /grid-template-columns:29px minmax\(0,1fr\) 29px 29px 40px/);
+  assert.match(html, /#app:has\(#mm\)>\.bar #tx/);
+});
+
+test('audio and video capture use processed audio and adaptive 24-to-30 fps video constraints', () => {
+  assert.match(html, /echoCancellation:true,noiseSuppression:true,autoGainControl:true/);
+  assert.match(html, /width:\{ideal:640,max:960\}/);
+  assert.match(html, /height:\{ideal:360,max:540\}/);
+  assert.match(html, /frameRate:\{ideal:24,max:30\}/);
+});
