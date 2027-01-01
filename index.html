@@ -202,6 +202,44 @@ input[type=text]:focus,.bar textarea:focus,select:focus{border-color:var(--ref-c
   .nv b{font-size:16px;margin-bottom:0}
 }
 
+
+/* Refonte de l’interface principale selon la maquette MARKEZ MESSAGE. */
+:root{--head:#071b3a;--bg:#06152f;--panel:#0b1d3a;--panel2:#10294b;--green:#00d8f4;--text:#f3f8ff;--muted:#a9bdd8;--line:rgba(0,216,244,.28)}
+#app{max-width:600px;background:linear-gradient(180deg,rgba(8,27,56,.96),rgba(3,11,27,.99))}
+header{min-height:70px;padding:12px 14px;gap:12px}
+header .logo{min-width:0;cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:15px;padding:3px;transition:background .18s,filter .18s}
+header .logo.hidden-pressing{background:rgba(0,216,244,.13);filter:drop-shadow(0 0 9px rgba(0,216,244,.65))}
+.logo-icon{background:transparent;color:#00d8f4}
+.logo h1{color:#f5f9ff;font-size:17px;letter-spacing:1.15px}
+.logo p{color:#9db8d7;letter-spacing:.35px}
+.main-menu-btn{width:56px;min-width:56px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:3px;border:1px solid rgba(0,216,244,.68);border-radius:15px;background:linear-gradient(145deg,rgba(0,216,244,.2),rgba(22,139,255,.12));color:#00e5ff;box-shadow:0 0 0 1px rgba(0,216,244,.08),0 0 18px rgba(0,180,230,.2),inset 0 0 14px rgba(0,216,244,.08)}
+.main-menu-btn .menu-dots{font-size:30px;line-height:27px;font-weight:700;text-shadow:0 0 10px rgba(0,216,244,.55)}
+.main-menu-btn small{font-size:8px;font-weight:800;letter-spacing:1.4px;color:#d9faff}
+.main-menu-btn:active{transform:scale(.96);box-shadow:0 0 22px rgba(0,216,244,.38)}
+.ref-main{padding:0 0 12px}
+.ref-screen-title{margin:15px 14px 9px!important;padding-left:10px;border-left:3px solid #00d8f4;color:#eaf8ff;font-size:12px;font-weight:800;letter-spacing:1.35px}
+.ref-main>.sr{padding:9px 13px 13px}
+.ref-main input[type=text]{border-radius:15px;background:linear-gradient(120deg,#071a36,#0b2343);border:1px solid rgba(0,216,244,.38);box-shadow:inset 0 2px 10px rgba(0,0,0,.2);padding:14px 16px}
+.ref-main .row{margin:0 9px;padding:13px 10px;border:1px solid rgba(0,216,244,.12);border-radius:14px;background:linear-gradient(110deg,rgba(13,37,69,.86),rgba(5,18,39,.88));box-shadow:0 4px 12px rgba(0,0,0,.13)}
+.ref-main .row+.row{margin-top:7px}
+.ref-main .row:active{border-color:rgba(0,216,244,.5);background:rgba(0,216,244,.12)}
+.ref-main .nm{font-size:14px;letter-spacing:.1px}
+.ref-main .pv{font-size:12px;color:#a9bdd8}
+.ref-main .meta{color:#91b5d2}
+.ref-main .empty{margin:12px;padding:30px 20px;border:1px dashed rgba(0,216,244,.28);border-radius:16px;background:rgba(8,28,55,.55)}
+.sheet.main-menu-sheet{align-items:flex-end;backdrop-filter:blur(7px)}
+.main-menu-sheet>div{padding:18px 15px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(155deg,#12345a 0%,#0a1e3c 48%,#041126 100%);border:1px solid rgba(0,216,244,.48);box-shadow:0 -12px 42px rgba(0,150,220,.22);gap:9px}
+.main-menu-sheet .st{margin:3px 8px 8px!important;color:#00e5ff;font-size:12px;font-weight:900;letter-spacing:1.7px}
+.main-menu-sheet .btn.g{min-height:49px;padding:12px 15px;border-radius:13px;border:1px solid rgba(0,216,244,.18);background:linear-gradient(105deg,rgba(18,48,83,.96),rgba(8,27,53,.98));color:#eff9ff;text-align:left;font-size:14px;box-shadow:inset 3px 0 0 rgba(0,216,244,.45)}
+.main-menu-sheet .btn.g:active{border-color:rgba(0,216,244,.7);background:#15385d}
+.main-menu-sheet .btn:not(.g){min-height:44px;border:1px solid rgba(0,216,244,.35);border-radius:13px;background:rgba(0,216,244,.1);color:#bfefff;box-shadow:none}
+.hidden-lock{border-radius:24px;background:radial-gradient(circle at 50% 0%,rgba(0,216,244,.13),transparent 48%),linear-gradient(155deg,#10294b,#06152e);border-color:rgba(0,216,244,.55);box-shadow:0 0 28px rgba(0,180,230,.13),0 14px 36px rgba(0,0,0,.3)}
+.hidden-lock-icon{box-shadow:0 0 20px rgba(0,216,244,.18)}
+.hidden-keypad button{min-height:56px;font-size:19px;font-weight:700;box-shadow:inset 0 1px rgba(255,255,255,.05),0 5px 13px rgba(0,0,0,.15)}
+.hidden-keypad button:active{background:linear-gradient(145deg,#00d8f4,#168bff);color:#031326}
+@media(min-width:1024px){#app{max-width:1600px}header{padding-left:26px;padding-right:26px}.main-menu-btn{width:62px;height:56px}}
+@media(max-width:380px){header{padding-left:9px;padding-right:9px}.logo h1{font-size:14px}.main-menu-btn{width:49px;min-width:49px;height:48px}}
+
 </style>
 </head>
 <body>
@@ -235,20 +273,25 @@ function readPhoto(f,cb){var r=new FileReader();r.onload=function(){var im=new I
 var LOGO='<div class="logo"><div class="logo-icon"><svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE"><rect x="4" y="5" width="22" height="16" rx="4" fill="#06152f"/><path d="M8 20l-3 5 8-5z" fill="#06152f"/><path d="M9.5 17V9l5.5 5 5.5-5v8" stroke="#00d8f4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="18" width="19" height="14" rx="4" fill="#00d8f4" stroke="#06152f" stroke-width="2"/><path d="M32 31l2.5 4.5-7-4.5z" fill="#06152f"/><circle cx="22" cy="25" r="1.6" fill="#06152f"/><circle cx="26.5" cy="25" r="1.6" fill="#06152f"/><circle cx="31" cy="25" r="1.6" fill="#06152f"/></svg></div><div><h1>MARKEZ MESSAGE</h1><p>MESSAGE • CONNECT • SHARE</p></div></div>';
 var LIVE=false,ES=null,SERVER_STATE="checking",DB_STATE="unknown",HEALTH_ERROR="";function stTxt(){var server=SERVER_STATE==="online"?(DB_STATE==="connected"?"accessible · base connectée":DB_STATE==="unavailable"?"accessible · base déconnectée":"accessible · état base inconnu"):SERVER_STATE==="offline"?"injoignable"+(HEALTH_ERROR?" ("+HEALTH_ERROR+")":""):"vérification…";return'<b style="color:#00d8f4">'+modeName()+'</b> · <b>GRATUIT</b> · <i class="d" style="background:'+(navigator.onLine?"#e6b85b":"#8a9aa0")+'"></i>'+(navigator.onLine?"Internet détecté":"Hors connexion")+" · Serveur : "+server+(S.acc?(" · Session : "+(sessionOk()?"active":"à renouveler")):"");}function checkServerHealth(){return fetch("/api/health",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){SERVER_STATE="online";DB_STATE=j.database||"unknown";HEALTH_ERROR="";upd();return j;}).catch(function(e){SERVER_STATE="offline";DB_STATE="unknown";HEALTH_ERROR=e&&e.message?e.message:"échec réseau";upd();return null;});}
 function shell(a,title,body,tab,extra){
-  a.innerHTML="<header>"+LOGO+'<button class="ib" id="mainMenu" aria-label="Menu principal" title="Menu">⋮</button></header><div class="stt" id="st">'+stTxt()+'</div><main><p class="st">'+title+"</p>"+body+"</main>"+(extra||"")+
+  a.innerHTML="<header>"+LOGO+'<button class="ib main-menu-btn" id="mainMenu" aria-label="Ouvrir le menu principal" title="Menu principal"><span class="menu-dots">⋮</span><small>MENU</small></button></header><div class="stt" id="st">'+stTxt()+'</div><main class="ref-main"><p class="st ref-screen-title">'+title+"</p>"+body+"</main>"+(extra||"")+
   '<nav class="nv">'+[["list","💬","Discussions"],["status","◉","Statuts"],["comm","🌐","Communautés"],["calls",'<svg class="nav-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5 4.8 4.7a2 2 0 0 0-.9 2.4c2.2 5.5 6.5 9.8 12 12a2 2 0 0 0 2.4-.9l1.2-2.2-4-2-1.3 1.5a14.5 14.5 0 0 1-5.7-5.7L10 8.5l-3-5z"/></svg>',"Appels"]].map(function(x){return'<button data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"") +'"><b>'+x[1]+"</b>"+x[2]+"</button>";}).join("")+"</nav>";
   // Accès discret aux discussions masquées : appui long sur le logo, sans bouton visible.
   var logoTarget=a.querySelector("header .logo"),hiddenPressTimer=null,hiddenPressTriggered=false;
   if(logoTarget){
-    function cancelHiddenPress(){if(hiddenPressTimer!==null){clearTimeout(hiddenPressTimer);hiddenPressTimer=null;}}
-    logoTarget.addEventListener("pointerdown",function(){
-      hiddenPressTriggered=false;cancelHiddenPress();
+    logoTarget.setAttribute("role","button");logoTarget.setAttribute("aria-label","Appui long pour ouvrir les discussions masquées");logoTarget.setAttribute("tabindex","0");logoTarget.style.touchAction="pan-y";
+    function cancelHiddenPress(){if(hiddenPressTimer!==null){clearTimeout(hiddenPressTimer);hiddenPressTimer=null;}logoTarget.classList.remove("hidden-pressing");}
+    logoTarget.addEventListener("pointerdown",function(e){
+      if(e.button!==undefined&&e.button!==0)return;
+      hiddenPressTriggered=false;cancelHiddenPress();logoTarget.classList.add("hidden-pressing");
       hiddenPressTimer=setTimeout(function(){
-        hiddenPressTimer=null;hiddenPressTriggered=true;hiddenGate();
-      },700);
+        hiddenPressTimer=null;hiddenPressTriggered=true;logoTarget.classList.remove("hidden-pressing");
+        if(navigator.vibrate)navigator.vibrate(35);
+        hiddenGate();
+      },650);
     });
-    ["pointerup","pointercancel","pointerleave"].forEach(function(name){logoTarget.addEventListener(name,cancelHiddenPress);});
+    ["pointerup","pointercancel","pointerleave","pointerout"].forEach(function(name){logoTarget.addEventListener(name,cancelHiddenPress);});
     logoTarget.addEventListener("contextmenu",function(e){if(hiddenPressTriggered)e.preventDefault();});
+    logoTarget.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();hiddenGate();}});
   }
   Array.prototype.forEach.call(a.querySelectorAll(".nv button"),function(b){b.onclick=function(){view=b.getAttribute("data-t");showHiddenChats=false;render();};});
   var menu=$("mainMenu");if(menu)menu.onclick=mainMenu;
@@ -265,7 +308,7 @@ function mainMenu(){
     ["ⓘ À propos",function(){sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);} ],
     ["↪ Se déconnecter",function(){view="acct";render();}]
   ];
-  sheet("MENU MARKEZ MESSAGE",items);
+  sheet("MENU PRINCIPAL",items,"main-menu-sheet");
 }
 window.addEventListener("online",function(){if($("st"))$("st").innerHTML=stTxt();});
 window.addEventListener("offline",function(){if($("st"))$("st").innerHTML=stTxt();});
@@ -575,7 +618,7 @@ function recToggle(){if(REC){REC.stop();return;}
     mr.ondataavailable=function(e){if(e.data.size)ch.push(e.data);};
     mr.onstop=function(){clearInterval(tm);st.getTracks().forEach(function(x){x.stop();});REC=null;var d=Math.round((Date.now()-t0)/1000),b=new Blob(ch,{type:mr.mimeType||"audio/webm"});if($("mic"))$("mic").textContent="🎤";if(d<1)return toast("Message trop court");sendAtt(b,"vocal.webm","🎤 Message vocal ("+Math.floor(d/60)+":"+("0"+d%60).slice(-2)+")");};
     mr.start();if($("mic"))$("mic").textContent="⏹";tm=setInterval(function(){if(Date.now()-t0>=(S.acc&&S.acc.plan==="premium"?300000:180000))mr.stop();},500);}).catch(function(){toast("Micro refusé ou indisponible");});}
-function sheet(title,items){var o=document.createElement("div");o.className="sheet";o.innerHTML='<div><p class="st" style="margin:4px 6px">'+esc(title)+"</p>"+items.map(function(x,i){return'<button class="btn g" data-i="'+i+'">'+x[0]+"</button>";}).join("")+'<button class="btn" data-i="-1">Annuler</button></div>';
+function sheet(title,items,kind){var o=document.createElement("div");o.className="sheet"+(kind?" "+kind:"");o.innerHTML='<div><p class="st" style="margin:4px 6px">'+esc(title)+"</p>"+items.map(function(x,i){return'<button class="btn g" data-i="'+i+'">'+x[0]+"</button>";}).join("")+'<button class="btn" data-i="-1">Annuler</button></div>';
   document.body.appendChild(o);o.onclick=function(e){if(e.target===o)o.remove();};Array.prototype.forEach.call(o.querySelectorAll("button"),function(b){b.onclick=function(){var i=+b.getAttribute("data-i");o.remove();if(i>=0)items[i][1]();};});}
 var CHAT_COLORS=[["#00c896","Turquoise"],["#4fa3e0","Bleu ciel"],["#f0a030","Orange"],["#e07ab0","Rose"],["#a58be0","Violet"],["#e35d6a","Corail"],["#4b83d1","Bleu profond"],["#7cba59","Vert"],["#d28a45","Ambre"],["#36a6a6","Aqua"],["#8b78c8","Lavande"],["#d65c9f","Fuchsia"],["#6f8799","Ardoise"],["#c0a34d","Or"],["#547b5b","Sapin"],["#b76b4c","Terracotta"]];
 function chatColorMenu(c){sheet("Couleur de la discussion",CHAT_COLORS.map(function(x){return[x[1],function(){c.color=x[0];save();renderChat($("app"));toast("Couleur de discussion enregistrée");}];}).concat([["Couleur par défaut",function(){delete c.color;save();renderChat($("app"));toast("Couleur par défaut restaurée");}]]));}
