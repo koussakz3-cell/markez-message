@@ -53,3 +53,19 @@ test('la migration 017 rattache les statuts et destinataires à leurs profils sa
   assert.match(workflow, /migrations\/017_profile_scoped_statuses\.sql/);
   assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
 });
+
+test('la migration 021 prépare les métadonnées des statuts photo et vidéo sans stocker les fichiers dans PostgreSQL', () => {
+  const migration = fs.readFileSync(path.join(root, 'migrations', '021_status_media_metadata.sql'), 'utf8');
+  const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'tests.yml'), 'utf8');
+  assert.match(migration, /media_kind TEXT/);
+  assert.match(migration, /media_mime TEXT/);
+  assert.match(migration, /media_size_bytes BIGINT/);
+  assert.match(migration, /media_object_key TEXT/);
+  assert.match(migration, /media_kind IN \('image', 'video'\)/);
+  assert.match(migration, /104857600/);
+  assert.match(migration, /CREATE UNIQUE INDEX IF NOT EXISTS statuses_media_object_key_uidx/);
+  assert.match(runner, /021_status_media_metadata\.sql/);
+  assert.match(workflow, /Apply migration 021 for photo and video status metadata/);
+  assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
+});
