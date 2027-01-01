@@ -124,6 +124,14 @@ input[type=text]:focus,.bar textarea:focus,select:focus{border-color:var(--ref-c
 .sheet>div{background:linear-gradient(160deg,#102b4d,#06152e);border-color:rgba(0,216,244,.4)}
 #toast{background:linear-gradient(135deg,#15365e,#0a1d38);border:1px solid rgba(0,216,244,.32)}
 .status-file-label{color:var(--ref-cyan);border-color:rgba(0,216,244,.5)}
+.dr .dm{color:var(--ref-cyan)}
+.dr-divider{height:1px;margin:8px 8px;background:linear-gradient(90deg,transparent,rgba(0,216,244,.38),transparent)}
+.dr .it[data-v="premium"]{margin-top:3px;padding:13px 10px;border:1px solid rgba(231,184,91,.35);border-radius:14px;background:linear-gradient(110deg,rgba(231,184,91,.10),rgba(0,216,244,.06))}
+.dr .it[data-v="premium"]>span:first-child{color:var(--ref-gold);font-size:18px}
+.dr .it[data-v="premium"]>span:nth-child(2)::after{content:"Messagerie maillée Bluetooth";display:block;margin-top:3px;color:#a9bdd8;font-size:11px;font-weight:400}
+.dr .it[data-v="acct"]{margin-top:3px}
+.dr .it[data-v="acct"]:last-child{margin-top:16px;border:1px solid rgba(231,126,182,.28);background:rgba(231,126,182,.07);justify-content:center;color:#ffc0d9}
+
 @media(prefers-reduced-motion:no-preference){
   .btn,.send,.fab,.nv button,.row,.it{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
   .nv button.on{filter:drop-shadow(0 0 7px rgba(0,216,244,.18))}
@@ -415,7 +423,7 @@ function openDr(){buildDr();$("dr").classList.add("on");$("dv").classList.add("o
 function closeDr(){$("dr").classList.remove("on");$("dv").classList.remove("on");}
 function buildDr(){var go=[["👥","Contacts","contacts"],["📡","Chaînes","channels"],["🔒","Espace privé","private"],["👑","BitChat Premium","premium"],["👤","Profils","acct"],["⚙","Paramètres","settings"],["❔","Aide et Support","support"],["ⓘ","À propos","about"],["↪","Se déconnecter","acct"]];
   var plan=S.acc&&S.acc.plan==="premium"?"PREMIUM":"GRATUIT";
-  $("dr").innerHTML='<h2>MARKEZ MESSAGE</h2><p class="dm">'+modeName()+" · "+plan+"</p>"+go.map(function(x){return'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span></div>";}).join("");
+  $("dr").innerHTML='<h2>MARKEZ MESSAGE</h2><p class="dm">'+modeName()+" · "+plan+"</p>"+go.map(function(x,i){return(i===3||i===4?'<div class="dr-divider"></div>':'')+'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span></div>";}).join("");
   Array.prototype.forEach.call($("dr").querySelectorAll(".it"),function(e){e.onclick=function(){closeDr();if(!S.profile)return;var v=e.getAttribute("data-v");if(v==="support")return sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);if(v==="about")return sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);view=v;render();};});
 }
 (function(){var tx=0;$("edge").onclick=openDr;$("dv").onclick=closeDr;document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;},{passive:true});document.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-tx;var R=(S.cfg.pos||"l-m").charAt(0)==="r",on=$("dr").classList.contains("on");if(!R&&tx<24&&dx>60&&S.profile)openDr();else if(R&&tx>innerWidth-24&&dx<-60&&S.profile)openDr();else if(on&&((!R&&dx<-60)||(R&&dx>60)))closeDr();},{passive:true});})();
