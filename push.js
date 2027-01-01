@@ -70,7 +70,7 @@ async function notifyConversationMembers(conversationId, senderId, body) {
     [conversationId, senderId]
   );
   const payload = JSON.stringify({
-    title: 'Nouveau message · MARKEZ MESSAGE',
+    title: 'BitChat · MARKEZ MESSAGE',
     body: 'Vous avez reçu un nouveau message.',
     url: '/'
   });
@@ -94,7 +94,7 @@ async function notifyCallInvitation(recipientId) {
     [recipientId]
   );
   const payload = JSON.stringify({
-    title: 'Appel entrant · MARKEZ MESSAGE',
+    title: 'BitChat · MARKEZ MESSAGE',
     body: 'Vous recevez un appel. Ouvrez MARKEZ MESSAGE pour répondre.',
     url: '/',
     tag: 'markez-incoming-call'

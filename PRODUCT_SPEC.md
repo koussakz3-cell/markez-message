@@ -13,42 +13,44 @@ Ce document rassemble les décisions produit et les demandes de conception commu
 
 ## 2. Structure de navigation et écrans
 
-Navigation basse principale, dans cet ordre :
+La maquette validée le 1er janvier 2027 devient la référence visuelle de cette interface.
+
+Navigation basse unique, toujours limitée à quatre rubriques, dans cet ordre :
 1. Discussions
 2. Statuts
 3. Communautés
 4. Appels
 
-L'icône Appels doit être un combiné téléphonique classique, simple et immédiatement reconnaissable (style icône d'appel de WhatsApp), et non un symbole typographique de téléphone ou un pictogramme fantaisie.
+Règles anti-doublons :
+- Chaque rubrique principale apparaît une seule fois sur un écran.
+- Ne jamais ajouter une seconde rangée de navigation ni répéter Statuts, Communautés ou Appels dans le menu.
+- Chaînes est un écran dédié accessible depuis le menu à trois points ; ce n'est pas un cinquième onglet de navigation.
+- Le menu ne répète pas Communautés, déjà disponible dans la navigation basse.
+- Les écrans secondaires conservent la même barre basse à quatre rubriques, sans onglet supplémentaire.
+- L'icône Appels est un combiné téléphonique classique et immédiatement reconnaissable.
 
-Le menu à trois points dans l'en-tête donne accès aux fonctions secondaires :
-- Espace privé / discussions masquées
-- Contacts
-- Cercles
-- Fil d'actualité
-- Réglages
-- Profil
-- Compte et abonnement
+Le menu à trois points donne accès aux fonctions secondaires distinctes : BitChat Premium, Contacts, Chaînes, Espace privé, Mon profil, Paramètres, Aide et support, À propos et Déconnexion. Les options non encore implémentées ne doivent pas être affichées comme opérationnelles.
 
-Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, Réglages, Compte et Abonnement doivent partager une hiérarchie visuelle cohérente. Les commandes principales doivent rester accessibles sans masquer la barre de navigation.
-
-## 3. Discussions et espace privé
+## 3. Discussions, discussions masquées et espace privé
 
 - Liste normale des discussions avec avatar, nom, aperçu du dernier message, heure et compteur de non-lus.
 - Recherche des conversations.
 - Les discussions masquées ne doivent jamais apparaître dans la liste normale.
-- Ne pas afficher de bouton évident « Afficher les discussions masquées » au milieu de la liste.
-- L'accès à l'espace privé doit être discret, depuis le menu à trois points.
-- L'espace privé a son propre écran et sa propre recherche. Son titre et son contenu doivent indiquer clairement qu'on est dans l'espace privé, sans exposer les conversations dans la liste normale.
-- Le menu d'une conversation permet de masquer ou réafficher cette conversation.
+- Les discussions masquées constituent un espace distinct de l'Espace privé : ne jamais utiliser l'entrée « Espace privé » pour ouvrir les discussions masquées.
+- Aucun raccourci visible « Discussions masquées » dans le menu, la liste ou la navigation.
+- L'accès aux discussions masquées doit être discret, difficile à découvrir et protégé par un code secret, avec un écran de verrouillage dédié.
+- Le menu de conversation permet de masquer ou réafficher une discussion.
+- L'Espace privé reste une fonction séparée avec son propre écran et ses propres règles.
 - Synchroniser le masquage avec le compte et le serveur lorsqu'une session valide est disponible. En cas d'échec de synchronisation, afficher l'échec et restaurer l'état local précédent.
-- Les données des profils doivent rester isolées : un profil ne doit pas voir les discussions privées d'un autre profil.
+- Les données des profils doivent rester isolées : un profil ne doit pas voir les discussions privées ou masquées d'un autre profil.
+- Ne pas présenter une simple protection d'interface comme un chiffrement des données locales.
 
 ## 4. Conversation et messagerie
 
 - Écran de conversation lisible avec en-tête du contact, avatar, état de présence, menu contextuel et zone de saisie ancrée en bas.
 - Messages texte, réponses/citations, réactions, traduction, suppression pour soi et suppression pour tous dans les conditions autorisées.
 - Pièces jointes et photos ; audio/notes vocales ; affichage et lecture des médias pris en charge.
+- Transfert de vidéos sans limite artificielle de durée, y compris des vidéos de 2 à 3 heures. La prise en charge doit reposer sur un téléversement de gros fichiers (envoi par blocs, reprise après coupure, progression, contrôle d'intégrité), un stockage adapté et des limites techniques/configurables de taille ou de quota clairement distinctes de la durée. Ne pas annoncer cette fonction comme disponible tant que l'ensemble client, serveur et stockage n'est pas implémenté et testé.
 - Accusés d'envoi, de réception et de lecture distincts.
 - Les doubles flèches rouges indiquent uniquement que le serveur a accepté le message ; elles ne signifient pas que le destinataire l'a reçu ou lu.
 - Les messages éphémères doivent proposer les durées déjà prévues dans l'application (désactivé, 1 heure, 24 heures, 7 jours) et supprimer localement les médias associés à l'expiration.
@@ -71,11 +73,22 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - Distinguer clairement « Mes statuts » et « Mises à jour de mes contacts ».
 - Chaque statut affiche l'auteur, son contenu, son ancienneté et une durée de visibilité de 24 heures.
 - Afficher un anneau visuel autour de l'avatar pour les statuts.
-- Permettre de composer un statut texte et de choisir parmi une palette élargie de fonds.
-- Prévoir la suite pour photos/vidéos et visualisation plein écran, mais ne pas la considérer comme livrée tant que l'API, le stockage, les règles d'accès et les tests médias ne sont pas en place.
+- Permettre de publier un statut texte, une photo choisie depuis le téléphone, une vidéo choisie depuis le téléphone ou un lien vidéo TikTok valide. Les liens TikTok restent une option supplémentaire : ils ne remplacent pas l’envoi direct de photos et de vidéos.
+- Pour les photos : accepter les formats image courants, afficher un aperçu avant publication et permettre de supprimer/remplacer le média sélectionné.
+- Pour les vidéos : accepter les formats vidéo courants, afficher un aperçu/une lecture avant publication et ne pas imposer de durée artificielle de 5 ou 10 minutes. La limite réelle doit dépendre d'une taille maximale configurable, du stockage disponible et des capacités réseau, pas de la durée seule.
+- Chaque statut média expire après 24 heures comme les statuts texte. Afficher l'auteur, l'ancienneté, le média et les commandes de lecture adaptées. Préserver la visibilité réservée aux contacts autorisés et l'isolation stricte par profil.
+- L'interface de sélection et d'aperçu ne suffit pas : l'envoi direct nécessite une API média authentifiée, un stockage persistant privé, des contrôles de type/taille, des URL de lecture sécurisées, une suppression à l'expiration et des tests entre comptes. Ne pas annoncer la publication photo/vidéo comme opérationnelle avant que toute cette chaîne soit terminée.
+- Les liens TikTok sont partagés comme liens externes et ouverts sur TikTok ; ils restent compatibles avec les statuts texte et médias.
 - Respecter les autorisations et paramètres de confidentialité de visibilité des statuts.
 
-## 7. Appels audio et vidéo
+## 7. Chaînes
+
+- Les chaînes sont distinctes des communautés et doivent permettre de suivre les publications d'un créateur ou d'une organisation.
+- L'accès aux Chaînes se fait depuis le menu à trois points ; Chaînes ne doit pas être ajouté à la barre basse principale.
+- Ne jamais répéter Chaînes dans plusieurs zones du même écran.
+- Le service serveur, la création, l'abonnement, la publication et la modération des chaînes restent à construire. Ne pas afficher de faux contenu.
+
+## 8. Appels audio et vidéo
 
 - Navigation et icône d'appel avec un combiné classique.
 - Historique d'appels clair : appel entrant/sortant, contact, état (connecté, manqué, refusé) et date/heure.
@@ -85,7 +98,7 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - **Aucune limite de durée d'appel**, ni pour les comptes gratuits ni pour les comptes payants.
 - Ne pas prétendre que les appels fonctionnent réellement avant un test entre deux appareils et deux comptes distincts, sur réseaux différents, avec TURN si nécessaire.
 
-## 8. Profils, compte et sessions
+## 9. Profils, compte et sessions
 
 - Jusqu'à trois profils maximum.
 - Isolation stricte des profils : conversations, messages, statuts, préférences et discussions masquées doivent être rattachés au profil actif.
@@ -95,7 +108,7 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - La fonction « connexion mémorisée » est supprimée et ne doit pas être réintroduite.
 - Inscription et connexion doivent fonctionner côté serveur avec validation et stockage sécurisé des mots de passe.
 
-## 9. Réseau, mode local et SMS
+## 10. Réseau, mode local et SMS
 
 - Fonctionnement aussi réactif que possible sur connexion faible, avec envoi priorisé et synchronisation adaptative.
 - Sur bonne connexion, synchronisation rapide ; sur connexion faible, réduire les opérations lourdes et reprendre proprement les envois.
@@ -105,7 +118,7 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - Le mode local entre téléphones par Bluetooth/Wi-Fi direct est une ambition du produit et ne doit pas être présenté comme disponible tant qu'il n'est pas implémenté et testé.
 - Ne pas promettre une communication satellite ou un relais universel sans infrastructure réellement intégrée.
 
-## 10. Notifications et confidentialité
+## 11. Notifications et confidentialité
 
 - Notifications persistantes autant que les API et le système d'exploitation le permettent, avec suppression par l'utilisateur.
 - Notifications de messages entrants, appels et événements pertinents ; éviter les doublons.
@@ -113,7 +126,7 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - Blocage et signalement des contacts.
 - Respecter les permissions du navigateur et les limites des notifications Web/PWA sur Android.
 
-## 11. Paiements et abonnements
+## 12. Paiements et abonnements
 
 Moyens de paiement à prévoir :
 - MTN Mobile Money
@@ -126,7 +139,7 @@ Offres Extra et Ultra à définir et à afficher clairement, sans réintroduire 
 
 Les paiements doivent être confirmés par un prestataire et un webhook vérifié côté serveur. Ne jamais activer un abonnement sur la seule base d'une capture d'écran ou d'une réponse client. Les recettes ne peuvent être transférées vers une carte virtuelle que si le prestataire de paiement et l'émetteur de cette carte autorisent effectivement ce versement ; ne pas garantir cette destination sans intégration et vérification.
 
-## 12. Qualité, sécurité et déploiement
+## 13. Qualité, sécurité et déploiement
 
 - Préserver les fonctions existantes lors des modifications.
 - Vérifier les routes API, validations, migrations SQL, permissions et isolation des profils.
@@ -137,7 +150,7 @@ Les paiements doivent être confirmés par un prestataire et un webhook vérifi�
 - Vérifier dans SnapDeploy la branche réellement surveillée, le commit déployé, les journaux de build et l'URL de production. Un commit GitHub ne prouve pas à lui seul que SnapDeploy a terminé le déploiement.
 - Après chaque mise à jour, vérifier visuellement les écrans et les interactions sur la version déployée, pas seulement les tests automatisés.
 
-## 13. État de livraison
+## 14. État de livraison
 
 Ce cahier des charges est une référence consolidée, pas une déclaration que tout est déjà construit. Chaque exigence doit être classée et suivie comme :
 - **Livré et vérifié**

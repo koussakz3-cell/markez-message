@@ -31,25 +31,37 @@ test('production chat does not expose the fake incoming-message simulator', () =
 });
 
 
+test('communities appear only once in the bottom navigation, not in the side drawer', () => {
+  const drawer = html.slice(html.indexOf("function buildDr"), html.indexOf("function openDr"));
+  assert.doesNotMatch(drawer, /Communautés/);
+});
+
 test('main navigation exposes discussions, statuses, communities and calls only', () => {
   assert.match(html, /\["list","💬","Discussions"\],\["status","◉","Statuts"\],\["comm","🌐","Communautés"\],\["calls",\x27<svg class="nav-phone"/);
   assert.match(html, /function mainMenu\(\)/);
-  assert.match(html, /\["⚙ Réglages"/);
+  const menu=html.slice(html.indexOf("function mainMenu"),html.indexOf("window.addEventListener",html.indexOf("function mainMenu")));
+  assert.doesNotMatch(menu, /Communautés/);
+  assert.match(html, /\["⚙ Paramètres"/);
 });
 
-test('hidden discussions are reachable only through the discreet main menu', () => {
+test('hidden discussions open through a discreet long press on the original logo', () => {
+  assert.match(html, /Accès discret aux discussions masquées/);
+  assert.match(html, /a\.querySelector\("header \.logo"\)/);
+  assert.match(html, /hiddenPressTimer=setTimeout\(function\(\)\{/);
+  assert.match(html, /showHiddenChats=true;view="list";render\(\)/);
   assert.match(html, /"🔒 Espace privé"/);
   assert.doesNotMatch(html, /id="vh"/);
-  assert.match(html, /showHiddenChats\?"ESPACE PRIVÉ":"MES DISCUSSIONS"/);
+  assert.match(html, /showHiddenChats\?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS"/);
 });
 
 
-test('status screen uses expanded story cards and a broader status color palette', () => {
-  assert.match(html, /class="status-card"/);
-  assert.match(html, /class="status-ring"/);
+test('status screen has no color palette and accepts TikTok video links', () => {
+  assert.match(html, /id="sturl"/);
+  assert.match(html, /Ouvrir la vidéo TikTok/);
+  assert.ok(html.includes("tiktok\\.com"));
+  assert.doesNotMatch(html, /class="status-colors"/);
+  assert.doesNotMatch(html, /var SC=/);
   assert.match(html, /MISES À JOUR DE MES CONTACTS/);
-  assert.match(html, /#d65c9f/);
-  assert.match(html, /#b76b4c/);
 });
 
 test('personalization offers an expanded palette while preserving the fixed brand logo', () => {
@@ -72,7 +84,15 @@ test('each conversation can keep its own selected color from the expanded palett
   assert.match(html, /Couleur par défaut/);
 });
 
-test('status cards retain the selected safe background color', () => {
-  assert.ok(html.includes("var bg=/^#[0-9a-fA-F]{6}$/"));
-  assert.ok(html.includes("style=\"background:'+bg+'\""));
+test('social feed is removed from the frontend and channels have their own entry', () => {
+  assert.match(html, /📡 Chaînes/);
+  assert.doesNotMatch(html, /📰 Fil d’actualité/);
+  assert.match(html, /function renderChannels/);
+  assert.doesNotMatch(html, /function renderFeed|function loadFeed|\/api\/feed|\/api\/post/);
+});
+
+test('server indicator checks the HTTP health endpoint independently from realtime chats', () => {
+  assert.match(html, /fetch\("\/api\/health"/);
+  assert.match(html, /SERVER_STATE/);
+  assert.match(html, /LIVE=true;upd\(\)/);
 });
