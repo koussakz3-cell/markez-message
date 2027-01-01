@@ -1195,11 +1195,17 @@ function trackCreatorEvent(eventName){
   try{fetch("/api/creator/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({visitorId:creatorVisitorId(),event:eventName}),keepalive:true}).catch(function(){});}catch(e){}
 }
 function openSelfChat(){
-  var pid=(S.profile&&S.profile.id)||"local-default";
-  var id="self-profile-"+pid;
-  var c=S.contacts.find(function(x){return x.id===id;});
-  if(!c){c={id:id,name:"Mes messages personnels",self:true,localOnly:true};S.contacts.unshift(c);S.msgs[id]=[];}
-  save();cur=id;view="chat";render();
+  function openForProfile(profileId){
+    var pid=profileId||(S.profile&&S.profile.user)||"local-default";
+    var id="self-profile-"+String(pid);
+    var c=S.contacts.find(function(x){return x.id===id;});
+    if(!c){c={id:id,name:"Mes messages personnels",self:true,localOnly:true};S.contacts.unshift(c);S.msgs[id]=[];}
+    save();cur=id;view="chat";render();
+  }
+  if(S.acc&&sessionOk()){
+    api("/api/profiles").then(function(j){openForProfile(j._ok&&j.activeProfileId?j.activeProfileId:null);})
+      .catch(function(){openForProfile(null);});
+  } else openForProfile(null);
 }
 function renderSettings(a){var prem=S.acc&&S.acc.plan==="premium";
   var body='<div class="form"><div class="opt"><h3>◉ '+modeName()+' · '+(prem?"PREMIUM":"GRATUIT")+'</h3>'+(S.acc?"Compte : "+esc(S.acc.phone):"Aucun compte connecté.")+'<br><button class="btn g" id="va" style="margin-top:8px">'+(S.acc?"Mon compte":"Se connecter / S’inscrire")+'</button><button class="btn" id="vp" style="margin-top:8px">◇ Premium</button><button class="btn g" id="vs" style="margin-top:8px">Mon abonnement</button><button class="btn g" id="vpf" style="margin-top:8px">♙ Mon profil</button></div>'+
