@@ -29,3 +29,16 @@ test('production chat does not expose the fake incoming-message simulator', () =
   assert.match(html, /\$\("sd"\)\.onclick=send/);
   assert.match(html, /\$\("mn"\)\.onclick=chatMenu/);
 });
+
+
+test('main navigation exposes discussions, statuses, communities and calls only', () => {
+  assert.match(html, /\[\["list","💬","Discussions"\],\["status","◉","Statuts"\],\["comm","🌐","Communautés"\],\["calls","☎","Appels"\]\]/);
+  assert.match(html, /function mainMenu\(\)/);
+  assert.match(html, /\["⚙ Réglages"/);
+});
+
+test('hidden discussions are reachable only through the discreet main menu', () => {
+  assert.match(html, /"🔒 Espace privé"/);
+  assert.doesNotMatch(html, /id="vh"/);
+  assert.match(html, /showHiddenChats\?"ESPACE PRIVÉ":"MES DISCUSSIONS"/);
+});
