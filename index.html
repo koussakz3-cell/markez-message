@@ -72,6 +72,17 @@ label{font-size:13px;color:var(--muted)}
 .dr{position:fixed;top:0;bottom:0;left:0;width:84%;max-width:330px;background:var(--panel);border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .25s;z-index:20;overflow-y:auto;padding:16px 12px}.dr.on{transform:none}.dr.rt{left:auto;right:0;border-right:0;border-left:1px solid var(--line);transform:translateX(105%)}.dr.rt.on{transform:none}
 .dr h2{font-size:18px;letter-spacing:1px}.dr .dm{color:var(--green);font-size:12px;margin:4px 0 8px;font-weight:bold}.dr .dh{font-size:12px;color:var(--muted);margin:14px 6px 4px}
 .it{display:flex;gap:10px;align-items:center;padding:11px 8px;border-radius:10px;font-size:14px}.it:active{background:var(--panel2)}.it.s{color:var(--muted)}
+/* Présentation de référence : panneaux bleu nuit, liserés turquoise et navigation unique. */
+.row{border-bottom-color:rgba(0,216,244,.22)}
+.row:active{background:rgba(0,216,244,.09)}
+.av{box-shadow:0 0 0 2px rgba(0,216,244,.72),0 0 12px rgba(0,216,244,.22)}
+.nv{background:linear-gradient(180deg,#071b3a,#041326);border-top:1px solid rgba(0,216,244,.45);box-shadow:0 -5px 18px rgba(0,190,230,.10)}
+.nv button.on{color:#00d8f4;background:rgba(0,216,244,.13)}
+.nv button{min-width:62px}
+.sheet>div{background:linear-gradient(160deg,#102b48,#06172e);border:1px solid rgba(0,216,244,.38);box-shadow:0 -8px 28px rgba(0,180,230,.18)}
+.sheet .btn.g{border:1px solid rgba(0,216,244,.20);text-align:left}
+.opt,.status-card{border-color:rgba(0,216,244,.30);box-shadow:0 0 12px rgba(0,180,230,.08)}
+
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end}.sheet>div{width:100%;max-width:600px;margin:0 auto;background:var(--panel);border-radius:18px 18px 0 0;padding:12px;display:flex;flex-direction:column;gap:8px}
 .trb{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.3)}.trb small{display:block;font-size:10px;opacity:.7;margin-top:2px}
 select{width:100%;padding:10px;border-radius:10px;border:1px solid #31525b;background:var(--bg);color:#fff;font:inherit;margin:4px 0 8px}
@@ -114,13 +125,18 @@ function shell(a,title,body,tab,extra){
   var menu=$("mainMenu");if(menu)menu.onclick=mainMenu;
 }
 function mainMenu(){
-  var items=[["👑 BitChat Premium",function(){showHiddenChats=false;view="premium";render();}],
+  var items=[
+    ["👑 BitChat Premium",function(){showHiddenChats=false;view="premium";render();}],
     ["👥 Contacts",function(){showHiddenChats=false;view="contacts";render();}],
     ["📡 Chaînes",function(){showHiddenChats=false;view="channels";render();}],
+    ["🌐 Communautés",function(){showHiddenChats=false;view="comm";render();}],
     ["🔒 Espace privé",function(){showHiddenChats=false;view="private";render();}],
     ["👤 Mon profil",function(){showHiddenChats=false;view="profile";render();}],
     ["⚙ Paramètres",function(){showHiddenChats=false;view="settings";render();}],
-    ["💳 Compte et abonnement",function(){showHiddenChats=false;view="acct";render();}]];
+    ["❔ Aide et Support",function(){sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);} ],
+    ["ⓘ À propos",function(){sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);} ],
+    ["↪ Se déconnecter",function(){view="acct";render();}]
+  ];
   sheet("MENU MARKEZ MESSAGE",items);
 }
 window.addEventListener("online",function(){if($("st"))$("st").innerHTML=stTxt();});
@@ -295,10 +311,10 @@ function attHtml(m){if(!m.att)return"";if(/^audio\//.test(m.att.type))return'<au
 function loadAtts(){Array.prototype.forEach.call(document.querySelectorAll("audio[data-k]"),function(i){idbGet(i.getAttribute("data-k")).then(function(b){if(b)i.src=URL.createObjectURL(b);});});Array.prototype.forEach.call(document.querySelectorAll("img[data-k]"),function(i){idbGet(i.getAttribute("data-k")).then(function(b){if(b)i.src=URL.createObjectURL(b);});});Array.prototype.forEach.call(document.querySelectorAll("a[data-f]"),function(l){l.onclick=function(e){e.preventDefault();idbGet(l.getAttribute("data-f")).then(function(b){if(!b)return;var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=l.getAttribute("data-n");a.click();});};});}
 function openDr(){buildDr();$("dr").classList.add("on");$("dv").classList.add("on");}
 function closeDr(){$("dr").classList.remove("on");$("dv").classList.remove("on");}
-function buildDr(){var go=[["💬","Discussions","list"],["🟢","Statuts","status"],["📰","Fil d’actualité","feed"],["👥","Contacts","contacts"],["⭕","Cercles","circles"],["🌐","Communautés","comm"],["➕","Créer un groupe","group"],["⭐","Premium","premium"],["⚙","Réglages","settings"],["📤","Partager l’application","share"]];
+function buildDr(){var go=[["👑","BitChat Premium","premium"],["👥","Contacts","contacts"],["📡","Chaînes","channels"],["🌐","Communautés","comm"],["🔒","Espace privé","private"],["👤","Mon profil","profile"],["⚙","Paramètres","settings"],["❔","Aide et Support","support"],["ⓘ","À propos","about"],["↪","Se déconnecter","acct"]];
   var plan=S.acc&&S.acc.plan==="premium"?"PREMIUM":"GRATUIT";
   $("dr").innerHTML='<h2>MARKEZ MESSAGE</h2><p class="dm">'+modeName()+" · "+plan+"</p>"+go.map(function(x){return'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span></div>";}).join("");
-  Array.prototype.forEach.call($("dr").querySelectorAll(".it"),function(e){e.onclick=function(){closeDr();if(!S.profile)return;var v=e.getAttribute("data-v");if(v==="share")return shareApp();view=v;render();};});
+  Array.prototype.forEach.call($("dr").querySelectorAll(".it"),function(e){e.onclick=function(){closeDr();if(!S.profile)return;var v=e.getAttribute("data-v");if(v==="support")return sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);if(v==="about")return sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);view=v;render();};});
 }
 (function(){var tx=0;$("edge").onclick=openDr;$("dv").onclick=closeDr;document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;},{passive:true});document.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-tx;var R=(S.cfg.pos||"l-m").charAt(0)==="r",on=$("dr").classList.contains("on");if(!R&&tx<24&&dx>60&&S.profile)openDr();else if(R&&tx>innerWidth-24&&dx<-60&&S.profile)openDr();else if(on&&((!R&&dx<-60)||(R&&dx>60)))closeDr();},{passive:true});})();
 var LANGS=[["fr","Français"],["en","Anglais"],["es","Espagnol"],["pt","Portugais"],["de","Allemand"],["ar","Arabe"],["zh-CN","Chinois"]];
