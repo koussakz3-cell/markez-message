@@ -63,3 +63,16 @@ test('calls navigation uses a classic handset outline icon', () => {
   assert.match(html, /class="nav-phone"/);
   assert.match(html, /stroke-linecap="round"/);
 });
+
+
+test('each conversation can keep its own selected color from the expanded palette', () => {
+  assert.match(html, /function chatColorMenu\(c\)/);
+  assert.match(html, /Couleur de la discussion/);
+  assert.match(html, /a\.style\.setProperty\("--bubble-out",c\.color/);
+  assert.match(html, /Couleur par défaut/);
+});
+
+test('status cards retain the selected safe background color', () => {
+  assert.match(html, /function stCard\(s\)[\\s\\S]*?var bg=\/\^#[0-9a-fA-F]\{6\}\$\//);
+  assert.match(html, /style="background:\'+bg\+'"/);
+});
