@@ -52,3 +52,12 @@ test('call signal lifecycle maps answer, busy and end to valid invitation states
   const realtime = read('realtime.js');
   assert.match(realtime, /signal\.type === 'answer'[\s\S]*?\? 'accepted'[\s\S]*?: signal\.type === 'busy' \? 'declined' : 'cancelled'/);
 });
+
+test('incoming call invitations and realtime signals include the caller profile photo', () => {
+  const route = read('call-invitations.js');
+  const realtime = read('realtime.js');
+  assert.ok(route.includes('LEFT JOIN profile_avatars av ON av.profile_id=i.caller_profile_id'));
+  assert.ok(route.includes('avatar: row.avatar'));
+  assert.ok(realtime.includes('avatar: participants.rows[0].sender_avatar'));
+  assert.ok(realtime.includes('LEFT JOIN profile_avatars avatar ON avatar.profile_id=mine.active_profile_id'));
+});

@@ -22,10 +22,16 @@ test('applique les quotas de stockage annoncés', () => {
   assert.match(html, /Limite : 250 Mo en gratuit, 700 Mo en Premium\./);
 });
 
-test('applique les durées de messages vocaux annoncées', () => {
-  assert.match(html, /S\.acc&&S\.acc\.plan==="premium"\?300000:180000/);
-  assert.match(html, /3 minutes maximum/);
-  assert.match(html, /5 minutes maximum/);
+test('les messages vocaux ne sont pas arrêtés par une minuterie de durée', () => {
+  const recorderStart = html.indexOf('function recToggle()');
+  assert.notEqual(recorderStart, -1, 'fonction recToggle présente');
+  const nextFunction = html.indexOf('\nfunction ', recorderStart + 1);
+  const recorder = html.slice(recorderStart, nextFunction === -1 ? undefined : nextFunction);
+  assert.match(recorder, /new MediaRecorder/);
+  assert.match(recorder, /mr\.onstop/);
+  assert.doesNotMatch(recorder, /setTimeout|180000|300000|3 minutes maximum|5 minutes maximum/);
+  assert.match(recorder, /REC\.stop\(\)/);
+  assert.match(html, /function sendAtt\(b,name,text\)[\s\S]*?b\.size>3000000/);
 });
 
 test('n’expose plus la fonctionnalité de connexion mémorisée', () => {

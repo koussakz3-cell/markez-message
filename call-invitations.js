@@ -19,10 +19,13 @@ router.get('/pending', requireAuth, async (req, res, next) => {
     const pending = await pool.query(
       `SELECT i.id, i.call_data AS data, i.created_at,
               a.phone_e164 AS "from",
-              COALESCE(p.display_name,a.phone_e164) AS name
+              COALESCE(p.display_name,a.phone_e164) AS name,
+              CASE WHEN av.image_data IS NULL THEN NULL
+                   ELSE 'data:' || av.content_type || ';base64,' || encode(av.image_data,'base64') END AS avatar
        FROM call_invitations i
        JOIN accounts a ON a.id=i.caller_user_id
        LEFT JOIN profiles p ON p.id=i.caller_profile_id AND p.account_id=i.caller_user_id
+       LEFT JOIN profile_avatars av ON av.profile_id=i.caller_profile_id
        JOIN accounts me ON me.id=i.recipient_user_id
        WHERE i.recipient_user_id=$1 AND i.recipient_profile_id=me.active_profile_id
          AND i.status='pending' AND i.expires_at>now()
@@ -31,7 +34,7 @@ router.get('/pending', requireAuth, async (req, res, next) => {
     );
     res.set('Cache-Control','private, no-store');
     res.json({ invitations: pending.rows.map(row => ({
-      id: row.id, from: row.from, name: row.name, data: row.data,
+      id: row.id, from: row.from, name: row.name, avatar: row.avatar, data: row.data,
       ts: new Date(row.created_at).getTime()
     })) });
   } catch (error) { next(error); }

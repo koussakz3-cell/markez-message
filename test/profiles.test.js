@@ -68,3 +68,10 @@ test('conversation and message isolation migrations are registered', () => {
   assert.match(runner, /'015_profile_conversation_isolation\.sql'/);
   assert.match(runner, /'016_profile_hidden_conversations\.sql'/);
 });
+
+test('profile photo and name updates notify the other participants in shared conversations', () => {
+  assert.ok(route.includes("emit('profile:updated')"));
+  assert.ok(route.includes('SELECT DISTINCT cm.profile_id'));
+  assert.ok(html.includes("ES.on('profile:updated'"));
+  assert.ok(html.includes('if(x.other_avatar)c.photo=x.other_avatar'));
+});

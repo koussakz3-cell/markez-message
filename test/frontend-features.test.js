@@ -31,27 +31,32 @@ test('production chat does not expose the fake incoming-message simulator', () =
 });
 
 
-test('communities appear only once in the bottom navigation, not in the side drawer', () => {
-  const drawer = html.slice(html.indexOf("function buildDr"), html.indexOf("function openDr"));
-  assert.doesNotMatch(drawer, /Communautés/);
+test('the reference drawer contains only the requested group, contact and hidden-chat actions', () => {
+  const drawer = html.slice(html.indexOf("function buildDr"), html.indexOf("(function(){var tx=0;", html.indexOf("function buildDr")));
+  assert.match(drawer, /Créer un nouveau groupe/);
+  assert.match(drawer, /Nouveau contact/);
+  assert.match(drawer, /Discussions masquées/);
+  assert.doesNotMatch(drawer, /Communautés|Cercles/);
 });
 
-test('main navigation exposes discussions, statuses, communities and calls only', () => {
-  assert.match(html, /\["list","💬","Discussions"\],\["status","◉","Statuts"\],\["comm","🌐","Communautés"\],\["calls",\x27<svg class="nav-phone"/);
-  assert.match(html, /function mainMenu\(\)/);
-  const menu=html.slice(html.indexOf("function mainMenu"),html.indexOf("window.addEventListener",html.indexOf("function mainMenu")));
-  assert.doesNotMatch(menu, /Communautés/);
-  assert.match(html, /\["⚙ Paramètres"/);
+test('main navigation exposes four bottom destinations and four reference quick links', () => {
+  assert.match(html, /\["list",/);
+  assert.match(html, /\["status",/);
+  assert.match(html, /\["comm",/);
+  assert.match(html, /\["calls",/);
+  assert.match(html, /function referenceQuickNav\(active\)/);
+  for (const label of ['Discussions','Statuts','Communautés','Appels']) assert.ok(html.includes(label));
+  assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav(active)'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
+  assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
 });
 
-test('hidden discussions open through a discreet long press on the original logo', () => {
+test('hidden discussions open through a discreet menu entry and PIN gate', () => {
   assert.match(html, /Accès discret aux discussions masquées/);
-  assert.match(html, /a\.querySelector\("header \.logo"\)/);
   assert.match(html, /hiddenPressTimer=setTimeout\(function\(\)\{/);
   assert.match(html, /hiddenGate\(\)/);
   assert.match(html, /function submitHiddenPin\(\)/);
   assert.match(html, /hiddenPinHash\(pin,S\.cfg\.hiddenPinSalt\)/);
-  assert.match(html, /"🔒 Espace privé"/);
+  assert.match(html, /"lock","Discussions masquées","hidden"/);
   assert.doesNotMatch(html, /id="vh"/);
   assert.match(html, /showHiddenChats\?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS"/);
 });
@@ -63,7 +68,7 @@ test('status screen has no color palette and accepts TikTok video links', () => 
   assert.ok(html.includes("tiktok\\.com"));
   assert.doesNotMatch(html, /class="status-colors"/);
   assert.doesNotMatch(html, /var SC=/);
-  assert.match(html, /MISES À JOUR DE MES CONTACTS/);
+  assert.match(html, /Récents/);
 });
 
 test('personalization offers an expanded palette while preserving the fixed brand logo', () => {
@@ -86,10 +91,9 @@ test('each conversation can keep its own selected color from the expanded palett
   assert.match(html, /Couleur par défaut/);
 });
 
-test('social feed is removed from the frontend and channels have their own entry', () => {
-  assert.match(html, /📡 Chaînes/);
-  assert.doesNotMatch(html, /📰 Fil d’actualité/);
+test('social feed is removed from the frontend while the separate channels screen remains', () => {
   assert.match(html, /function renderChannels/);
+  assert.doesNotMatch(html, /📰 Fil d’actualité/);
   assert.doesNotMatch(html, /function renderFeed|function loadFeed|\/api\/feed|\/api\/post/);
 });
 
@@ -121,25 +125,28 @@ test('health status separates a reachable API from database availability', () =>
 });
 
 
-test('reference menu keeps BitChat Premium visible and exposes the three-profile manager', () => {
-  const menu = html.slice(html.indexOf('function mainMenu()'), html.indexOf('window.addEventListener("online"', html.indexOf('function mainMenu()')));
-  assert.match(menu, /BitChat Premium/);
-  assert.match(menu, /👤 Profils/);
-  assert.ok(menu.indexOf('Contacts') < menu.indexOf('BitChat Premium'));
-  assert.ok(menu.indexOf('Espace privé') < menu.indexOf('BitChat Premium'));
-  assert.ok(menu.indexOf('BitChat Premium') < menu.indexOf('Profils'));
+test('reference menu keeps BitChat Premium and the latest screenshot menu order', () => {
+  const drawer = html.slice(html.indexOf('function buildDr()'), html.indexOf('(function(){var tx=0;', html.indexOf('function buildDr()')));
+  assert.match(drawer, /drawer-profile/);
+  assert.match(drawer, /BitChat Premium/);
+  assert.match(drawer, /Créer un nouveau groupe/);
+  assert.match(drawer, /Nouveau contact/);
+  assert.match(drawer, /Discussions masquées/);
+  assert.match(drawer, /Paramètres/);
+  assert.match(drawer, /Changer de profil/);
+  assert.match(drawer, /Aide & Support/);
   assert.match(html, /total>=3/);
   assert.match(html, /Limite atteinte \(3\/3\)/);
-  assert.match(html, /Profil '\+\(i\+1\)/);
-  assert.match(html, /id="profileCount"/);
 });
 
 
-test('reference drawer separates BitChat Premium and profile sections', () => {
-  assert.match(html, /Messagerie maillée Bluetooth/);
-  assert.match(html, /dr-divider/);
+test('reference drawer groups profile, premium and account actions', () => {
+  assert.match(html, /Profitez de plus d’avantages/);
+  assert.match(html, /drawer-premium/);
   assert.match(html, /data-v="premium"/);
-  assert.match(html, /data-v="acct"/);
+  assert.match(html, /"user","Changer de profil","acct"/);
+  assert.match(html, /"settings","Paramètres","settings"/);
+  assert.match(html, /"Discussions masquées","hidden"/);
 });
 
 
@@ -157,13 +164,11 @@ test('responsive layout preserves the four navigation entries across phone table
   assert.match(html, /Appels/);
 });
 
-test('reference interface promotes the main three-dot menu and keeps settings inside it', () => {
+test('reference interface promotes the three-dot control and opens the right-side drawer', () => {
   assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
-  assert.match(html, /o\.className="sheet"\+\(kind\?/);
-  assert.match(html, /sheet\("MENU PRINCIPAL",items,"main-menu-sheet"\)/);
-  assert.match(html, /\.main-menu-btn\{width:56px/);
-  assert.match(html, /\.main-menu-sheet>div/);
-  assert.match(html, /\["⚙ Paramètres"/);
+  assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
+  assert.match(html, /reference-drawer-layout/);
+  assert.match(html, /"Paramètres","settings"/);
 });
 
 test('hidden discussions use a tactile long press with clear feedback and a PIN gate', () => {
@@ -184,11 +189,11 @@ test('reference visual treatment reaches the chat screen and message composer', 
   assert.match(html, /\.ch\{background:linear-gradient/);
 });
 
-test('reference main layout gives the three-dot menu a prominent labelled control', () => {
+test('reference main layout opens the right-side profile drawer from the three-dot control', () => {
   assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
-  assert.match(html, /<small>MENU<\/small>/);
-  assert.match(html, /MENU PRINCIPAL/);
-  assert.match(html, /⚙ Paramètres/);
+  assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
+  assert.match(html, /reference-drawer-layout/);
+  assert.match(html, /drawer-profile/);
 });
 
 test('reference header includes a working search shortcut and chat audio/video actions', () => {
@@ -200,8 +205,8 @@ test('reference header includes a working search shortcut and chat audio/video a
   assert.match(html, /startCall\(c,true\)/);
 });
 
-test('main menu opens as a branded side panel and chat deletion is available in chat actions', () => {
-  assert.match(html, /class="menu-hero"/);
+test('reference menu opens as a branded side panel and chat deletion is available in chat actions', () => {
+  assert.match(html, /class="drawer-profile"/);
   assert.match(html, /width:min\(390px,91vw\)/);
   assert.match(html, /Supprimer la discussion/);
   assert.doesNotMatch(html, /id="del" title="Supprimer"/);
@@ -215,24 +220,141 @@ test('hidden PIN view is a dedicated reference screen without the main bottom na
   assert.match(html, /\.hidden-keypad button\[data-key="valider"\]/);
 });
 
-test('main menu sign-out action uses the existing account logout flow', () => {
+test('reference drawer sign-out action uses the existing account logout flow', () => {
   assert.match(html, /function logoutAccount\(\)/);
-  assert.match(html, /if\(confirm\("Se déconnecter de MARKEZ MESSAGE \?"\)\)logoutAccount\(\)/);
-  assert.match(html, /\$\("lo"\)\.onclick=logoutAccount/);
+  assert.match(html, /data-v="logout"/);
+  assert.match(html, /Se déconnecter de MARKEZ MESSAGE \?/);
 });
 
-test('reference chat composer keeps emoji, text, attachment, camera, voice and send controls', () => {
+test('reference chat composer is compact and opens photo/file choices from one attachment control', () => {
   assert.match(html, /id="em"/);
   assert.match(html, /id="tx" rows="1" placeholder="Écrire un message/);
   assert.match(html, /id="at"/);
   assert.match(html, /id="cam"/);
   assert.match(html, /id="mic"/);
   assert.match(html, /id="sd" aria-label="Envoyer"/);
-  assert.match(html, /\$\("fi"\)\.accept="image\/\*,video\/\*"/);
+  assert.match(html, /function emojiPicker\(tx\)/);
+  assert.match(html, /Photo ou vidéo/);
+  assert.match(html, /Tous les fichiers/);
 });
 
-test('reference main menu has no generic cancel button and highlights BitChat Premium', () => {
-  assert.match(html, /var cancel=kind==="main-menu-sheet"\?"":/);
-  assert.match(html, /\.main-menu-sheet \.btn\[data-i="3"\]/);
-  assert.match(html, /margin-top:auto/);
+test('reference drawer uses a dedicated premium banner and no generic menu sheet', () => {
+  assert.match(html, /drawer-premium/);
+  assert.match(html, /Messagerie maillée Bluetooth/);
+  assert.match(html, /data-v="premium"/);
+  assert.doesNotMatch(html, /sheet\("MENU PRINCIPAL"/);
+});
+
+test('reference conversation controls use matching phone, video, camera and voice icons', () => {
+  assert.ok(html.includes('id="callAudio"') && html.includes('<path d="M5 3h4l2 5'));
+  assert.ok(html.includes('id="callVideo"') && html.includes('<rect x="3" y="6" width="13" height="12"'));
+  assert.ok(html.includes('id="cam" title="Photo ou vidéo"'));
+  assert.ok(html.includes('id="mic" title="Message vocal"'));
+});
+
+test('read receipts update the sender message and red arrows are reserved for read state', () => {
+  assert.ok(html.includes('if((m.serverId||m.sid)!==u.id)return'));
+  assert.ok(html.includes('read-arrows'));
+  assert.ok(html.includes('title="Message lu">↗↙'));
+});
+
+test('peer profile photos are shared to conversation participants and refreshed live', () => {
+  assert.ok(html.includes('if(x.other_avatar)c.photo=x.other_avatar'));
+  assert.ok(html.includes("profile:updated"));
+});
+
+test('reference composer has a compact five-column layout with safe small-screen sizing', () => {
+  assert.match(html, /id="reference-clean-composer"/);
+  assert.match(html, /grid-template-columns:34px minmax\(0,1fr\) 34px 34px 44px/);
+  assert.match(html, /grid-template-columns:29px minmax\(0,1fr\) 29px 29px 40px/);
+  assert.match(html, /#app:has\(#mm\)>\.bar #tx/);
+});
+
+test('audio and video capture use processed audio and adaptive 24-to-30 fps video constraints', () => {
+  assert.match(html, /echoCancellation:true,noiseSuppression:true,autoGainControl:true/);
+  assert.match(html, /width:\{ideal:640,max:960\}/);
+  assert.match(html, /height:\{ideal:360,max:540\}/);
+  assert.match(html, /frameRate:\{ideal:24,max:30\}/);
+});
+
+test('hidden PIN changes require the current PIN before accepting a replacement', () => {
+  assert.match(html, /Entre d’abord ton code secret actuel/);
+  assert.match(html, /Code actuel incorrect : modification refusée/);
+  assert.match(html, /Confirme ton nouveau code secret/);
+});
+
+test('global accent palette drives the chat theme and the default chat uses the reference night wallpaper', () => {
+  assert.match(html, /id="unified-theme-and-reference-chat"/);
+  assert.match(html, /background-color:#04132b!important/);
+  assert.match(html, /id="reference-night-wallpaper"/);
+  assert.match(html, /var\(--mm-accent\)/);
+  assert.match(html, /c\.accent=this\.value;save\(\);applyCfg\(\)/);
+});
+
+test('discussion screen mirrors the latest four-tab reference navigation', () => {
+  assert.match(html, /function referenceQuickNav\(active\)/);
+  for (const label of ['Discussions','Statuts','Communautés','Appels']) assert.ok(html.includes(label));
+  assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav(active)'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
+  assert.match(html, /reference-quick-navigation/);
+  assert.match(html, /latest-reference-screen-alignment/);
+});
+
+test('functional controls use neutral symbols rather than decorative animal or object emojis', () => {
+  const menu = html.slice(html.indexOf('function chatMenu()'), html.indexOf('function toggleBlock', html.indexOf('function chatMenu()')));
+  assert.match(menu, /Masquer cette discussion/);
+  assert.match(menu, /Bloquer ce contact/);
+  assert.match(menu, /Signaler ce contact/);
+  assert.match(menu, /Supprimer la discussion/);
+  assert.doesNotMatch(menu, /[🐵🙈🐒🚩🗑📡⭐]/u);
+});
+
+
+test('latest reference secondary screens keep the status, community and call layouts', () => {
+  assert.match(html, /class="status-own"/);
+  assert.match(html, /class="community-empty"/);
+  assert.match(html, /class="community-illustration"/);
+  assert.match(html, /class="row call-row"/);
+  assert.match(html, /class="meta call-meta"/);
+  assert.match(html, /id="reference-hidden-pin-refinement"/);
+});
+
+
+test('reference menu and application accents use vector icons and live profile counts', () => {
+  assert.match(html, /function referenceDrawerIcon\(name\)/);
+  assert.match(html, /drawer-crown/);
+  assert.match(html, /drawerProfileCount/);
+  assert.match(html, /api\("\/api\/profiles"\)/);
+  assert.match(html, /id="reference-global-accent-sync"/);
+  assert.match(html, /id="reference-vector-icons"/);
+});
+
+test('reference search and status actions stay compact until requested', () => {
+  assert.match(html, /id="reference-search-shortcut"/);
+  assert.match(html, /id="statusFab"/);
+  assert.match(html, /id="statusComposer" style="display:none"/);
+  assert.match(html, /showCommunityForm/);
+});
+
+
+test('conversation previews distinguish read arrows from delivered checks', () => {
+  assert.match(html, /l\.st==="rd"\?/);
+  assert.match(html, /class="read-arrows"/);
+  assert.match(html, /class="preview-checks"/);
+});
+
+
+test('voice recording has no free or premium duration cutoff', () => {
+  assert.match(html, /function recToggle\(\)/);
+  assert.match(html, /mr\.start\(\)/);
+  assert.doesNotMatch(html, /setInterval\(function\(\)\{if\(Date\.now\(\)-t0>=/);
+  assert.doesNotMatch(html, /plan==="premium"\?300000:180000/);
+});
+
+test('status cards open a full-screen viewer with previous and next navigation', () => {
+  assert.match(html, /function openStatusViewer\(list,id\)/);
+  assert.match(html, /data-open-status=/);
+  assert.match(html, /status-viewer-prev/);
+  assert.match(html, /status-viewer-next/);
+  assert.match(html, /\/api\/statuses\//);
+  assert.match(html, /expire après 24 h/);
 });
