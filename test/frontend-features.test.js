@@ -206,3 +206,17 @@ test('main menu opens as a branded side panel and chat deletion is available in 
   assert.match(html, /Supprimer la discussion/);
   assert.doesNotMatch(html, /id="del" title="Supprimer"/);
 });
+
+test('hidden PIN view is a dedicated reference screen without the main bottom navigation', () => {
+  assert.match(html, /class="hidden-screen"/);
+  assert.match(html, /id="hiddenBackTop"/);
+  assert.match(html, /id="hiddenMenu"/);
+  assert.match(html, /Vos discussions masquées/);
+  assert.match(html, /\.hidden-keypad button\[data-key="valider"\]/);
+});
+
+test('main menu sign-out action uses the existing account logout flow', () => {
+  assert.match(html, /function logoutAccount\(\)/);
+  assert.match(html, /if\(confirm\("Se déconnecter de MARKEZ MESSAGE \?"\)\)logoutAccount\(\)/);
+  assert.match(html, /\$\("lo"\)\.onclick=logoutAccount/);
+});
