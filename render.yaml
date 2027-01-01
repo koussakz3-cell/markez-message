@@ -28,6 +28,10 @@ services:
         value: markez-message-app
       - key: CORS_ORIGINS
         value: ""
+      - key: CREATOR_ACCOUNT_ID
+        sync: false
+      - key: ANALYTICS_HASH_SECRET
+        sync: false
       - key: TURN_URLS
         value: ""
       - key: TURN_SHARED_SECRET
