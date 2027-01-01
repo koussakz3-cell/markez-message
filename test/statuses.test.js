@@ -69,3 +69,30 @@ test('la migration 021 prépare les métadonnées des statuts photo et vidéo sa
   assert.match(workflow, /Apply migration 021 for photo and video status metadata/);
   assert.doesNotMatch(migration, /DROP TABLE|TRUNCATE|DELETE FROM/i);
 });
+
+test('les routes médias exigent authentification, stockage configuré et contrôles de destinataires', () => {
+  const routes = fs.readFileSync(path.join(root, 'statuses.js'), 'utf8');
+  const storage = fs.readFileSync(path.join(root, 'status-media-storage.js'), 'utf8');
+  assert.match(routes, /router\.post\('\/media\/upload-url', requireAuth/);
+  assert.match(routes, /router\.post\('\/media\/complete', requireAuth/);
+  assert.match(routes, /router\.get\('\/:id\/media-url', requireAuth/);
+  assert.match(routes, /STATUS_MEDIA_KEY_FORBIDDEN/);
+  assert.match(routes, /STATUS_MEDIA_OBJECT_MISMATCH/);
+  assert.match(routes, /validateRecipients/);
+  assert.match(storage, /expiresIn: 300/);
+  assert.match(storage, /expiresIn: 120/);
+  assert.match(storage, /MAX_STATUS_MEDIA_BYTES = 100 \* 1024 \* 1024/);
+  assert.match(storage, /image\/jpeg/);
+  assert.match(storage, /video\/mp4/);
+});
+
+test('la purge des statuts expirés ne supprime pas la ligne si la suppression du média échoue', () => {
+  const cleanup = fs.readFileSync(path.join(root, 'scripts', 'cleanup-status-media.js'), 'utf8');
+  assert.match(cleanup, /WHERE expires_at <= now\(\)/);
+  assert.match(cleanup, /catch \(error\)/);
+  assert.match(cleanup, /continue;/);
+  assert.match(cleanup, /DELETE FROM statuses WHERE id=\$1 AND expires_at <= now\(\)/);
+  const setup = fs.readFileSync(path.join(root, 'STATUS_MEDIA_SETUP.md'), 'utf8');
+  assert.match(setup, /STATUS_MEDIA_S3_ENDPOINT/);
+  assert.match(setup, /npm run cleanup:statuses/);
+});
