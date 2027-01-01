@@ -87,6 +87,248 @@ label{font-size:13px;color:var(--muted)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end}.sheet>div{width:100%;max-width:600px;margin:0 auto;background:var(--panel);border-radius:18px 18px 0 0;padding:12px;display:flex;flex-direction:column;gap:8px}
 .trb{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.3)}.trb small{display:block;font-size:10px;opacity:.7;margin-top:2px}
 select{width:100%;padding:10px;border-radius:10px;border:1px solid #31525b;background:var(--bg);color:#fff;font:inherit;margin:4px 0 8px}
+
+/* Référence MARKEZ MESSAGE — habillage de l'interface, logo original préservé. */
+:root{
+  --ref-cyan:#00d8f4;--ref-blue:#168bff;--ref-violet:#9b7cff;
+  --ref-pink:#e77eb6;--ref-gold:#e7b85b;--ref-green:#62d6a2;
+  --ref-navy:#06152f;--ref-deep:#030b1b;--ref-panel:#0b1d3a;
+  --ref-panel2:#10294b;--ref-line:rgba(0,216,244,.28);
+}
+body{background:radial-gradient(ellipse at 50% -15%,#12345c 0%,#07152e 42%,#030b1b 100%);color:#f3f8ff}
+header{background:linear-gradient(115deg,#071b3a 0%,#0b2144 58%,#07152d 100%);border-bottom:1px solid var(--ref-line);box-shadow:0 5px 20px rgba(0,0,0,.2)}
+.stt{background:linear-gradient(90deg,#091b38,#0b2443);border-bottom-color:var(--ref-line)}
+main{background-color:transparent;background-image:radial-gradient(circle at 1px 1px,rgba(0,216,244,.075) 1px,transparent 0);background-size:22px 22px}
+input[type=text]:focus,.bar textarea:focus,select:focus{border-color:var(--ref-cyan);box-shadow:0 0 0 2px rgba(0,216,244,.12)}
+.row{border-bottom:1px solid rgba(0,216,244,.18);background:linear-gradient(90deg,rgba(9,28,56,.35),rgba(5,18,38,.18))}
+.row:active{background:rgba(0,216,244,.10)}
+.nm{color:#f4f8ff}.pv{color:#a9bdd8}
+.nv{background:linear-gradient(180deg,#081a36,#040d20);border-top:1px solid rgba(0,216,244,.5);box-shadow:0 -7px 22px rgba(0,110,190,.12)}
+.nv button{color:#9db2ce}.nv button.on{color:var(--ref-cyan);background:linear-gradient(135deg,rgba(0,216,244,.17),rgba(22,139,255,.12));box-shadow:inset 0 0 0 1px rgba(0,216,244,.22)}
+.nv b{filter:drop-shadow(0 0 5px rgba(0,216,244,.25))}
+.btn,.send,.fab{background:linear-gradient(135deg,#00d8f4,#168bff);color:#031326;box-shadow:0 5px 16px rgba(0,160,230,.2)}
+.btn.g{background:linear-gradient(135deg,#142f55,#0b1d39);color:#eaf5ff;border:1px solid rgba(0,216,244,.28);box-shadow:none}
+.btn.r{background:rgba(231,126,182,.08);color:#ff9bc8;border-color:rgba(231,126,182,.45);box-shadow:none}
+.badge{background:linear-gradient(135deg,#00d8f4,#62d6a2);color:#041326}
+.opt,.status-card,.status-composer,.note{background:linear-gradient(145deg,rgba(16,41,75,.96),rgba(7,22,45,.96));border:1px solid rgba(0,216,244,.24);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.opt{border-left:3px solid var(--ref-cyan)}.opt h3,.dr .dm{color:var(--ref-cyan)}
+.status-ring{background:conic-gradient(var(--ref-cyan),var(--ref-blue),var(--ref-violet),var(--ref-pink),var(--ref-gold),var(--ref-green),var(--ref-cyan))}
+.status-copy .status-preview{color:#06152f}
+.bubble.received{background:linear-gradient(145deg,#17365d,#102747);border:1px solid rgba(90,170,255,.18);color:#f1f7ff}
+.bubble.sent{background:linear-gradient(135deg,#087d91,#1268a6);border:1px solid rgba(0,216,244,.35);color:#fff}
+.time{color:#c5e6f4}
+.bar{background:linear-gradient(180deg,#0b2140,#06152d);border-top:1px solid rgba(0,216,244,.35)}
+.bar textarea{border-color:rgba(0,216,244,.28);background:#06152d}
+.dr{background:linear-gradient(160deg,#10294b,#06152e);border-color:rgba(0,216,244,.4)}
+.it{border:1px solid transparent}.it:active{background:rgba(0,216,244,.1);border-color:rgba(0,216,244,.2)}
+.sheet>div{background:linear-gradient(160deg,#102b4d,#06152e);border-color:rgba(0,216,244,.4)}
+#toast{background:linear-gradient(135deg,#15365e,#0a1d38);border:1px solid rgba(0,216,244,.32)}
+.status-file-label{color:var(--ref-cyan);border-color:rgba(0,216,244,.5)}
+.dr .dm{color:var(--ref-cyan)}
+.dr-divider{height:1px;margin:8px 8px;background:linear-gradient(90deg,transparent,rgba(0,216,244,.38),transparent)}
+.dr .it[data-v="premium"]{margin-top:3px;padding:13px 10px;border:1px solid rgba(231,184,91,.35);border-radius:14px;background:linear-gradient(110deg,rgba(231,184,91,.10),rgba(0,216,244,.06))}
+.dr .it[data-v="premium"]>span:first-child{color:var(--ref-gold);font-size:18px}
+.dr .it[data-v="premium"]>span:nth-child(2)::after{content:"Messagerie maillée Bluetooth";display:block;margin-top:3px;color:#a9bdd8;font-size:11px;font-weight:400}
+.dr .it[data-v="acct"]{margin-top:3px}
+.dr .it[data-v="acct"]:last-child{margin-top:16px;border:1px solid rgba(231,126,182,.28);background:rgba(231,126,182,.07);justify-content:center;color:#ffc0d9}
+
+@media(prefers-reduced-motion:no-preference){
+  .btn,.send,.fab,.nv button,.row,.it{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+  .nv button.on{filter:drop-shadow(0 0 7px rgba(0,216,244,.18))}
+}
+
+
+.hidden-lock{max-width:380px;margin:24px auto;padding:22px 18px;text-align:center;border:1px solid rgba(0,216,244,.35);border-radius:24px;background:linear-gradient(155deg,#10294b,#06152e);box-shadow:0 14px 36px rgba(0,0,0,.3)}
+.hidden-lock-icon{width:62px;height:62px;margin:0 auto 14px;display:grid;place-items:center;border-radius:20px;background:rgba(0,216,244,.12);border:1px solid rgba(0,216,244,.45);color:#00d8f4;font-size:34px}
+.hidden-lock h2{margin:8px 0;color:#f4f8ff;font-size:20px}.hidden-lock p{color:#a9bdd8;font-size:13px;line-height:1.5}
+.hidden-dots{min-height:30px;margin:20px 0;color:#00d8f4;letter-spacing:5px;font-size:19px}
+.hidden-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:0 auto 18px}
+.hidden-keypad button{min-height:52px;border:1px solid rgba(0,216,244,.3);border-radius:15px;background:linear-gradient(145deg,#17365d,#0b1d39);color:#f4f8ff;font-size:19px;font-weight:700}
+.hidden-keypad button:active{background:linear-gradient(135deg,#00d8f4,#168bff);color:#041326}
+.hidden-keypad button[data-key="effacer"],.hidden-keypad button[data-key="valider"]{font-size:14px;color:#00d8f4}
+.hidden-lock #hiddenBack{width:100%}
+
+
+/* Responsive reference layout: keep the same order, controls and identity at every width. */
+@media (min-width: 1024px) {
+  #app{width:100%;max-width:1600px;margin:0 auto;border-left:1px solid rgba(0,216,244,.12);border-right:1px solid rgba(0,216,244,.12)}
+  header{min-height:76px;padding:16px 26px}
+  header .logo h1{font-size:20px}
+  .stt{padding:9px 24px;min-height:40px}
+  main{margin-left:104px;padding:0 26px 22px}
+  main>.st{margin:18px 0 12px}
+  .nv{position:absolute;left:0;top:116px;bottom:0;width:104px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:8px;padding:18px 9px;background:linear-gradient(180deg,#071b3a,#041326);border-top:0;border-right:1px solid rgba(0,216,244,.38);box-shadow:4px 0 18px rgba(0,180,230,.08)}
+  .nv button{width:100%;min-height:72px;padding:10px 4px;white-space:normal;font-size:11px}
+  .nv b{font-size:21px;margin-bottom:5px}
+  .nv .nav-phone{width:25px;height:25px;margin:0 auto 5px}
+  .row{padding:15px 18px;gap:15px}
+  .av{width:48px;height:48px}
+  .pv{font-size:13px}
+  .dr{top:76px;max-width:360px}
+  .edge{left:116px}
+  .sheet>div{width:min(560px,calc(100vw - 40px))}
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  #app{max-width:100%;width:100%}
+  header{padding:13px 22px}
+  main{padding-left:10px;padding-right:10px}
+  .nv{padding:11px 10px calc(11px + env(safe-area-inset-bottom));gap:8px}
+  .nv button{flex:1;min-height:54px;font-size:12px}
+  .nv b{font-size:21px}
+  .dr{width:min(360px,72vw)}
+}
+@media (max-width: 639px) {
+  #app{width:100%;max-width:600px}
+  header{padding:12px 13px}
+  .nv{min-height:62px}
+  .nv button{flex:1;min-width:0;padding:6px 2px;font-size:10px}
+  .nv b{font-size:18px}
+  main{padding-bottom:8px}
+}
+@media (max-width: 380px) {
+  header{gap:5px;padding-left:9px;padding-right:9px}
+  .logo{gap:7px}
+  .logo h1{font-size:15px;letter-spacing:.5px}
+  .logo p{font-size:10px}
+  .logo-icon{width:36px;height:36px}
+  .logo-icon svg{width:33px;height:33px}
+  .nv button{font-size:9px}
+  .nv b{font-size:17px}
+  .stt{font-size:11px;padding-left:9px;padding-right:9px}
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .nv{padding-top:4px;padding-bottom:4px}
+  .nv button{min-height:42px;padding-top:3px;padding-bottom:3px}
+  .nv b{font-size:16px;margin-bottom:0}
+}
+
+
+/* Refonte de l’interface principale selon la maquette MARKEZ MESSAGE. */
+:root{--head:#071b3a;--bg:#06152f;--panel:#0b1d3a;--panel2:#10294b;--green:#00d8f4;--text:#f3f8ff;--muted:#a9bdd8;--line:rgba(0,216,244,.28)}
+#app{max-width:600px;background:linear-gradient(180deg,rgba(8,27,56,.96),rgba(3,11,27,.99))}
+header{min-height:70px;padding:12px 14px;gap:12px}
+header .logo{min-width:0;cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:15px;padding:3px;transition:background .18s,filter .18s}
+header .logo.hidden-pressing{background:rgba(0,216,244,.13);filter:drop-shadow(0 0 9px rgba(0,216,244,.65))}
+.logo-icon{background:transparent;color:#00d8f4}
+.logo h1{color:#f5f9ff;font-size:17px;letter-spacing:1.15px}
+.logo p{color:#9db8d7;letter-spacing:.35px}
+.main-menu-btn{width:56px;min-width:56px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:3px;border:1px solid rgba(0,216,244,.68);border-radius:15px;background:linear-gradient(145deg,rgba(0,216,244,.2),rgba(22,139,255,.12));color:#00e5ff;box-shadow:0 0 0 1px rgba(0,216,244,.08),0 0 18px rgba(0,180,230,.2),inset 0 0 14px rgba(0,216,244,.08)}
+.main-menu-btn .menu-dots{font-size:30px;line-height:27px;font-weight:700;text-shadow:0 0 10px rgba(0,216,244,.55)}
+.main-menu-btn small{font-size:8px;font-weight:800;letter-spacing:1.4px;color:#d9faff}
+.main-menu-btn:active{transform:scale(.96);box-shadow:0 0 22px rgba(0,216,244,.38)}
+.ref-main{padding:0 0 12px}
+.ref-screen-title{margin:15px 14px 9px!important;padding-left:10px;border-left:3px solid #00d8f4;color:#eaf8ff;font-size:12px;font-weight:800;letter-spacing:1.35px}
+.ref-main>.sr{padding:9px 13px 13px}
+.ref-main input[type=text]{border-radius:15px;background:linear-gradient(120deg,#071a36,#0b2343);border:1px solid rgba(0,216,244,.38);box-shadow:inset 0 2px 10px rgba(0,0,0,.2);padding:14px 16px}
+.ref-main .row{margin:0 9px;padding:13px 10px;border:1px solid rgba(0,216,244,.12);border-radius:14px;background:linear-gradient(110deg,rgba(13,37,69,.86),rgba(5,18,39,.88));box-shadow:0 4px 12px rgba(0,0,0,.13)}
+.ref-main .row+.row{margin-top:7px}
+.ref-main .row:active{border-color:rgba(0,216,244,.5);background:rgba(0,216,244,.12)}
+.ref-main .nm{font-size:14px;letter-spacing:.1px}
+.ref-main .pv{font-size:12px;color:#a9bdd8}
+.ref-main .meta{color:#91b5d2}
+.ref-main .empty{margin:12px;padding:30px 20px;border:1px dashed rgba(0,216,244,.28);border-radius:16px;background:rgba(8,28,55,.55)}
+.sheet.main-menu-sheet{align-items:flex-end;backdrop-filter:blur(7px)}
+.main-menu-sheet>div{padding:18px 15px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(155deg,#12345a 0%,#0a1e3c 48%,#041126 100%);border:1px solid rgba(0,216,244,.48);box-shadow:0 -12px 42px rgba(0,150,220,.22);gap:9px}
+.main-menu-sheet .st{margin:3px 8px 8px!important;color:#00e5ff;font-size:12px;font-weight:900;letter-spacing:1.7px}
+.main-menu-sheet .btn.g{min-height:49px;padding:12px 15px;border-radius:13px;border:1px solid rgba(0,216,244,.18);background:linear-gradient(105deg,rgba(18,48,83,.96),rgba(8,27,53,.98));color:#eff9ff;text-align:left;font-size:14px;box-shadow:inset 3px 0 0 rgba(0,216,244,.45)}
+.main-menu-sheet .btn.g:active{border-color:rgba(0,216,244,.7);background:#15385d}
+.main-menu-sheet .btn:not(.g){min-height:44px;border:1px solid rgba(0,216,244,.35);border-radius:13px;background:rgba(0,216,244,.1);color:#bfefff;box-shadow:none}
+.hidden-lock{border-radius:24px;background:radial-gradient(circle at 50% 0%,rgba(0,216,244,.13),transparent 48%),linear-gradient(155deg,#10294b,#06152e);border-color:rgba(0,216,244,.55);box-shadow:0 0 28px rgba(0,180,230,.13),0 14px 36px rgba(0,0,0,.3)}
+.hidden-lock-icon{box-shadow:0 0 20px rgba(0,216,244,.18)}
+.hidden-keypad button{min-height:56px;font-size:19px;font-weight:700;box-shadow:inset 0 1px rgba(255,255,255,.05),0 5px 13px rgba(0,0,0,.15)}
+.hidden-keypad button:active{background:linear-gradient(145deg,#00d8f4,#168bff);color:#031326}
+@media(min-width:1024px){#app{max-width:1600px}header{padding-left:26px;padding-right:26px}.main-menu-btn{width:62px;height:56px}}
+@media(max-width:380px){header{padding-left:9px;padding-right:9px}.logo h1{font-size:14px}.main-menu-btn{width:49px;min-width:49px;height:48px}}
+
+
+/* Harmonisation des écrans secondaires avec la même maquette de référence. */
+:root{--green:#00d8f4;--bubble-out:#075a78;--bubble-in:#10294b;--line:rgba(0,216,244,.28)}
+body{background:#030b19;color:#f3f8ff}
+#app{background:linear-gradient(180deg,#071b3a 0%,#06152f 48%,#030b19 100%);color:#f3f8ff}
+.ib{border:1px solid rgba(0,216,244,.26);border-radius:13px;background:linear-gradient(145deg,rgba(17,54,87,.92),rgba(5,22,44,.96));color:#e9fbff;box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.ib:active{background:rgba(0,216,244,.2);border-color:#00d8f4}
+.stt{background:linear-gradient(90deg,#071b3a,#0b2444,#071b3a);border-top:1px solid rgba(0,216,244,.13);border-bottom:1px solid rgba(0,216,244,.28);color:#b7d7eb}
+.nv{background:linear-gradient(180deg,#071b3a,#041326);border-top:1px solid rgba(0,216,244,.38);box-shadow:0 -5px 22px rgba(0,120,190,.1)}
+.nv button{color:#91abc7}
+.nv button.on{color:#e8fbff;background:linear-gradient(180deg,rgba(0,216,244,.18),rgba(0,216,244,.06));border:1px solid rgba(0,216,244,.3);border-radius:13px;text-shadow:0 0 12px rgba(0,216,244,.32)}
+.nv button.on b{color:#00e5ff}
+.ch{background:linear-gradient(100deg,#0b2445,#071a35);border-bottom:1px solid rgba(0,216,244,.3);box-shadow:0 5px 20px rgba(0,0,0,.2)}
+.ch .logo h1{color:#f4faff}
+.ch .logo p{color:#8eddf0}
+#mm{background-color:#06152f;background-image:radial-gradient(ellipse at 15% 20%,rgba(0,216,244,.08),transparent 42%),radial-gradient(ellipse at 85% 75%,rgba(32,103,171,.12),transparent 48%),linear-gradient(135deg,rgba(6,21,47,.97),rgba(3,12,27,.98))}
+.msgs{padding:16px 12px 22px}
+.day{color:#a8c7dc;background:rgba(12,39,67,.88);border:1px solid rgba(0,216,244,.18);border-radius:20px;padding:5px 13px;box-shadow:0 3px 12px rgba(0,0,0,.15)}
+.bubble{max-width:min(82%,520px);padding:10px 12px;border:1px solid rgba(0,216,244,.12);border-radius:17px;box-shadow:0 4px 14px rgba(0,0,0,.16);line-height:1.42}
+.bubble.sent{background:linear-gradient(145deg,#07506d,#07334f);border-color:rgba(0,216,244,.3);border-bottom-right-radius:5px;color:#f3fbff}
+.bubble.received{background:linear-gradient(145deg,#122b4a,#0b1d36);border-color:rgba(139,183,219,.17);border-bottom-left-radius:5px;color:#edf5ff}
+.bubble .time{color:#a6c5d9}
+.bar{background:linear-gradient(180deg,#0a2240,#06152d);border-top:1px solid rgba(0,216,244,.3);padding:9px 10px calc(9px + env(safe-area-inset-bottom));gap:7px}
+.bar textarea{min-height:42px;max-height:110px;border:1px solid rgba(0,216,244,.35);border-radius:22px;background:#0b1f3a;color:#f5fbff;padding:11px 14px;outline:none}
+.bar textarea:focus{border-color:#00d8f4;box-shadow:0 0 0 2px rgba(0,216,244,.1)}
+.bar .send{width:44px;height:44px;border:1px solid rgba(0,216,244,.55);border-radius:50%;background:linear-gradient(145deg,#00d8f4,#087bb3);color:#031326;box-shadow:0 0 16px rgba(0,216,244,.24);font-weight:900}
+.form{padding:13px}
+.form>div,.opt,.status-composer,.status-page .opt{border:1px solid rgba(0,216,244,.17);border-radius:16px;background:linear-gradient(145deg,rgba(13,39,69,.94),rgba(6,20,41,.96));box-shadow:0 5px 16px rgba(0,0,0,.14)}
+.form input,.form textarea,.form select,.status-composer textarea{border:1px solid rgba(0,216,244,.3)!important;border-radius:12px!important;background:#071a34!important;color:#f3f8ff!important}
+.form input:focus,.form textarea:focus,.form select:focus,.status-composer textarea:focus{outline:none;border-color:#00d8f4!important;box-shadow:0 0 0 2px rgba(0,216,244,.1)}
+.btn{border:1px solid rgba(0,216,244,.48);border-radius:13px;background:linear-gradient(120deg,#087b9f,#075079);color:#f4fcff;box-shadow:0 5px 15px rgba(0,0,0,.16)}
+.btn.g{background:linear-gradient(120deg,#102f52,#0a1e38);border-color:rgba(0,216,244,.27);color:#dff8ff}
+.opt h3,.status-composer h3{color:#dff8ff}
+.note{border:1px solid rgba(0,216,244,.2);border-radius:13px;background:rgba(9,34,61,.8);color:#c2d9ec;padding:12px}
+.fab{border:1px solid rgba(0,216,244,.65);background:linear-gradient(145deg,#00d8f4,#0877ad);color:#031326;box-shadow:0 0 20px rgba(0,216,244,.25)}
+@media(max-width:639px){.bubble{max-width:88%}.bar{gap:5px;padding-left:7px;padding-right:7px}.bar .ib{min-width:38px}.bar .send{width:42px;height:42px}}
+
+
+/* Maquette : recherche dans l’en-tête, panneau latéral de navigation, commandes d’appel. */
+.header-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.header-search-btn{width:46px;height:46px;display:grid;place-items:center;border-radius:14px}
+.header-search-btn svg{width:23px;height:23px;fill:none;stroke:#dffaff;stroke-width:2;stroke-linecap:round}
+.sheet.main-menu-sheet{align-items:stretch;justify-content:flex-end;padding:0;background:rgba(0,5,16,.72)}
+.main-menu-sheet>div{width:min(390px,91vw);height:100%;max-height:100dvh;margin-left:auto;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:24px 17px calc(18px + env(safe-area-inset-bottom));border-radius:25px 0 0 25px;border:1px solid rgba(0,216,244,.42);background:linear-gradient(160deg,#0d2b4e 0%,#071a35 48%,#030d20 100%);box-shadow:-14px 0 42px rgba(0,145,220,.22)}
+.menu-hero{margin:-24px -17px 7px;padding:34px 20px 23px;background:radial-gradient(circle at 18% 40%,rgba(0,216,244,.22),transparent 38%),linear-gradient(145deg,#123d67,#071b39 72%);border-bottom:1px solid rgba(0,216,244,.32);border-radius:0 0 23px 23px}
+.menu-hero .logo{display:flex;align-items:center;gap:14px}
+.menu-hero .logo-icon{width:70px;height:70px}
+.menu-hero .logo-icon svg{width:68px;height:68px}
+.menu-hero .logo h1{font-size:20px}
+.menu-hero .logo p{font-size:10px}
+.menu-hero>p{margin:15px 0 0;text-align:center;color:#c3dff0;font-size:12px}
+.main-menu-sheet .st{margin:4px 8px 8px!important}
+.main-menu-sheet .btn.g{min-height:54px;padding:14px 17px;font-size:15px;border-radius:14px}
+.main-menu-sheet .btn[data-i="8"]{margin-top:auto;min-height:52px;text-align:center;border:1px solid rgba(0,216,244,.55);background:linear-gradient(110deg,#0a3a61,#092b4a);color:#dffaff;box-shadow:0 0 15px rgba(0,216,244,.12)}
+.ch{gap:8px;padding:10px 9px}
+.ch .chat-call-btn{width:39px;min-width:39px;height:39px;justify-content:center;font-size:19px;color:#dffaff}
+.ch .logo{flex:1}
+@media(max-width:380px){.header-actions{gap:5px}.header-search-btn{width:41px;height:43px}.main-menu-btn{width:47px;min-width:47px}.ch{gap:5px;padding-left:5px;padding-right:5px}.ch .chat-call-btn{width:34px;min-width:34px;height:36px;font-size:17px}}
+
+
+/* Écran Discussions masquées : composition dédiée comme sur la maquette. */
+.hidden-screen{min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 24%,rgba(0,216,244,.1),transparent 42%),linear-gradient(155deg,#061a37,#020b1d);color:#f4faff}
+.hidden-header{height:62px;min-height:62px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(0,216,244,.2);background:rgba(5,19,40,.88)}
+.hidden-header>span{font-size:11px;font-weight:900;letter-spacing:1.2px;color:#c8f5ff}
+.hidden-header .ib{width:42px;height:42px;font-size:22px}
+.hidden-lock{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;margin:0;padding:28px 24px 34px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center}
+.hidden-lock-icon{width:92px;height:92px;display:grid;place-items:center;background:radial-gradient(circle,rgba(0,216,244,.2),rgba(0,216,244,0) 70%);box-shadow:none}
+.hidden-lock-icon svg{width:76px;height:76px;filter:drop-shadow(0 0 12px rgba(0,216,244,.42))}
+.hidden-lock h2{margin:0;color:#f4fbff;font-size:21px}
+.hidden-lock>p{margin:0;color:#b7d4e8;font-size:13px;line-height:1.5}
+.hidden-dots{display:flex;justify-content:center;gap:17px;margin:12px 0 9px;font-size:25px;letter-spacing:2px;color:#dffaff;text-shadow:0 0 10px rgba(0,216,244,.5)}
+.hidden-keypad{width:min(100%,350px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px auto 0}
+.hidden-keypad button{height:56px;border:1px solid rgba(77,149,216,.22);border-radius:28px;background:linear-gradient(145deg,#102e55,#0a2040);color:#f1f8ff;font-size:20px;font-weight:800;box-shadow:inset 0 1px rgba(255,255,255,.06),0 5px 13px rgba(0,0,0,.2)}
+.hidden-keypad button[data-key="valider"]{background:linear-gradient(145deg,#00d8f4,#087db5);color:#031326;border-color:#00e5ff}
+.hidden-keypad button:active{transform:scale(.96);filter:brightness(1.2)}
+.hidden-lock .hidden-foot{margin-top:14px;color:#c5e2f2;font-size:12px}
+.hidden-foot span{display:inline-block;margin-right:6px;color:#00d8f4;font-size:19px;vertical-align:middle}
+@media(max-width:380px){.hidden-lock{padding-left:16px;padding-right:16px}.hidden-keypad{gap:8px}.hidden-keypad button{height:52px}}
+
+
+/* Barre de composition de la maquette : emoji, texte, pièce jointe, photo, vocal, envoi. */
+.bar{display:flex;align-items:flex-end;gap:6px}
+.bar textarea{flex:1;min-width:0;width:0;resize:none}
+.bar .ib{width:38px;min-width:38px;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:19px}
+.bar .send{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;font-size:20px}
+.main-menu-sheet .btn[data-i="3"]{border-color:rgba(255,197,63,.42);background:linear-gradient(110deg,rgba(89,67,19,.5),rgba(11,35,60,.96));box-shadow:inset 3px 0 0 #f4c44f;color:#ffe49a}
+.main-menu-sheet .btn[data-i="3"]::first-letter{color:#ffd45a}
+@media(max-width:380px){.bar{gap:4px}.bar .ib{width:32px;min-width:32px;height:37px;font-size:17px}.bar .send{flex-basis:38px;width:38px;height:38px}.bar textarea{font-size:13px;padding:9px 10px}}
+
 </style>
 </head>
 <body>
@@ -117,46 +359,53 @@ function lastMsg(id){var m=S.msgs[id]||[];return m[m.length-1];}
 function readPhoto(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=160,cv=document.createElement("canvas");cv.width=cv.height=s;var m=Math.min(im.width,im.height);cv.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);cb(cv.toDataURL("image/jpeg",.75));};im.src=r.result;};r.readAsDataURL(f);}
 
 /* Éléments communs */
-var LOGO='<div class="logo"><div class="logo-icon"><svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE"><rect x="4" y="5" width="22" height="16" rx="4" fill="#06251f"/><path d="M8 20l-3 5 8-5z" fill="#06251f"/><path d="M9.5 17V9l5.5 5 5.5-5v8" stroke="#00c896" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="18" width="19" height="14" rx="4" fill="#00c896" stroke="#06251f" stroke-width="2"/><path d="M32 31l2.5 4.5-7-4.5z" fill="#06251f"/><circle cx="22" cy="25" r="1.6" fill="#06251f"/><circle cx="26.5" cy="25" r="1.6" fill="#06251f"/><circle cx="31" cy="25" r="1.6" fill="#06251f"/></svg></div><div><h1>MARKEZ MESSAGE</h1><p>MESSAGE • CONNECT • SHARE</p></div></div>';
-var LIVE=false,ES=null,SERVER_STATE="checking",DB_STATE="unknown";function stTxt(){var server=SERVER_STATE==="online"?(DB_STATE==="connected"?"en ligne · base connectée":"en ligne · base indisponible"):SERVER_STATE==="offline"?"injoignable":"vérification…";return'<b style="color:#00c896">'+modeName()+'</b> · <b>GRATUIT</b> · <i class="d" style="background:'+(navigator.onLine?"#e6a100":"#8a9aa0")+'"></i>'+(navigator.onLine?"Internet détecté":"Hors connexion")+" · Serveur : "+server+(S.acc?(" · Session : "+(sessionOk()?"active":"à renouveler")):"");}function checkServerHealth(){return fetch("/api/health",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP_"+r.status);return r.json();}).then(function(j){SERVER_STATE=j.status==="ok"?"online":"offline";DB_STATE=j.database||"unknown";upd();return j;}).catch(function(){SERVER_STATE="offline";DB_STATE="unknown";upd();return null;});}
+var LOGO='<div class="logo"><div class="logo-icon"><svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE"><rect x="4" y="5" width="22" height="16" rx="4" fill="#06152f"/><path d="M8 20l-3 5 8-5z" fill="#06152f"/><path d="M9.5 17V9l5.5 5 5.5-5v8" stroke="#00d8f4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="18" width="19" height="14" rx="4" fill="#00d8f4" stroke="#06152f" stroke-width="2"/><path d="M32 31l2.5 4.5-7-4.5z" fill="#06152f"/><circle cx="22" cy="25" r="1.6" fill="#06152f"/><circle cx="26.5" cy="25" r="1.6" fill="#06152f"/><circle cx="31" cy="25" r="1.6" fill="#06152f"/></svg></div><div><h1>MARKEZ MESSAGE</h1><p>MESSAGE • CONNECT • SHARE</p></div></div>';
+var LIVE=false,ES=null,SERVER_STATE="checking",DB_STATE="unknown",HEALTH_ERROR="";function stTxt(){var server=SERVER_STATE==="online"?(DB_STATE==="connected"?"accessible · base connectée":DB_STATE==="unavailable"?"accessible · base déconnectée":"accessible · état base inconnu"):SERVER_STATE==="offline"?"injoignable"+(HEALTH_ERROR?" ("+HEALTH_ERROR+")":""):"vérification…";return'<b style="color:#00d8f4">'+modeName()+'</b> · <b>GRATUIT</b> · <i class="d" style="background:'+(navigator.onLine?"#e6b85b":"#8a9aa0")+'"></i>'+(navigator.onLine?"Internet détecté":"Hors connexion")+" · Serveur : "+server+(S.acc?(" · Session : "+(sessionOk()?"active":"à renouveler")):"");}function checkServerHealth(){return fetch("/api/health",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){SERVER_STATE="online";DB_STATE=j.database||"unknown";HEALTH_ERROR="";upd();return j;}).catch(function(e){SERVER_STATE="offline";DB_STATE="unknown";HEALTH_ERROR=e&&e.message?e.message:"échec réseau";upd();return null;});}
 function shell(a,title,body,tab,extra){
-  a.innerHTML="<header>"+LOGO+'<button class="ib" id="mainMenu" aria-label="Menu principal" title="Menu">⋮</button></header><div class="stt" id="st">'+stTxt()+'</div><main><p class="st">'+title+"</p>"+body+"</main>"+(extra||"")+
+  a.innerHTML="<header>"+LOGO+'<div class="header-actions"><button class="ib header-search-btn" id="headerSearch" aria-label="Rechercher" title="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></button><button class="ib main-menu-btn" id="mainMenu" aria-label="Ouvrir le menu principal" title="Menu principal"><span class="menu-dots">⋮</span><small>MENU</small></button></div></header><div class="stt" id="st">'+stTxt()+'</div><main class="ref-main"><p class="st ref-screen-title">'+title+"</p>"+body+"</main>"+(extra||"")+
   '<nav class="nv">'+[["list","💬","Discussions"],["status","◉","Statuts"],["comm","🌐","Communautés"],["calls",'<svg class="nav-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5 4.8 4.7a2 2 0 0 0-.9 2.4c2.2 5.5 6.5 9.8 12 12a2 2 0 0 0 2.4-.9l1.2-2.2-4-2-1.3 1.5a14.5 14.5 0 0 1-5.7-5.7L10 8.5l-3-5z"/></svg>',"Appels"]].map(function(x){return'<button data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"") +'"><b>'+x[1]+"</b>"+x[2]+"</button>";}).join("")+"</nav>";
   // Accès discret aux discussions masquées : appui long sur le logo, sans bouton visible.
   var logoTarget=a.querySelector("header .logo"),hiddenPressTimer=null,hiddenPressTriggered=false;
   if(logoTarget){
-    function cancelHiddenPress(){if(hiddenPressTimer!==null){clearTimeout(hiddenPressTimer);hiddenPressTimer=null;}}
-    logoTarget.addEventListener("pointerdown",function(){
-      hiddenPressTriggered=false;cancelHiddenPress();
+    logoTarget.setAttribute("role","button");logoTarget.setAttribute("aria-label","Appui long pour ouvrir les discussions masquées");logoTarget.setAttribute("tabindex","0");logoTarget.style.touchAction="pan-y";
+    function cancelHiddenPress(){if(hiddenPressTimer!==null){clearTimeout(hiddenPressTimer);hiddenPressTimer=null;}logoTarget.classList.remove("hidden-pressing");}
+    logoTarget.addEventListener("pointerdown",function(e){
+      if(e.button!==undefined&&e.button!==0)return;
+      hiddenPressTriggered=false;cancelHiddenPress();logoTarget.classList.add("hidden-pressing");
       hiddenPressTimer=setTimeout(function(){
-        hiddenPressTimer=null;hiddenPressTriggered=true;showHiddenChats=true;view="list";render();
-      },700);
+        hiddenPressTimer=null;hiddenPressTriggered=true;logoTarget.classList.remove("hidden-pressing");
+        if(navigator.vibrate)navigator.vibrate(35);
+        hiddenGate();
+      },650);
     });
     ["pointerup","pointercancel","pointerleave"].forEach(function(name){logoTarget.addEventListener(name,cancelHiddenPress);});
     logoTarget.addEventListener("contextmenu",function(e){if(hiddenPressTriggered)e.preventDefault();});
+    logoTarget.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();hiddenGate();}});
   }
   Array.prototype.forEach.call(a.querySelectorAll(".nv button"),function(b){b.onclick=function(){view=b.getAttribute("data-t");showHiddenChats=false;render();};});
   var menu=$("mainMenu");if(menu)menu.onclick=mainMenu;
+  var search=$("headerSearch");if(search)search.onclick=function(){if(view!=="list"||showHiddenChats){showHiddenChats=false;view="list";render();}setTimeout(function(){var q=$("q");if(q){q.focus();q.scrollIntoView({block:"nearest"});}},30);};
 }
 function mainMenu(){
   var items=[
-    ["👑 BitChat Premium",function(){showHiddenChats=false;view="premium";render();}],
     ["👥 Contacts",function(){showHiddenChats=false;view="contacts";render();}],
     ["📡 Chaînes",function(){showHiddenChats=false;view="channels";render();}],
     ["🔒 Espace privé",function(){showHiddenChats=false;view="private";render();}],
-    ["👤 Mon profil",function(){showHiddenChats=false;view="profile";render();}],
+    ["👑 BitChat Premium",function(){showHiddenChats=false;view="premium";render();}],
+    ["👤 Profils",function(){showHiddenChats=false;view="acct";render();}],
     ["⚙ Paramètres",function(){showHiddenChats=false;view="settings";render();}],
     ["❔ Aide et Support",function(){sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);} ],
     ["ⓘ À propos",function(){sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);} ],
-    ["↪ Se déconnecter",function(){view="acct";render();}]
+    ["↪ Se déconnecter",function(){if(!S.acc){view="acct";render();return;}if(confirm("Se déconnecter de MARKEZ MESSAGE ?"))logoutAccount();}]
   ];
-  sheet("MENU MARKEZ MESSAGE",items);
+  sheet("MENU PRINCIPAL",items,"main-menu-sheet");
 }
 window.addEventListener("online",function(){if($("st"))$("st").innerHTML=stTxt();});
 window.addEventListener("offline",function(){if($("st"))$("st").innerHTML=stTxt();});
 
 function render(){
   var a=$("app");
+  if(view==="hidden-lock")return renderHiddenGate();
   $("edge").style.display=(S.profile&&S.cfg.pos!=="hide")?"flex":"none";if(!S.profile)return renderProfile(a,true);
   if(view==="add")return renderAdd(a);
   if(view==="chat")return renderChat(a);
@@ -178,7 +427,38 @@ function render(){
 }
 function bindRows(){Array.prototype.forEach.call(document.querySelectorAll(".row[data-id]"),function(r){r.onclick=function(){cur=r.getAttribute("data-id");S.unread[cur]=0;save();view="chat";render();checkReg(contact(cur));readNow(contact(cur));presenceNow(contact(cur));};});}
 
-var showHiddenChats=false;
+var showHiddenChats=false,hiddenChatsUnlocked=false,hiddenPinDraft="",hiddenPinMode="unlock";
+function hiddenPinHash(pin,salt){return crypto.subtle.digest("SHA-256",new TextEncoder().encode("MARKEZ-HIDDEN|"+salt+"|"+pin)).then(function(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0");}).join("");});}
+function hiddenGate(){
+  var first=!S.cfg.hiddenPinHash;
+  hiddenPinMode=first?"setup":"unlock";hiddenPinDraft="";
+  renderHiddenGate();
+}
+function renderHiddenGate(){
+  var a=$("app"),setup=hiddenPinMode==="setup"||hiddenPinMode==="confirm";
+  a.innerHTML='<div class="hidden-screen"><header class="hidden-header"><button class="ib" id="hiddenBackTop" aria-label="Retour">←</button><span>DISCUSSIONS MASQUÉES</span><button class="ib" id="hiddenMenu" aria-label="Menu principal">⋮</button></header><section class="hidden-lock"><div class="hidden-lock-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="13" y="27" width="38" height="31" rx="7" fill="#00d8f4"/><path d="M21 27v-9a11 11 0 0 1 22 0v9" fill="none" stroke="#00d8f4" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="41" r="4" fill="#052044"/><path d="M32 44v6" stroke="#052044" stroke-width="4" stroke-linecap="round"/></svg></div><h2>Discussions masquées</h2><p>'+(setup?(hiddenPinMode==="setup"?"Crée ton code secret pour protéger tes discussions.":"Confirme ton code secret."):"Accès protégé par votre code secret.")+'</p><div class="hidden-dots" id="hiddenDots" aria-live="polite"></div><div class="hidden-keypad">'+["1","2","3","4","5","6","7","8","9","effacer","0","valider"].map(function(k){return'<button type="button" data-key="'+k+'">'+(k==="effacer"?"⌫":k==="valider"?"✓":k)+"</button>";}).join("")+'</div><p class="hidden-foot"><span>🛡</span> Vos discussions masquées<br>restent totalement invisibles.</p></section></div>';
+  function paint(){var e=$("hiddenDots");if(e)e.textContent=Array(Math.max(4,hiddenPinDraft.length)).fill(0).map(function(_,i){return i<hiddenPinDraft.length?"●":"○";}).join(" ");}
+  paint();
+  Array.prototype.forEach.call(a.querySelectorAll("[data-key]"),function(b){b.onclick=function(){var k=b.getAttribute("data-key");if(k==="effacer"){hiddenPinDraft=hiddenPinDraft.slice(0,-1);paint();return;}if(k==="valider"){submitHiddenPin();return;}if(hiddenPinDraft.length<6){hiddenPinDraft+=k;paint();if(hiddenPinDraft.length===6)submitHiddenPin();}};});
+  function back(){hiddenChatsUnlocked=false;showHiddenChats=false;hiddenPinDraft="";view="list";render();}
+  $("hiddenBackTop").onclick=back;$("hiddenMenu").onclick=mainMenu;
+}
+var hiddenPinFirst="";
+function submitHiddenPin(){
+  var pin=hiddenPinDraft;hiddenPinDraft="";
+  if(hiddenPinMode==="setup"){
+    if(pin.length<4)return toast("Code secret : 4 chiffres minimum");
+    hiddenPinFirst=pin;hiddenPinMode="confirm";renderHiddenGate();return;
+  }
+  if(hiddenPinMode==="confirm"){
+    if(pin!==hiddenPinFirst){hiddenPinMode="setup";hiddenPinFirst="";renderHiddenGate();return toast("Les codes ne correspondent pas");}
+    var salt=uuid();hiddenPinHash(pin,salt).then(function(hash){S.cfg.hiddenPinSalt=salt;S.cfg.hiddenPinHash=hash;save();hiddenChatsUnlocked=true;showHiddenChats=true;view="list";render();toast("Code secret activé");});
+    return;
+  }
+  if(!S.cfg.hiddenPinSalt||!S.cfg.hiddenPinHash)return toast("Code secret non configuré");
+  hiddenPinHash(pin,S.cfg.hiddenPinSalt).then(function(hash){if(hash!==S.cfg.hiddenPinHash){renderHiddenGate();toast("Code incorrect");return;}hiddenChatsUnlocked=true;showHiddenChats=true;view="list";render();});
+}
+
 function renderList(a){setTimeout(bindConn,0);
   shell(a,showHiddenChats?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS",connBar()+'<div class="sr"><input type="text" id="q" placeholder="'+(showHiddenChats?"Rechercher une discussion masquée":"Rechercher une discussion")+'"></div>'+(showHiddenChats?'<div class="note" style="margin:0 12px 8px">🔒 Discussions masquées — accès discret par appui long sur le logo.</div>':"") + '<div id="lst"></div>',"list",'<button class="fab" id="fab">+</button>');
   $("fab").onclick=function(){view="add";render();};
@@ -280,10 +560,11 @@ function startLive(){
   ES.on('disconnect',function(){LIVE=false;upd();});
   ES.on('connect_error',function(){LIVE=false;upd();});
 }
+function logoutAccount(){var ac=S.acc;if(!ac)return;var token=ac.token;var finish=function(){if(ES)ES.close();ES=null;LIVE=false;delete S.acc;refreshTokenMemory=null;delete S.refreshToken;save();render();};var revoke=refreshTokenMemory?api("/api/logout",{body:{refreshToken:refreshTokenMemory}}).catch(function(){}):Promise.resolve();if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(!sub)return;return fetch("/api/push/subscription",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){}).then(function(){return sub.unsubscribe().catch(function(){});});});}).catch(function(){}).then(function(){return revoke;}).then(finish);}else revoke.then(finish);}
 function renderAcct(a){
   var ac=S.acc;
   a.innerHTML='<header class="ch"><button class="ib" id="bk">←</button><div class="logo"><h1 style="font-size:17px">Mon compte</h1></div></header><main><div class="form">'+
-  (ac?'<div class="opt"><h3>Connecté</h3>Numéro : '+esc(ac.phone)+'<br>Nom : '+esc(ac.name)+'</div><div class="opt"><h3>Mes profils</h3><p class="note">Trois profils maximum. Les conversations et messages privés sont associés au profil actif. Les préférences du compte, blocages, statuts et publications restent partagés entre ses profils.</p><div id="profileManager">Chargement des profils…</div><button class="btn g" id="addProfile">Ajouter un profil</button></div><button class="btn r" id="lo">Se déconnecter</button>':
+  (ac?'<div class="opt"><h3>Connecté</h3>Numéro : '+esc(ac.phone)+'<br>Nom : '+esc(ac.name)+'</div><div class="opt"><h3>Profils</h3><p class="note">Jusqu’à 3 profils distincts. Les conversations et messages privés sont associés au profil actif.</p><div id="profileCount" class="dm">Chargement…</div><div id="profileManager">Chargement des profils…</div><button class="btn g" id="addProfile">Ajouter un profil</button></div><button class="btn r" id="lo">Se déconnecter</button>':
   '<div><label for="aph">Numéro de téléphone (avec l’indicatif, ex. +237…)</label><input type="text" id="aph" inputmode="tel" placeholder="+237 6XX XX XX XX"></div><div><label for="anm">Votre nom (pour l’inscription)</label><input type="text" id="anm" maxlength="30"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="current-password" autocapitalize="none"></div><button class="btn" id="rg">S’inscrire</button><button class="btn g" id="li">Se connecter</button>')+
   '<div class="note">Le numéro n’est pas vérifié par SMS : n’importe qui peut s’inscrire avec n’importe quel numéro. Utilisez ce serveur seulement pour des tests. Le mode local reste disponible sans compte.</div></div></main>';
   $("bk").onclick=function(){view="settings";render();};
@@ -292,9 +573,14 @@ function renderAcct(a){
       api("/api/profiles").then(function(j){
         var box=$("profileManager");if(!box)return;
         if(!j._ok||!Array.isArray(j.profiles))return box.textContent="Impossible de charger les profils.";
-        box.innerHTML=j.profiles.map(function(p){
+        var total=j.profiles.length;
+        var count=$("profileCount");
+        if(count)count.textContent=total+" profil(s) sur 3";
+        var add=$("addProfile");
+        if(add){add.disabled=total>=3;add.textContent=total>=3?"Limite atteinte (3/3)":"Ajouter un profil ("+total+"/3)";}
+        box.innerHTML=j.profiles.map(function(p,i){
           var active=String(j.activeProfileId||"")===String(p.id);
-          return '<div class="opt" style="display:flex;align-items:center;gap:9px;margin:8px 0">'+avatar({name:p.name,photo:p.avatar},"s")+'<div style="flex:1;min-width:0"><b>'+esc(p.name)+'</b><div class="note">'+(active?"Profil actif":"Profil disponible")+'</div></div>'+(active?'<span class="badge">Actif</span>':'<button class="btn" data-active="'+esc(p.id)+'">Utiliser</button>')+'<button class="btn g" data-rename="'+esc(p.id)+'">Nom</button><button class="btn g" data-avatar="'+esc(p.id)+'">Photo</button>'+(j.profiles.length>1?'<button class="btn r" data-delete="'+esc(p.id)+'">×</button>':'')+'<input type="file" accept="image/jpeg,image/png,image/webp" data-file="'+esc(p.id)+'" hidden></div>';
+          return '<div class="opt" style="display:flex;align-items:center;gap:9px;margin:8px 0">'+avatar({name:p.name,photo:p.avatar},"s")+'<div style="flex:1;min-width:0"><b>Profil '+(i+1)+' · '+esc(p.name)+'</b><div class="note">'+(active?"Profil actif":"Profil disponible")+'</div></div>'+(active?'<span class="badge">Actif</span>':'<button class="btn" data-active="'+esc(p.id)+'">Utiliser</button>')+'<button class="btn g" data-rename="'+esc(p.id)+'">Nom</button><button class="btn g" data-avatar="'+esc(p.id)+'">Photo</button>'+(total>1?'<button class="btn r" data-delete="'+esc(p.id)+'">×</button>':'')+'<input type="file" accept="image/jpeg,image/png,image/webp" data-file="'+esc(p.id)+'" hidden></div>';
         }).join("");
         Array.prototype.forEach.call(box.querySelectorAll("[data-active]"),function(b){b.onclick=function(){api("/api/profiles/active",{body:{profileId:b.getAttribute("data-active")}}).then(function(r){if(!r._ok)return toast(r.error||"Changement impossible");toast("Profil actif modifié");location.reload();}).catch(function(){toast("Serveur injoignable");});};});
         Array.prototype.forEach.call(box.querySelectorAll("[data-rename]"),function(b){b.onclick=function(){var p=j.profiles.find(function(x){return x.id===b.getAttribute("data-rename");});var name=prompt("Nouveau nom du profil",p&&p.name||"");if(name===null)return;api("/api/profiles/"+b.getAttribute("data-rename"),{method:"PATCH",body:{name:name}}).then(function(r){if(!r._ok)return toast(r.error||"Modification impossible");loadProfileManager();});};});
@@ -304,8 +590,8 @@ function renderAcct(a){
       }).catch(function(){var box=$("profileManager");if(box)box.textContent="Serveur indisponible.";});
     }
     loadProfileManager();
-    $("addProfile").onclick=function(){var name=prompt("Nom du nouveau profil");if(name===null)return;api("/api/profiles",{body:{name:name}}).then(function(j){if(!j._ok)return toast(j.message||j.error||"Création impossible");loadProfileManager();toast("Profil ajouté");}).catch(function(){toast("Serveur injoignable");});};
-    $("lo").onclick=function(){var token=ac.token;var finish=function(){if(ES)ES.close();ES=null;LIVE=false;delete S.acc;refreshTokenMemory=null;delete S.refreshToken;save();render();};var revoke=refreshTokenMemory?api("/api/logout",{body:{refreshToken:refreshTokenMemory}}).catch(function(){}):Promise.resolve();if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(!sub)return;return fetch("/api/push/subscription",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){}).then(function(){return sub.unsubscribe().catch(function(){});});});}).catch(function(){}).then(function(){return revoke;}).then(finish);}else revoke.then(finish);};return;}
+    $("addProfile").onclick=function(){var name=prompt("Nom du nouveau profil");if(name===null)return;api("/api/profiles",{body:{name:name}}).then(function(j){if(!j._ok)return toast(j.message||j.error||(j.status===409?"Trois profils maximum.":"Création impossible"));loadProfileManager();toast("Profil ajouté");}).catch(function(){toast("Serveur injoignable");});};
+    $("lo").onclick=logoutAccount;return;}
   function go(k){var ph=normPhone($("aph").value);if(!okPhone(ph))return toast("Numéro invalide");api("/api/"+k,{body:{phone:ph,password:$("apw").value,name:$("anm").value}}).then(function(j){if(!j._ok)return toast(j.error||"Erreur");refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="settings";render();toast("Connecté : "+j.phone);}).catch(function(){toast("Serveur injoignable : ouvrez l’application depuis l’adresse du serveur.");});}
   $("rg").onclick=function(){go("register");};$("li").onclick=function(){go("login");};
 }
@@ -324,9 +610,9 @@ function attHtml(m){if(!m.att)return"";if(/^audio\//.test(m.att.type))return'<au
 function loadAtts(){Array.prototype.forEach.call(document.querySelectorAll("audio[data-k]"),function(i){idbGet(i.getAttribute("data-k")).then(function(b){if(b)i.src=URL.createObjectURL(b);});});Array.prototype.forEach.call(document.querySelectorAll("img[data-k]"),function(i){idbGet(i.getAttribute("data-k")).then(function(b){if(b)i.src=URL.createObjectURL(b);});});Array.prototype.forEach.call(document.querySelectorAll("a[data-f]"),function(l){l.onclick=function(e){e.preventDefault();idbGet(l.getAttribute("data-f")).then(function(b){if(!b)return;var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=l.getAttribute("data-n");a.click();});};});}
 function openDr(){buildDr();$("dr").classList.add("on");$("dv").classList.add("on");}
 function closeDr(){$("dr").classList.remove("on");$("dv").classList.remove("on");}
-function buildDr(){var go=[["👑","BitChat Premium","premium"],["👥","Contacts","contacts"],["📡","Chaînes","channels"],["🔒","Espace privé","private"],["👤","Mon profil","profile"],["⚙","Paramètres","settings"],["❔","Aide et Support","support"],["ⓘ","À propos","about"],["↪","Se déconnecter","acct"]];
+function buildDr(){var go=[["👥","Contacts","contacts"],["📡","Chaînes","channels"],["🔒","Espace privé","private"],["👑","BitChat Premium","premium"],["👤","Profils","acct"],["⚙","Paramètres","settings"],["❔","Aide et Support","support"],["ⓘ","À propos","about"],["↪","Se déconnecter","acct"]];
   var plan=S.acc&&S.acc.plan==="premium"?"PREMIUM":"GRATUIT";
-  $("dr").innerHTML='<h2>MARKEZ MESSAGE</h2><p class="dm">'+modeName()+" · "+plan+"</p>"+go.map(function(x){return'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span></div>";}).join("");
+  $("dr").innerHTML='<h2>MARKEZ MESSAGE</h2><p class="dm">'+modeName()+" · "+plan+"</p>"+go.map(function(x,i){return(i===3||i===4?'<div class="dr-divider"></div>':'')+'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span></div>";}).join("");
   Array.prototype.forEach.call($("dr").querySelectorAll(".it"),function(e){e.onclick=function(){closeDr();if(!S.profile)return;var v=e.getAttribute("data-v");if(v==="support")return sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);if(v==="about")return sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);view=v;render();};});
 }
 (function(){var tx=0;$("edge").onclick=openDr;$("dv").onclick=closeDr;document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;},{passive:true});document.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-tx;var R=(S.cfg.pos||"l-m").charAt(0)==="r",on=$("dr").classList.contains("on");if(!R&&tx<24&&dx>60&&S.profile)openDr();else if(R&&tx>innerWidth-24&&dx<-60&&S.profile)openDr();else if(on&&((!R&&dx<-60)||(R&&dx>60)))closeDr();},{passive:true});})();
@@ -424,11 +710,11 @@ function recToggle(){if(REC){REC.stop();return;}
     mr.ondataavailable=function(e){if(e.data.size)ch.push(e.data);};
     mr.onstop=function(){clearInterval(tm);st.getTracks().forEach(function(x){x.stop();});REC=null;var d=Math.round((Date.now()-t0)/1000),b=new Blob(ch,{type:mr.mimeType||"audio/webm"});if($("mic"))$("mic").textContent="🎤";if(d<1)return toast("Message trop court");sendAtt(b,"vocal.webm","🎤 Message vocal ("+Math.floor(d/60)+":"+("0"+d%60).slice(-2)+")");};
     mr.start();if($("mic"))$("mic").textContent="⏹";tm=setInterval(function(){if(Date.now()-t0>=(S.acc&&S.acc.plan==="premium"?300000:180000))mr.stop();},500);}).catch(function(){toast("Micro refusé ou indisponible");});}
-function sheet(title,items){var o=document.createElement("div");o.className="sheet";o.innerHTML='<div><p class="st" style="margin:4px 6px">'+esc(title)+"</p>"+items.map(function(x,i){return'<button class="btn g" data-i="'+i+'">'+x[0]+"</button>";}).join("")+'<button class="btn" data-i="-1">Annuler</button></div>';
+function sheet(title,items,kind){var o=document.createElement("div");o.className="sheet"+(kind?" "+kind:"");var hero=kind==="main-menu-sheet"?'<div class="menu-hero">'+LOGO+'<p>Connecté partout, toujours avec vous</p></div>':"";var cancel=kind==="main-menu-sheet"?"":'<button class="btn" data-i="-1">Annuler</button>';o.innerHTML='<div>'+hero+'<p class="st" style="margin:4px 6px">'+esc(title)+"</p>"+items.map(function(x,i){return'<button class="btn g" data-i="'+i+'">'+x[0]+"</button>";}).join("")+cancel+"</div>";
   document.body.appendChild(o);o.onclick=function(e){if(e.target===o)o.remove();};Array.prototype.forEach.call(o.querySelectorAll("button"),function(b){b.onclick=function(){var i=+b.getAttribute("data-i");o.remove();if(i>=0)items[i][1]();};});}
 var CHAT_COLORS=[["#00c896","Turquoise"],["#4fa3e0","Bleu ciel"],["#f0a030","Orange"],["#e07ab0","Rose"],["#a58be0","Violet"],["#e35d6a","Corail"],["#4b83d1","Bleu profond"],["#7cba59","Vert"],["#d28a45","Ambre"],["#36a6a6","Aqua"],["#8b78c8","Lavande"],["#d65c9f","Fuchsia"],["#6f8799","Ardoise"],["#c0a34d","Or"],["#547b5b","Sapin"],["#b76b4c","Terracotta"]];
 function chatColorMenu(c){sheet("Couleur de la discussion",CHAT_COLORS.map(function(x){return[x[1],function(){c.color=x[0];save();renderChat($("app"));toast("Couleur de discussion enregistrée");}];}).concat([["Couleur par défaut",function(){delete c.color;save();renderChat($("app"));toast("Couleur par défaut restaurée");}]]));}
-function chatMenu(){var c=contact(cur);if(!c)return;var items=[[c.hidden?"👁️ Réafficher cette discussion":"🙈 Masquer cette discussion",function(){var next=!c.hidden,previous=!!c.hidden;c.hidden=next;save();showHiddenChats=false;view="list";render();if(S.acc&&sessionOk()&&c.conversationId){api("/api/hidden-conversations/"+encodeURIComponent(c.conversationId),{method:"PUT",body:{hidden:next}}).then(function(j){if(!j._ok){c.hidden=previous;save();render();return toast(j.error||"Masquage non synchronisé");}toast(next?"Discussion masquée sur ce compte":"Discussion réaffichée sur ce compte");}).catch(function(){c.hidden=previous;save();render();toast("Serveur injoignable : modification annulée");});}else toast(next?"Discussion masquée sur cet appareil":"Discussion réaffichée sur cet appareil");}]];items.unshift(["🎨 Couleur de la discussion",function(){chatColorMenu(c);}]);if(c.phone&&!c.group){items.push([c.blocked?"✅ Débloquer ce contact":"🚫 Bloquer ce contact",function(){toggleBlock(c);}]);items.push(["🚩 Signaler ce contact",function(){reportC(c);}]);}sheet(c.name,items);}
+function chatMenu(){var c=contact(cur);if(!c)return;var items=[[c.hidden?"👁️ Réafficher cette discussion":"🙈 Masquer cette discussion",function(){var next=!c.hidden,previous=!!c.hidden;c.hidden=next;save();showHiddenChats=false;view="list";render();if(S.acc&&sessionOk()&&c.conversationId){api("/api/hidden-conversations/"+encodeURIComponent(c.conversationId),{method:"PUT",body:{hidden:next}}).then(function(j){if(!j._ok){c.hidden=previous;save();render();return toast(j.error||"Masquage non synchronisé");}toast(next?"Discussion masquée sur ce compte":"Discussion réaffichée sur ce compte");}).catch(function(){c.hidden=previous;save();render();toast("Serveur injoignable : modification annulée");});}else toast(next?"Discussion masquée sur cet appareil":"Discussion réaffichée sur cet appareil");}]];if(c.phone&&!c.group){items.unshift(["🎥 Appel vidéo",function(){startCall(c,true);}],["📞 Appel audio",function(){startCall(c,false);}]);}items.unshift(["🎨 Couleur de la discussion",function(){chatColorMenu(c);}]);if(c.phone&&!c.group){items.push([c.blocked?"✅ Débloquer ce contact":"🚫 Bloquer ce contact",function(){toggleBlock(c);}]);items.push(["🚩 Signaler ce contact",function(){reportC(c);}]);}items.push(["🗑 Supprimer la discussion",function(){if(!confirm("Supprimer ce contact et toute la conversation ?"))return;(S.msgs[cur]||[]).forEach(function(m){if(m.att)idbDel(m.att.key);});S.contacts=S.contacts.filter(function(x){return x.id!==cur;});delete S.msgs[cur];delete S.unread[cur];save();view="list";render();}]);sheet(c.name,items);}
 function toggleBlock(c){var on=!c.blocked;if(!S.acc||!sessionOk())return toast("Connectez-vous pour bloquer (le serveur applique le blocage)");if(on&&!confirm("Bloquer "+c.name+" ? Vous ne recevrez plus ses messages."))return;
   api("/api/block",{body:{phone:c.phone,on:on}}).then(function(j){if(!j._ok)return toast(j.error||"Erreur");c.blocked=on;save();renderChat($("app"));toast(on?"Contact bloqué":"Contact débloqué");}).catch(function(){toast("Serveur injoignable : blocage non appliqué");});}
 function reportC(c){if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord");sheet("Motif du signalement",[["Spam",function(){sendReport(c,"Spam");}],["Harcèlement ou menaces",function(){sendReport(c,"Harcèlement");}],["Contenu inapproprié",function(){sendReport(c,"Contenu inapproprié");}],["Autre",function(){sendReport(c,"Autre");}]]);}
@@ -587,15 +873,14 @@ function renderAdd(a){setTimeout(addBind,0);
 }
 function renderChat(a){
   var c=contact(cur);if(!c){view="list";return render();}
-  var h='<header class="ch"><button class="ib" id="bk">←</button>'+avatar(c,"s")+'<div class="logo" style="display:block;min-width:0"><h1 style="font-size:15px">'+esc(c.name)+'</h1><p id="hs" style="color:var(--green);font-size:10px">● '+(c.group?"Groupe · "+(c.n||(c.members&&c.members.length)||"?")+" membres":(TYPN(c)||PRES[c.id]||modeName()))+'</p></div><button class="ib" id="del" title="Supprimer">🗑</button><button class="ib" id="mn" title="Plus">⋮</button></header><main id="mm"><div class="msgs">'+inviteBar(c)+smsBar()+blockBar(c)+numBar(c)+'';
+  var h='<header class="ch"><button class="ib" id="bk" aria-label="Retour">←</button>'+avatar(c,"s")+'<div class="logo" style="display:block;min-width:0"><h1 style="font-size:15px">'+esc(c.name)+'</h1><p id="hs" style="color:var(--green);font-size:10px">● '+(c.group?"Groupe · "+(c.n||(c.members&&c.members.length)||"?")+" membres":(TYPN(c)||PRES[c.id]||modeName()))+'</p></div><button class="ib chat-call-btn" id="callAudio" title="Appel audio" aria-label="Appel audio" style="display:'+(c.group?"none":"inline-flex")+'">☎</button><button class="ib chat-call-btn" id="callVideo" title="Appel vidéo" aria-label="Appel vidéo" style="display:'+(c.group?"none":"inline-flex")+'">▣</button><button class="ib" id="mn" title="Plus">⋮</button></header><main id="mm"><div class="msgs">'+inviteBar(c)+smsBar()+blockBar(c)+numBar(c)+'';
   var last="";
   (S.msgs[cur]||[]).forEach(function(m){var d=dayLabel(m.ts);if(d!==last){h+='<div class="day">'+d+"</div>";last=d;}
     h+='<div class="bubble '+(m.from==="me"?"sent":"received")+'" data-m="'+m.id+'">'+(m.fn?'<b style="font-size:11px;color:var(--green)">'+esc(m.fn)+"</b><br>":"")+quoteHtml(m)+attHtml(m)+(m.del?"<i>🚫 Message supprimé</i>":(m.att?"":esc(m.text)))+(m.tr?'<div class="trb">🌍 '+esc(m.tr.text)+"<small>Traduction automatique ("+esc(m.tr.lang)+")</small></div>":"")+rxHtml(m)+'<span class="time">'+(m.sim?"simulé · ":m.sms?"SMS · ":"")+hhmm(m.ts)+(m.ex?" ⏳":"")+(m.from==="me"?(m.st==="rd"?" · ✓✓ lu":m.st==="dl"?" · ✓✓ reçu":m.st==="accepted"?' · <span style="color:#ff5b57">↗↙ accepté par le serveur</span>':m.st==="sent"?" · ✓ envoyé au serveur":m.st==="sms"?" · 📩 SMS préparé (à confirmer dans votre application SMS)":" · ⏳ en attente"):"")+(m.att||m.del?"":' · <a href="#" class="tl" data-m="'+m.id+'" style="color:inherit">🌍 Traduire</a>')+"</span></div>";});
-  h+='</div></main>'+replyBar()+'<div class="bar"><button class="ib" id="at" style="font-size:22px;display:'+(c.group?"none":"inline-block")+'">📎</button><input type="file" id="fi" hidden><button class="ib" id="mic" style="font-size:22px;display:'+(c.group?"none":"inline-block")+'">🎤</button><textarea id="tx" rows="1" placeholder="Écrire un message..."></textarea><button class="send" id="sd">➤</button></div>';
+  h+='</div></main>'+replyBar()+'<div class="bar"><button class="ib" id="em" title="Emoji" aria-label="Ajouter un emoji">☺</button><textarea id="tx" rows="1" placeholder="Écrire un message..."></textarea><input type="file" id="fi" accept="*/*" hidden><button class="ib" id="at" title="Joindre un fichier" style="font-size:20px;display:'+(c.group?"none":"inline-flex")+'">📎</button><button class="ib" id="cam" title="Ajouter une photo ou vidéo" style="font-size:19px;display:'+(c.group?"none":"inline-flex")+'">▣</button><button class="ib" id="mic" title="Message vocal" style="font-size:19px;display:'+(c.group?"none":"inline-flex")+'">🎙</button><button class="send" id="sd" aria-label="Envoyer">➤</button></div>';
   a.innerHTML=h;a.style.setProperty("--bubble-out",c.color||S.cfg.accent||"#00c896");var mm=$("mm");mm.scrollTop=mm.scrollHeight;loadAtts();bindTr();
-  $("bk").onclick=function(){view="list";render();};$("sd").onclick=send;$("mn").onclick=chatMenu;$("at").onclick=function(){$("fi").click();};$("mic").onclick=recToggle;$("fi").onchange=function(){if(this.files[0])attach(this.files[0]);this.value="";};
+  $("bk").onclick=function(){view="list";render();};$("sd").onclick=send;$("mn").onclick=chatMenu;if($("callAudio"))$("callAudio").onclick=function(){startCall(c,false);};if($("callVideo"))$("callVideo").onclick=function(){startCall(c,true);};$("at").onclick=function(){$("fi").accept="*/*";$("fi").click();};$("cam").onclick=function(){$("fi").accept="image/*,video/*";$("fi").click();};$("mic").onclick=recToggle;$("em").onclick=function(){var tx=$("tx"),p=tx.selectionStart||tx.value.length;tx.value=tx.value.slice(0,p)+"🙂"+tx.value.slice(p);tx.focus();tx.setSelectionRange(p+2,p+2);};$("fi").onchange=function(){if(this.files[0])attach(this.files[0]);this.value="";this.accept="*/*";};
   $("tx").oninput=function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,110)+"px";typPing();};
-  $("del").onclick=function(){if(confirm("Supprimer ce contact et toute la conversation ?")){(S.msgs[cur]||[]).forEach(function(m){if(m.att)idbDel(m.att.key);});S.contacts=S.contacts.filter(function(x){return x.id!==cur;});delete S.msgs[cur];delete S.unread[cur];save();view="list";render();}};
 }
 function send(){var t=$("tx").value.trim();if(!t)return;var c0=contact(cur);if(c0&&c0.blocked)return toast("Débloquez ce contact pour lui écrire (menu ⋮)");var m={id:uid(),from:"me",text:t,ts:Date.now()};if(c0&&c0.eph)m.ex=Date.now()+c0.eph*1000;if(REPLY){m.rp={text:(REPLY.text||"").slice(0,100),who:REPLY.from==="me"?"Moi":(contact(cur).name)};REPLY=null;}(S.msgs[cur]=S.msgs[cur]||[]).push(m);save();renderChat($("app"));$("tx").focus();sendOne(contact(cur),m);if(S.cfg&&S.cfg.mode==="sms")smsOut(contact(cur),m);else whyNot(contact(cur));}
 setTimeout(function(){var s=$("splash");if(!s)return;s.classList.add("out");setTimeout(function(){s.remove();},600);},1500);purgeEph();setInterval(purgeEph,30000);applyCfg();render();checkServerHealth();setInterval(checkServerHealth,20000);startLive();window.addEventListener("online",function(){upd();checkServerHealth();startLive();});

@@ -48,7 +48,9 @@ test('hidden discussions open through a discreet long press on the original logo
   assert.match(html, /Accès discret aux discussions masquées/);
   assert.match(html, /a\.querySelector\("header \.logo"\)/);
   assert.match(html, /hiddenPressTimer=setTimeout\(function\(\)\{/);
-  assert.match(html, /showHiddenChats=true;view="list";render\(\)/);
+  assert.match(html, /hiddenGate\(\)/);
+  assert.match(html, /function submitHiddenPin\(\)/);
+  assert.match(html, /hiddenPinHash\(pin,S\.cfg\.hiddenPinSalt\)/);
   assert.match(html, /"🔒 Espace privé"/);
   assert.doesNotMatch(html, /id="vh"/);
   assert.match(html, /showHiddenChats\?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS"/);
@@ -95,4 +97,142 @@ test('server indicator checks the HTTP health endpoint independently from realti
   assert.match(html, /fetch\("\/api\/health"/);
   assert.match(html, /SERVER_STATE/);
   assert.match(html, /LIVE=true;upd\(\)/);
+});
+
+test('reference palette preserves the logo artwork while matching its cyan and navy colors', () => {
+  assert.match(html, /#00d8f4/);
+  assert.match(html, /#06152f/);
+  assert.match(html, /aria-label="Logo MARKEZ MESSAGE"/);
+  assert.match(html, /var LOGO=.*#06152f.*#00d8f4/);
+});
+
+test('hidden conversations require a locally configured PIN keypad', () => {
+  assert.match(html, /class="hidden-keypad"/);
+  assert.match(html, /function hiddenPinHash\(pin,salt\)/);
+  assert.match(html, /hiddenPinSalt/);
+  assert.match(html, /hiddenPinMode==="confirm"/);
+});
+
+test('health status separates a reachable API from database availability', () => {
+  assert.match(html, /SERVER_STATE="online"/);
+  assert.match(html, /DB_STATE=j\.database\|\|"unknown"/);
+  assert.match(html, /accessible · base déconnectée/);
+  assert.match(html, /HEALTH_ERROR/);
+});
+
+
+test('reference menu keeps BitChat Premium visible and exposes the three-profile manager', () => {
+  const menu = html.slice(html.indexOf('function mainMenu()'), html.indexOf('window.addEventListener("online"', html.indexOf('function mainMenu()')));
+  assert.match(menu, /BitChat Premium/);
+  assert.match(menu, /👤 Profils/);
+  assert.ok(menu.indexOf('Contacts') < menu.indexOf('BitChat Premium'));
+  assert.ok(menu.indexOf('Espace privé') < menu.indexOf('BitChat Premium'));
+  assert.ok(menu.indexOf('BitChat Premium') < menu.indexOf('Profils'));
+  assert.match(html, /total>=3/);
+  assert.match(html, /Limite atteinte \(3\/3\)/);
+  assert.match(html, /Profil '\+\(i\+1\)/);
+  assert.match(html, /id="profileCount"/);
+});
+
+
+test('reference drawer separates BitChat Premium and profile sections', () => {
+  assert.match(html, /Messagerie maillée Bluetooth/);
+  assert.match(html, /dr-divider/);
+  assert.match(html, /data-v="premium"/);
+  assert.match(html, /data-v="acct"/);
+});
+
+
+test('responsive layout preserves the four navigation entries across phone tablet and desktop', () => {
+  assert.match(html, /@media \(min-width: 1024px\)/);
+  assert.match(html, /@media \(min-width: 640px\) and \(max-width: 1023px\)/);
+  assert.match(html, /@media \(max-width: 639px\)/);
+  assert.match(html, /@media \(max-width: 380px\)/);
+  assert.match(html, /@media \(max-height: 520px\) and \(orientation: landscape\)/);
+  assert.match(html, /width:100%;max-width:1600px/);
+  assert.match(html, /flex-direction:column/);
+  assert.match(html, /Discussions/);
+  assert.match(html, /Statuts/);
+  assert.match(html, /Communautés/);
+  assert.match(html, /Appels/);
+});
+
+test('reference interface promotes the main three-dot menu and keeps settings inside it', () => {
+  assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
+  assert.match(html, /o\.className="sheet"\+\(kind\?/);
+  assert.match(html, /sheet\("MENU PRINCIPAL",items,"main-menu-sheet"\)/);
+  assert.match(html, /\.main-menu-btn\{width:56px/);
+  assert.match(html, /\.main-menu-sheet>div/);
+  assert.match(html, /\["⚙ Paramètres"/);
+});
+
+test('hidden discussions use a tactile long press with clear feedback and a PIN gate', () => {
+  assert.match(html, /aria-label","Appui long pour ouvrir les discussions masquées"/);
+  assert.match(html, /logoTarget\.classList\.add\("hidden-pressing"\)/);
+  assert.match(html, /},650\)/);
+  assert.match(html, /hiddenGate\(\)/);
+  assert.match(html, /class="hidden-keypad"/);
+  assert.match(html, /function submitHiddenPin\(\)/);
+});
+
+test('reference visual treatment reaches the chat screen and message composer', () => {
+  assert.match(html, /Harmonisation des écrans secondaires avec la même maquette/);
+  assert.match(html, /\.bubble\.sent\{background:linear-gradient/);
+  assert.match(html, /\.bubble\.received\{background:linear-gradient/);
+  assert.match(html, /\.bar textarea:focus/);
+  assert.match(html, /\.bar \.send\{width:44px/);
+  assert.match(html, /\.ch\{background:linear-gradient/);
+});
+
+test('reference main layout gives the three-dot menu a prominent labelled control', () => {
+  assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
+  assert.match(html, /<small>MENU<\/small>/);
+  assert.match(html, /MENU PRINCIPAL/);
+  assert.match(html, /⚙ Paramètres/);
+});
+
+test('reference header includes a working search shortcut and chat audio/video actions', () => {
+  assert.match(html, /id="headerSearch"/);
+  assert.match(html, /search\.onclick=function\(\)/);
+  assert.match(html, /id="callAudio"/);
+  assert.match(html, /id="callVideo"/);
+  assert.match(html, /startCall\(c,false\)/);
+  assert.match(html, /startCall\(c,true\)/);
+});
+
+test('main menu opens as a branded side panel and chat deletion is available in chat actions', () => {
+  assert.match(html, /class="menu-hero"/);
+  assert.match(html, /width:min\(390px,91vw\)/);
+  assert.match(html, /Supprimer la discussion/);
+  assert.doesNotMatch(html, /id="del" title="Supprimer"/);
+});
+
+test('hidden PIN view is a dedicated reference screen without the main bottom navigation', () => {
+  assert.match(html, /class="hidden-screen"/);
+  assert.match(html, /id="hiddenBackTop"/);
+  assert.match(html, /id="hiddenMenu"/);
+  assert.match(html, /Vos discussions masquées/);
+  assert.match(html, /\.hidden-keypad button\[data-key="valider"\]/);
+});
+
+test('main menu sign-out action uses the existing account logout flow', () => {
+  assert.match(html, /function logoutAccount\(\)/);
+  assert.match(html, /if\(confirm\("Se déconnecter de MARKEZ MESSAGE \?"\)\)logoutAccount\(\)/);
+  assert.match(html, /\$\("lo"\)\.onclick=logoutAccount/);
+});
+
+test('reference chat composer keeps emoji, text, attachment, camera, voice and send controls', () => {
+  assert.match(html, /id="em"/);
+  assert.match(html, /id="tx" rows="1" placeholder="Écrire un message/);
+  assert.match(html, /id="at"/);
+  assert.match(html, /id="cam"/);
+  assert.match(html, /id="mic"/);
+  assert.match(html, /id="sd" aria-label="Envoyer"/);
+  assert.match(html, /\$\("fi"\)\.accept="image\/\*,video\/\*"/);
+});
+
+test('reference main menu has no generic cancel button and highlights BitChat Premium', () => {
+  assert.match(html, /var cancel=kind==="main-menu-sheet"\?"":/);
+  assert.match(html, /\.main-menu-sheet \.btn\[data-i="3"\]/);
+  assert.match(html, /margin-top:auto/);
 });
