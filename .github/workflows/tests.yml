@@ -9,6 +9,7 @@ on:
       - work-reference-interface-health-20270101
       - fix-user-reported-issues-20270101
       - fix/snapdeploy-postgres-startup-20270101
+      - feature/contact-avatar-payment-foundation-20270101
       - feature/web-push-notifications
   pull_request:
 
