@@ -34,7 +34,9 @@ test('production chat does not expose the fake incoming-message simulator', () =
 test('main navigation exposes discussions, statuses, communities and calls only', () => {
   assert.match(html, /\["list","💬","Discussions"\],\["status","◉","Statuts"\],\["comm","🌐","Communautés"\],\["calls",\x27<svg class="nav-phone"/);
   assert.match(html, /function mainMenu\(\)/);
-  assert.match(html, /\["⚙ Réglages"/);
+  const menu=html.slice(html.indexOf("function mainMenu"),html.indexOf("window.addEventListener",html.indexOf("function mainMenu")));
+  assert.doesNotMatch(menu, /Communautés/);
+  assert.match(html, /\["⚙ Paramètres"/);
 });
 
 test('hidden discussions are reachable only through the discreet main menu', () => {
@@ -47,7 +49,7 @@ test('hidden discussions are reachable only through the discreet main menu', () 
 test('status screen has no color palette and accepts TikTok video links', () => {
   assert.match(html, /id="sturl"/);
   assert.match(html, /Ouvrir la vidéo TikTok/);
-  assert.ok(html.includes("tiktok.com"));
+  assert.ok(html.includes("tiktok\\.com"));
   assert.doesNotMatch(html, /class="status-colors"/);
   assert.doesNotMatch(html, /var SC=/);
   assert.match(html, /MISES À JOUR DE MES CONTACTS/);
