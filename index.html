@@ -498,6 +498,10 @@ header{box-shadow:0 4px 18px color-mix(in srgb,var(--ref-cyan),transparent 88%)}
 .delivered-checks{color:#a8d9e9;font-size:13px;font-weight:700}
 @media(max-width:380px){.bar{gap:4px!important;padding-left:6px!important;padding-right:6px!important}.bar .ib{width:30px;min-width:30px}.bar .mic-send{width:43px;height:43px;min-width:43px;flex-basis:43px}.bubble{max-width:89%}}
 </style>
+<style id="reference-search-shortcut">
+main:has(.reference-quick-nav) .sr{display:none}
+main:has(.reference-quick-nav) .sr[style*="display: block"]{display:block!important;padding-top:10px}
+</style>
 </head>
 <body>
 <div id="splash"><div style="width:124px;height:124px;border-radius:32px;background:#00c896;display:grid;place-items:center;box-shadow:0 8px 30px rgba(0,200,150,.35)"><svg viewBox="0 0 40 40" width="104" height="104"><rect x="4" y="5" width="22" height="16" rx="4" fill="#06251f"/><path d="M8 20l-3 5 8-5z" fill="#06251f"/><path d="M9.5 17V9l5.5 5 5.5-5v8" stroke="#00c896" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="18" width="19" height="14" rx="4" fill="#00c896" stroke="#06251f" stroke-width="2"/><path d="M32 31l2.5 4.5-7-4.5z" fill="#06251f"/><circle cx="22" cy="25" r="1.6" fill="#06251f"/><circle cx="26.5" cy="25" r="1.6" fill="#06251f"/><circle cx="31" cy="25" r="1.6" fill="#06251f"/></svg></div><h1>MARKEZ MESSAGE</h1><p>MESSAGE • CONNECT • SHARE</p></div>
@@ -553,7 +557,7 @@ function shell(a,title,body,tab,extra){
   Array.prototype.forEach.call(a.querySelectorAll(".nv button"),function(b){b.onclick=function(){view=b.getAttribute("data-t");showHiddenChats=false;render();};});
   var menu=$("mainMenu");if(menu)menu.onclick=mainMenu;bindReferenceQuickNav();
   bindReferenceQuickNav();
-  var search=$("headerSearch");if(search)search.onclick=function(){if(view!=="list"||showHiddenChats){showHiddenChats=false;view="list";render();}setTimeout(function(){var q=$("q");if(q){q.focus();q.scrollIntoView({block:"nearest"});}},30);};
+  var search=$("headerSearch");if(search)search.onclick=function(){if(view!=="list"||showHiddenChats){showHiddenChats=false;view="list";render();}setTimeout(function(){var q=$("q");if(q){var wrap=q.closest(".sr");if(wrap){var open=wrap.style.display!=="block";wrap.style.display=open?"block":"none";if(open){q.focus();q.scrollIntoView({block:"nearest"});}}}},30);};
 }
 function mainMenu(){openDr();}
 window.addEventListener("online",function(){if($("st"))$("st").innerHTML=stTxt();});
