@@ -341,3 +341,20 @@ test('conversation previews distinguish read arrows from delivered checks', () =
   assert.match(html, /class="read-arrows"/);
   assert.match(html, /class="preview-checks"/);
 });
+
+
+test('voice recording has no free or premium duration cutoff', () => {
+  assert.match(html, /function recToggle\(\)/);
+  assert.match(html, /mr\.start\(\)/);
+  assert.doesNotMatch(html, /setInterval\(function\(\)\{if\(Date\.now\(\)-t0>=/);
+  assert.doesNotMatch(html, /plan==="premium"\?300000:180000/);
+});
+
+test('status cards open a full-screen viewer with previous and next navigation', () => {
+  assert.match(html, /function openStatusViewer\(list,id\)/);
+  assert.match(html, /data-open-status=/);
+  assert.match(html, /status-viewer-prev/);
+  assert.match(html, /status-viewer-next/);
+  assert.match(html, /\/api\/statuses\//);
+  assert.match(html, /expire après 24 h/);
+});
