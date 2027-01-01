@@ -138,7 +138,7 @@ router.get('/:id/media-url', requireAuth, async (req, res, next) => {
   if (!statusMedia.isConfigured()) return res.status(503).json({ error: 'STATUS_MEDIA_STORAGE_NOT_CONFIGURED' });
   try {
     const result = await pool.query(
-      `SELECT s.media_object_key
+      `SELECT s.media_object_key, s.media_mime
        FROM statuses s
        WHERE s.id=$1 AND s.expires_at > now()
          AND (
