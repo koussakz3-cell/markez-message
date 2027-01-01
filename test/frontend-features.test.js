@@ -56,7 +56,7 @@ test('hidden discussions open through a discreet menu entry and PIN gate', () =>
   assert.match(html, /hiddenGate\(\)/);
   assert.match(html, /function submitHiddenPin\(\)/);
   assert.match(html, /hiddenPinHash\(pin,S\.cfg\.hiddenPinSalt\)/);
-  assert.match(html, /"Discussions masquées","hidden"/);
+  assert.match(html, /"lock","Discussions masquées","hidden"/);
   assert.doesNotMatch(html, /id="vh"/);
   assert.match(html, /showHiddenChats\?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS"/);
 });
@@ -144,8 +144,8 @@ test('reference drawer groups profile, premium and account actions', () => {
   assert.match(html, /Profitez de plus d’avantages/);
   assert.match(html, /drawer-premium/);
   assert.match(html, /data-v="premium"/);
-  assert.match(html, /"Changer de profil","acct"/);
-  assert.match(html, /"Paramètres","settings"/);
+  assert.match(html, /"user","Changer de profil","acct"/);
+  assert.match(html, /"settings","Paramètres","settings"/);
   assert.match(html, /"Discussions masquées","hidden"/);
 });
 
