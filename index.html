@@ -179,7 +179,7 @@ function bindRows(){Array.prototype.forEach.call(document.querySelectorAll(".row
 
 var showHiddenChats=false;
 function renderList(a){setTimeout(bindConn,0);
-  shell(a,showHiddenChats?"ESPACE PRIVÉ":"MES DISCUSSIONS",connBar()+'<div class="sr"><input type="text" id="q" placeholder="'+(showHiddenChats?"Rechercher dans l’espace privé":"Rechercher une discussion")+'"></div>'+(showHiddenChats?'<div class="note" style="margin:0 12px 8px">🔒 Discussions masquées — visibles uniquement depuis cet espace.</div>':"") + '<div id="lst"></div>',"list",'<button class="fab" id="fab">+</button>');
+  shell(a,showHiddenChats?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS",connBar()+'<div class="sr"><input type="text" id="q" placeholder="'+(showHiddenChats?"Rechercher une discussion masquée":"Rechercher une discussion")+'"></div>'+(showHiddenChats?'<div class="note" style="margin:0 12px 8px">🔒 Discussions masquées — accès discret par appui long sur le logo.</div>':"") + '<div id="lst"></div>',"list",'<button class="fab" id="fab">+</button>');
   $("fab").onclick=function(){view="add";render();};
   function f(){var q=$("q").value.trim().toLowerCase();
     var L=S.contacts.filter(function(c){var l=lastMsg(c.id);return (!!c.hidden)===showHiddenChats&&(!q||c.name.toLowerCase().indexOf(q)>-1||(l&&l.text.toLowerCase().indexOf(q)>-1));}).sort(function(x,y){var p=lastMsg(x.id),r=lastMsg(y.id);return(r?r.ts:0)-(p?p.ts:0);});
