@@ -624,7 +624,6 @@ function shell(a,title,body,tab,extra){
   }
   Array.prototype.forEach.call(a.querySelectorAll(".nv button"),function(b){b.onclick=function(){view=b.getAttribute("data-t");showHiddenChats=false;render();};});
   var menu=$("mainMenu");if(menu)menu.onclick=mainMenu;bindReferenceQuickNav();
-  bindReferenceQuickNav();
   var search=$("headerSearch");if(search)search.onclick=function(){if(view==="comm"){var cmq=$("cmq");if(cmq){var show=cmq.style.display!=="block";cmq.style.display=show?"block":"none";if(show)cmq.focus();}return;}if(view!=="list"||showHiddenChats){showHiddenChats=false;view="list";render();}setTimeout(function(){var q=$("q");if(q){var wrap=q.closest(".sr");if(wrap){var open=wrap.style.display!=="block";wrap.style.display=open?"block":"none";if(open){q.focus();q.scrollIntoView({block:"nearest"});}}}},30);};
 }
 function mainMenu(){openDr();}
@@ -692,7 +691,7 @@ function referenceQuickNav(active){return '<div class="reference-quick-nav" aria
 function bindReferenceQuickNav(){var nav=document.querySelector(".reference-quick-nav");if(!nav)return;Array.prototype.forEach.call(nav.querySelectorAll("button[data-ref-view]"),function(b){b.onclick=function(){view=b.getAttribute("data-ref-view");render();};});}
 function renderList(a){setTimeout(bindConn,0);
   shell(a,showHiddenChats?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS",connBar()+'<div class="sr"><input type="text" id="q" placeholder="'+(showHiddenChats?"Rechercher une discussion masquée":"Rechercher une discussion")+'"></div>'+(showHiddenChats?'<div class="note" style="margin:0 12px 8px">⌑ Discussions masquées — accès discret par appui long sur le logo.</div>':"") + '<div id="lst"></div>',"list",'<button class="fab" id="fab">+</button>');
-  $("fab").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 3z"/><path d="M12 8v6M9 11h6"/></svg>';$("fab").onclick=function(){view="add";render();};bindReferenceQuickNav();
+  $("fab").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 3z"/><path d="M12 8v6M9 11h6"/></svg>';$("fab").onclick=function(){view="add";render();};
   function f(){var q=$("q").value.trim().toLowerCase();
     var L=S.contacts.filter(function(c){var l=lastMsg(c.id);return (!!c.hidden)===showHiddenChats&&(!q||c.name.toLowerCase().indexOf(q)>-1||(l&&l.text.toLowerCase().indexOf(q)>-1));}).sort(function(x,y){var p=lastMsg(x.id),r=lastMsg(y.id);return(r?r.ts:0)-(p?p.ts:0);});
     var h=L.length?"":'<div class="empty">'+(q?"Aucun résultat.":"Aucune discussion.<br>Appuyez sur <b>+</b> pour ajouter un contact.")+"</div>";
