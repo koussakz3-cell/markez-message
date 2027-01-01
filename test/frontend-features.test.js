@@ -32,7 +32,7 @@ test('production chat does not expose the fake incoming-message simulator', () =
 
 
 test('main navigation exposes discussions, statuses, communities and calls only', () => {
-  assert.match(html, /\[\["list","💬","Discussions"\],\["status","◉","Statuts"\],\["comm","🌐","Communautés"\],\["calls","☎","Appels"\]\]/);
+  assert.match(html, /\["list","💬","Discussions"\],\["status","◉","Statuts"\],\["comm","🌐","Communautés"\],\["calls",\x27<svg class="nav-phone"/);
   assert.match(html, /function mainMenu\(\)/);
   assert.match(html, /\["⚙ Réglages"/);
 });
@@ -41,4 +41,25 @@ test('hidden discussions are reachable only through the discreet main menu', () 
   assert.match(html, /"🔒 Espace privé"/);
   assert.doesNotMatch(html, /id="vh"/);
   assert.match(html, /showHiddenChats\?"ESPACE PRIVÉ":"MES DISCUSSIONS"/);
+});
+
+
+test('status screen uses expanded story cards and a broader status color palette', () => {
+  assert.match(html, /class="status-card"/);
+  assert.match(html, /class="status-ring"/);
+  assert.match(html, /MISES À JOUR DE MES CONTACTS/);
+  assert.match(html, /#d65c9f/);
+  assert.match(html, /#b76b4c/);
+});
+
+test('personalization offers an expanded palette while preserving the fixed brand logo', () => {
+  assert.match(html, /Rouge corail/);
+  assert.match(html, /Bleu profond/);
+  assert.match(html, /function applyCfg\(\)[\\s\\S]*?--bubble-out/);
+  assert.match(html, /aria-label="Logo MARKEZ MESSAGE"/);
+});
+
+test('calls navigation uses a classic handset outline icon', () => {
+  assert.match(html, /class="nav-phone"/);
+  assert.match(html, /stroke-linecap="round"/);
 });
