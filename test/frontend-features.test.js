@@ -283,3 +283,20 @@ test('global accent palette drives the chat theme and the conversation backgroun
   assert.match(html, /var\(--mm-accent\)/);
   assert.match(html, /c\.accent=this\.value;save\(\);applyCfg\(\)/);
 });
+
+test('discussion screen mirrors the reference quick navigation with five icon-labelled destinations', () => {
+  assert.match(html, /function referenceQuickNav\(\)/);
+  for (const label of ['Discussions','Statuts','Communautés','Chaînes','Appels']) assert.ok(html.includes('>'+label+'</button>') || html.includes('>'+label+'<'));
+  assert.match(html, /data-ref-view="channels"/);
+  assert.match(html, /reference-quick-navigation/);
+  assert.match(html, /main:has\(\.reference-quick-nav\)>.ref-screen-title/);
+});
+
+test('functional controls use neutral symbols rather than decorative animal or object emojis', () => {
+  const menu = html.slice(html.indexOf('function chatMenu()'), html.indexOf('function toggleBlock', html.indexOf('function chatMenu()')));
+  assert.match(menu, /Masquer cette discussion/);
+  assert.match(menu, /Bloquer ce contact/);
+  assert.match(menu, /Signaler ce contact/);
+  assert.match(menu, /Supprimer la discussion/);
+  assert.doesNotMatch(menu, /[🐵🙈🐒🚩🗑📡⭐]/u);
+});
