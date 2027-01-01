@@ -39,7 +39,11 @@ test('main navigation exposes discussions, statuses, communities and calls only'
   assert.match(html, /\["⚙ Paramètres"/);
 });
 
-test('hidden discussions are reachable only through the discreet main menu', () => {
+test('hidden discussions open through a discreet long press on the original logo', () => {
+  assert.match(html, /Accès discret aux discussions masquées/);
+  assert.match(html, /a\.querySelector\("header \.logo"\)/);
+  assert.match(html, /hiddenPressTimer=setTimeout\(function\(\)\{/);
+  assert.match(html, /showHiddenChats=true;view="list";render\(\)/);
   assert.match(html, /"🔒 Espace privé"/);
   assert.doesNotMatch(html, /id="vh"/);
   assert.match(html, /showHiddenChats\?"ESPACE PRIVÉ":"MES DISCUSSIONS"/);
