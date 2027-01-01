@@ -52,3 +52,17 @@ test('login and refresh sessions return the actual subscription state', () => {
   assert.ok(auth.includes('SELECT premium_until FROM accounts WHERE id=$1'));
   assert.ok(auth.includes("plan: activePremium ? 'premium' : 'free'"));
 });
+
+ 
+test('monthly and annual Premium billing use server-calculated prices and expiry periods', () => {
+  const routes = fs.readFileSync(path.join(root, 'payments.js'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'migrations', '022_subscription_billing_periods.sql'), 'utf8');
+  const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
+  assert.match(routes, /period: z\\.enum\\(\\['monthly', 'annual'\\]\\)/);
+  assert.match(routes, /parsed\\.data\\.period === 'annual' \\? 32400 : 3000/);
+  assert.match(routes, /interval '12 months'/);
+  assert.match(routes, /interval '1 month'/);
+  assert.match(migration, /billing_period/);
+  assert.match(migration, /32400/);
+  assert.match(runner, /022_subscription_billing_periods\\.sql/);
+});
