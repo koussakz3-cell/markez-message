@@ -108,9 +108,20 @@ function readPhoto(f,cb){var r=new FileReader();r.onload=function(){var im=new I
 var LOGO='<div class="logo"><div class="logo-icon"><svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE"><rect x="4" y="5" width="22" height="16" rx="4" fill="#06251f"/><path d="M8 20l-3 5 8-5z" fill="#06251f"/><path d="M9.5 17V9l5.5 5 5.5-5v8" stroke="#00c896" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="18" width="19" height="14" rx="4" fill="#00c896" stroke="#06251f" stroke-width="2"/><path d="M32 31l2.5 4.5-7-4.5z" fill="#06251f"/><circle cx="22" cy="25" r="1.6" fill="#06251f"/><circle cx="26.5" cy="25" r="1.6" fill="#06251f"/><circle cx="31" cy="25" r="1.6" fill="#06251f"/></svg></div><div><h1>MARKEZ MESSAGE</h1><p>MESSAGE • CONNECT • SHARE</p></div></div>';
 var LIVE=false,ES=null;function stTxt(){return'<b style="color:#00c896">'+modeName()+'</b> · <b>GRATUIT</b> · <i class="d" style="background:'+(navigator.onLine?"#e6a100":"#8a9aa0")+'"></i>'+(navigator.onLine?"Internet détecté":"Hors connexion")+" · Serveur : "+(netOff()?"désactivé (mode local)":LIVE?(POLL?"connecté (vérification toutes les 15 s)":"connecté"):S.acc?(sessionOk()?"reconnexion…":"connexion expirée"):"non connecté");}
 function shell(a,title,body,tab,extra){
-  a.innerHTML="<header>"+LOGO+'</header><div class="stt" id="st">'+stTxt()+'</div><main><p class="st">'+title+"</p>"+body+"</main>"+(extra||"")+
-  '<nav class="nv">'+[["list","💬","Messages"],["calls","📞","Appels"],["status","🟢","Statuts"],["contacts","👥","Contacts"],["feed","📰","Fil"],["settings","⚙","Réglages"]].map(function(x){return'<button data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'"><b>'+x[1]+"</b>"+x[2]+"</button>";}).join("")+"</nav>";
-  Array.prototype.forEach.call(a.querySelectorAll(".nv button"),function(b){b.onclick=function(){view=b.getAttribute("data-t");render();};});
+  a.innerHTML="<header>"+LOGO+'<button class="ib" id="mainMenu" aria-label="Menu principal" title="Menu">⋮</button></header><div class="stt" id="st">'+stTxt()+'</div><main><p class="st">'+title+"</p>"+body+"</main>"+(extra||"")+
+  '<nav class="nv">'+[["list","💬","Discussions"],["status","◉","Statuts"],["comm","🌐","Communautés"],["calls","☎","Appels"]].map(function(x){return'<button data-t="'+x[0]+'" class="'+(tab===x[0]?"on":"") +'"><b>'+x[1]+"</b>"+x[2]+"</button>";}).join("")+"</nav>";
+  Array.prototype.forEach.call(a.querySelectorAll(".nv button"),function(b){b.onclick=function(){view=b.getAttribute("data-t");showHiddenChats=false;render();};});
+  var menu=$("mainMenu");if(menu)menu.onclick=mainMenu;
+}
+function mainMenu(){
+  var items=[[showHiddenChats?"↩ Quitter l’espace privé":"🔒 Espace privé",function(){showHiddenChats=!showHiddenChats;view="list";render();}],
+    ["👥 Contacts",function(){showHiddenChats=false;view="contacts";render();}],
+    ["⭕ Cercles",function(){showHiddenChats=false;view="circles";render();}],
+    ["📰 Fil d’actualité",function(){showHiddenChats=false;view="feed";render();}],
+    ["⚙ Réglages",function(){showHiddenChats=false;view="settings";render();}],
+    ["👤 Mon profil",function(){showHiddenChats=false;view="profile";render();}],
+    ["Compte et abonnement",function(){showHiddenChats=false;view="acct";render();}]];
+  sheet("MENU MARKEZ MESSAGE",items);
 }
 window.addEventListener("online",function(){if($("st"))$("st").innerHTML=stTxt();});
 window.addEventListener("offline",function(){if($("st"))$("st").innerHTML=stTxt();});
@@ -139,10 +150,8 @@ function bindRows(){Array.prototype.forEach.call(document.querySelectorAll(".row
 
 var showHiddenChats=false;
 function renderList(a){setTimeout(bindConn,0);
-  shell(a,"MES DISCUSSIONS",connBar()+'<div class="sr"><button class="btn g" id="vh" style="width:100%;margin-bottom:8px">Afficher les discussions masquées</button><input type="text" id="q" placeholder="Rechercher une discussion"></div><div id="lst"></div>',"list",'<button class="fab" id="fab">+</button>');
+  shell(a,showHiddenChats?"ESPACE PRIVÉ":"MES DISCUSSIONS",connBar()+'<div class="sr"><input type="text" id="q" placeholder="'+(showHiddenChats?"Rechercher dans l’espace privé":"Rechercher une discussion")+'"></div>'+(showHiddenChats?'<div class="note" style="margin:0 12px 8px">🔒 Discussions masquées — visibles uniquement depuis cet espace.</div>':"") + '<div id="lst"></div>',"list",'<button class="fab" id="fab">+</button>');
   $("fab").onclick=function(){view="add";render();};
-  $("vh").onclick=function(){showHiddenChats=!showHiddenChats;renderList($("app"));};
-  if(showHiddenChats)$("vh").textContent="Retour aux discussions normales";
   function f(){var q=$("q").value.trim().toLowerCase();
     var L=S.contacts.filter(function(c){var l=lastMsg(c.id);return (!!c.hidden)===showHiddenChats&&(!q||c.name.toLowerCase().indexOf(q)>-1||(l&&l.text.toLowerCase().indexOf(q)>-1));}).sort(function(x,y){var p=lastMsg(x.id),r=lastMsg(y.id);return(r?r.ts:0)-(p?p.ts:0);});
     var h=L.length?"":'<div class="empty">'+(q?"Aucun résultat.":"Aucune discussion.<br>Appuyez sur <b>+</b> pour ajouter un contact.")+"</div>";
@@ -387,7 +396,7 @@ function recToggle(){if(REC){REC.stop();return;}
     mr.start();if($("mic"))$("mic").textContent="⏹";tm=setInterval(function(){if(Date.now()-t0>=(S.acc&&S.acc.plan==="premium"?300000:180000))mr.stop();},500);}).catch(function(){toast("Micro refusé ou indisponible");});}
 function sheet(title,items){var o=document.createElement("div");o.className="sheet";o.innerHTML='<div><p class="st" style="margin:4px 6px">'+esc(title)+"</p>"+items.map(function(x,i){return'<button class="btn g" data-i="'+i+'">'+x[0]+"</button>";}).join("")+'<button class="btn" data-i="-1">Annuler</button></div>';
   document.body.appendChild(o);o.onclick=function(e){if(e.target===o)o.remove();};Array.prototype.forEach.call(o.querySelectorAll("button"),function(b){b.onclick=function(){var i=+b.getAttribute("data-i");o.remove();if(i>=0)items[i][1]();};});}
-function chatMenu(){var c=contact(cur);if(!c)return;var items=[[c.hidden?"👁️ Réafficher cette discussion":"🙈 Masquer cette discussion",function(){var next=!c.hidden,previous=!!c.hidden;c.hidden=next;save();view="list";render();if(S.acc&&sessionOk()&&c.conversationId){api("/api/hidden-conversations/"+encodeURIComponent(c.conversationId),{method:"PUT",body:{hidden:next}}).then(function(j){if(!j._ok){c.hidden=previous;save();render();return toast(j.error||"Masquage non synchronisé");}toast(next?"Discussion masquée sur ce compte":"Discussion réaffichée sur ce compte");}).catch(function(){c.hidden=previous;save();render();toast("Serveur injoignable : modification annulée");});}else toast(next?"Discussion masquée sur cet appareil":"Discussion réaffichée sur cet appareil");}]];if(c.phone&&!c.group){items.push([c.blocked?"✅ Débloquer ce contact":"🚫 Bloquer ce contact",function(){toggleBlock(c);}]);items.push(["🚩 Signaler ce contact",function(){reportC(c);}]);}sheet(c.name,items);}
+function chatMenu(){var c=contact(cur);if(!c)return;var items=[[c.hidden?"👁️ Réafficher cette discussion":"🙈 Masquer cette discussion",function(){var next=!c.hidden,previous=!!c.hidden;c.hidden=next;save();showHiddenChats=false;view="list";render();if(S.acc&&sessionOk()&&c.conversationId){api("/api/hidden-conversations/"+encodeURIComponent(c.conversationId),{method:"PUT",body:{hidden:next}}).then(function(j){if(!j._ok){c.hidden=previous;save();render();return toast(j.error||"Masquage non synchronisé");}toast(next?"Discussion masquée sur ce compte":"Discussion réaffichée sur ce compte");}).catch(function(){c.hidden=previous;save();render();toast("Serveur injoignable : modification annulée");});}else toast(next?"Discussion masquée sur cet appareil":"Discussion réaffichée sur cet appareil");}]];if(c.phone&&!c.group){items.push([c.blocked?"✅ Débloquer ce contact":"🚫 Bloquer ce contact",function(){toggleBlock(c);}]);items.push(["🚩 Signaler ce contact",function(){reportC(c);}]);}sheet(c.name,items);}
 function toggleBlock(c){var on=!c.blocked;if(!S.acc||!sessionOk())return toast("Connectez-vous pour bloquer (le serveur applique le blocage)");if(on&&!confirm("Bloquer "+c.name+" ? Vous ne recevrez plus ses messages."))return;
   api("/api/block",{body:{phone:c.phone,on:on}}).then(function(j){if(!j._ok)return toast(j.error||"Erreur");c.blocked=on;save();renderChat($("app"));toast(on?"Contact bloqué":"Contact débloqué");}).catch(function(){toast("Serveur injoignable : blocage non appliqué");});}
 function reportC(c){if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord");sheet("Motif du signalement",[["Spam",function(){sendReport(c,"Spam");}],["Harcèlement ou menaces",function(){sendReport(c,"Harcèlement");}],["Contenu inapproprié",function(){sendReport(c,"Contenu inapproprié");}],["Autre",function(){sendReport(c,"Autre");}]]);}
