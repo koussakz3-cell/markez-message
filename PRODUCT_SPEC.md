@@ -73,8 +73,12 @@ Le menu à trois points donne accès aux fonctions secondaires distinctes : BitC
 - Distinguer clairement « Mes statuts » et « Mises à jour de mes contacts ».
 - Chaque statut affiche l'auteur, son contenu, son ancienneté et une durée de visibilité de 24 heures.
 - Afficher un anneau visuel autour de l'avatar pour les statuts.
-- Permettre de publier un statut texte ou de partager un lien vidéo TikTok valide. Ne pas afficher de palette de couleurs dans l’écran Statuts ; garder le fond de marque turquoise par défaut.
-- Les liens TikTok sont partagés comme liens externes et ouverts sur TikTok ; ils ne constituent pas encore un lecteur vidéo intégré. L’envoi direct de fichiers vidéo, le stockage média et la lecture plein écran restent à construire et tester.
+- Permettre de publier un statut texte, une photo choisie depuis le téléphone, une vidéo choisie depuis le téléphone ou un lien vidéo TikTok valide. Les liens TikTok restent une option supplémentaire : ils ne remplacent pas l’envoi direct de photos et de vidéos.
+- Pour les photos : accepter les formats image courants, afficher un aperçu avant publication et permettre de supprimer/remplacer le média sélectionné.
+- Pour les vidéos : accepter les formats vidéo courants, afficher un aperçu/une lecture avant publication et ne pas imposer de durée artificielle de 5 ou 10 minutes. La limite réelle doit dépendre d'une taille maximale configurable, du stockage disponible et des capacités réseau, pas de la durée seule.
+- Chaque statut média expire après 24 heures comme les statuts texte. Afficher l'auteur, l'ancienneté, le média et les commandes de lecture adaptées. Préserver la visibilité réservée aux contacts autorisés et l'isolation stricte par profil.
+- L'interface de sélection et d'aperçu ne suffit pas : l'envoi direct nécessite une API média authentifiée, un stockage persistant privé, des contrôles de type/taille, des URL de lecture sécurisées, une suppression à l'expiration et des tests entre comptes. Ne pas annoncer la publication photo/vidéo comme opérationnelle avant que toute cette chaîne soit terminée.
+- Les liens TikTok sont partagés comme liens externes et ouverts sur TikTok ; ils restent compatibles avec les statuts texte et médias.
 - Respecter les autorisations et paramètres de confidentialité de visibilité des statuts.
 
 ## 7. Chaînes
