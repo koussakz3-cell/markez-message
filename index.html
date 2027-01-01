@@ -1030,13 +1030,13 @@ setTimeout(function(){var s=$("splash");if(!s)return;s.classList.add("out");setT
 </style>
 
 
-<style id="unified-theme-and-black-chat">
+<style id="unified-theme-and-reference-chat">
 :root{
  --mm-accent:var(--green,#00d8f4);
  --mm-accent-soft:color-mix(in srgb,var(--mm-accent) 18%,transparent);
  --mm-accent-line:color-mix(in srgb,var(--mm-accent) 48%,transparent);
 }
-#app:has(#mm) #mm{background-color:#02050b!important}
+#app:has(#mm) #mm{background-color:#04132b!important}
 #app:has(#mm) #mm .bubble.sent{
  background:linear-gradient(135deg,color-mix(in srgb,var(--mm-accent) 82%,#07172b),color-mix(in srgb,var(--mm-accent) 65%,#07172b))!important;
  border-color:var(--mm-accent-line)!important
@@ -1142,6 +1142,14 @@ main:has(.reference-quick-nav)>.ref-screen-title{display:none!important}
 .call-meta{display:flex;flex-direction:column;align-items:center;gap:4px;color:#a9bdd8}
 .call-meta svg{width:24px;height:24px;fill:none;stroke:#00d8f4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .call-history-note{display:none}
+</style>
+<style id="reference-night-wallpaper">
+#mm{
+ background-color:#04132b!important;
+ background-image:linear-gradient(rgba(2,12,31,.38),rgba(2,12,31,.5)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 900'%3E%3Cdefs%3E%3ClinearGradient id='sky' x2='0' y2='1'%3E%3Cstop stop-color='%23020b25'/%3E%3Cstop offset='.58' stop-color='%230b3c78'/%3E%3Cstop offset='1' stop-color='%23051b3b'/%3E%3C/linearGradient%3E%3CradialGradient id='glow'%3E%3Cstop stop-color='%231b82c9' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%23051b3b' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='900' height='900' fill='url(%23sky)'/%3E%3Cellipse cx='570' cy='280' rx='330' ry='260' fill='url(%23glow)'/%3E%3Ccircle cx='700' cy='170' r='48' fill='%239bdfff' fill-opacity='.8'/%3E%3Cpath d='M0 520 Q140 420 280 500 T560 490 T900 455 V900 H0Z' fill='%23051b3b'/%3E%3Cpath d='M0 650 Q150 540 310 630 T620 600 T900 570 V900 H0Z' fill='%23030e25'/%3E%3Cg fill='%23020b20'%3E%3Cpath d='M0 900V510l-52 82h35l-56 83h43l-65 95h95zM115 900V570l-42 65h28l-48 73h35l-57 88h84zM830 900V510l-52 92h35l-58 86h42l-67 98h100zM960 900V570l-42 68h28l-48 75h36l-58 89h84z'/%3E%3C/g%3E%3Cg fill='%2306132c' stroke='%230a3764' stroke-width='4'%3E%3Cpath d='M510 590h250v160H510zM480 590l155-125 155 125zM550 590v-55h170v55M610 640h48v110h-48zM535 625h35v38h-35zM700 625h35v38h-35z'/%3E%3C/g%3E%3Cpath d='M0 800 Q180 740 330 790 T640 780 T900 755V900H0Z' fill='%23020a1b'/%3E%3C/svg%3E");
+ background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important
+}
+#app:has(.reference-quick-nav) main.ref-main{background-color:rgba(3,12,30,.2)}
 </style>
 </html>
 
