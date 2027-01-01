@@ -289,7 +289,7 @@ function shell(a,title,body,tab,extra){
         hiddenGate();
       },650);
     });
-    ["pointerup","pointercancel","pointerleave","pointerout"].forEach(function(name){logoTarget.addEventListener(name,cancelHiddenPress);});
+    ["pointerup","pointercancel","pointerleave"].forEach(function(name){logoTarget.addEventListener(name,cancelHiddenPress);});
     logoTarget.addEventListener("contextmenu",function(e){if(hiddenPressTriggered)e.preventDefault();});
     logoTarget.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();hiddenGate();}});
   }
