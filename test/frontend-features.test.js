@@ -37,15 +37,15 @@ test('communities appear as circles in the reference drawer and only once in bot
   assert.doesNotMatch(drawer, /Communautés/);
 });
 
-test('main navigation exposes four bottom destinations and five reference quick links', () => {
+test('main navigation exposes four bottom destinations and four reference quick links', () => {
   assert.match(html, /data-t="list"/);
   assert.match(html, /data-t="status"/);
   assert.match(html, /data-t="comm"/);
   assert.match(html, /data-t="calls"/);
   assert.match(html, /function referenceQuickNav\(\)/);
-  for (const label of ['Discussions','Statuts','Communautés','Chaînes','Appels']) assert.ok(html.includes(label));
+  for (const label of ['Discussions','Statuts','Communautés','Appels']) assert.ok(html.includes(label));
+  assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav()'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
   assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
-  assert.match(html, /data-v="settings"/);
 });
 
 test('hidden discussions open through a discreet long press on the original logo', () => {
@@ -125,26 +125,28 @@ test('health status separates a reachable API from database availability', () =>
 });
 
 
-test('reference menu keeps BitChat Premium visible and exposes the three-profile manager', () => {
+test('reference menu keeps BitChat Premium and the latest screenshot menu order', () => {
   const drawer = html.slice(html.indexOf('function buildDr()'), html.indexOf('(function(){var tx=0;', html.indexOf('function buildDr()')));
   assert.match(drawer, /drawer-profile/);
   assert.match(drawer, /BitChat Premium/);
-  assert.match(drawer, /Espace privé/);
-  assert.match(drawer, /Contacts/);
-  assert.match(drawer, /Cercles/);
-  assert.match(drawer, /Chaînes/);
+  assert.match(drawer, /Créer un nouveau groupe/);
+  assert.match(drawer, /Nouveau contact/);
+  assert.match(drawer, /Discussions masquées/);
+  assert.match(drawer, /Paramètres/);
+  assert.match(drawer, /Changer de profil/);
+  assert.match(drawer, /Aide & Support/);
   assert.match(html, /total>=3/);
   assert.match(html, /Limite atteinte \(3\/3\)/);
-  assert.match(html, /id="profileCount"/);
 });
 
 
-test('reference drawer separates BitChat Premium and profile sections', () => {
-  assert.match(html, /Messagerie maillée Bluetooth/);
+test('reference drawer groups profile, premium and account actions', () => {
+  assert.match(html, /Profitez de plus d’avantages/);
   assert.match(html, /drawer-premium/);
   assert.match(html, /data-v="premium"/);
-  assert.match(html, /data-v="profile"/);
-  assert.match(html, /data-v="sub"/);
+  assert.match(html, /data-v="acct"/);
+  assert.match(html, /data-v="settings"/);
+  assert.match(html, /data-v="hidden"/);
 });
 
 
@@ -288,12 +290,12 @@ test('global accent palette drives the chat theme and the conversation backgroun
   assert.match(html, /c\.accent=this\.value;save\(\);applyCfg\(\)/);
 });
 
-test('discussion screen mirrors the reference quick navigation with five icon-labelled destinations', () => {
+test('discussion screen mirrors the latest four-tab reference navigation', () => {
   assert.match(html, /function referenceQuickNav\(\)/);
-  for (const label of ['Discussions','Statuts','Communautés','Chaînes','Appels']) assert.ok(html.includes('>'+label+'</button>') || html.includes('>'+label+'<'));
-  assert.match(html, /data-ref-view="channels"/);
+  for (const label of ['Discussions','Statuts','Communautés','Appels']) assert.ok(html.includes(label));
+  assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav()'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
   assert.match(html, /reference-quick-navigation/);
-  assert.match(html, /main:has\(\.reference-quick-nav\)>.ref-screen-title/);
+  assert.match(html, /latest-reference-screen-alignment/);
 });
 
 test('functional controls use neutral symbols rather than decorative animal or object emojis', () => {
