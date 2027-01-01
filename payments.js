@@ -80,7 +80,11 @@ router.post('/admin/review', async (req, res, next) => {
     );
     if (parsed.data.decision === 'approved') {
       await client.query(
-        'UPDATE accounts SET premium_until=GREATEST(COALESCE(premium_until, now()), now()) + CASE WHEN (SELECT billing_period FROM payment_requests WHERE id=$2)='annual' THEN interval '12 months' ELSE interval '1 month' END WHERE id=$1',
+        \`UPDATE accounts
+         SET premium_until = GREATEST(COALESCE(premium_until, now()), now()) +
+           CASE WHEN (SELECT billing_period FROM payment_requests WHERE id=$2)='annual'
+             THEN interval '12 months' ELSE interval '1 month' END
+         WHERE id=$1\`,
         [payment.account_id, payment.id]
       );
     }
