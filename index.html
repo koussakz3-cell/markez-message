@@ -148,6 +148,60 @@ input[type=text]:focus,.bar textarea:focus,select:focus{border-color:var(--ref-c
 .hidden-keypad button[data-key="effacer"],.hidden-keypad button[data-key="valider"]{font-size:14px;color:#00d8f4}
 .hidden-lock #hiddenBack{width:100%}
 
+
+/* Responsive reference layout: keep the same order, controls and identity at every width. */
+@media (min-width: 1024px) {
+  #app{width:100%;max-width:1600px;margin:0 auto;border-left:1px solid rgba(0,216,244,.12);border-right:1px solid rgba(0,216,244,.12)}
+  header{min-height:76px;padding:16px 26px}
+  header .logo h1{font-size:20px}
+  .stt{padding:9px 24px;min-height:40px}
+  main{margin-left:104px;padding:0 26px 22px}
+  main>.st{margin:18px 0 12px}
+  .nv{position:absolute;left:0;top:116px;bottom:0;width:104px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:8px;padding:18px 9px;background:linear-gradient(180deg,#071b3a,#041326);border-top:0;border-right:1px solid rgba(0,216,244,.38);box-shadow:4px 0 18px rgba(0,180,230,.08)}
+  .nv button{width:100%;min-height:72px;padding:10px 4px;white-space:normal;font-size:11px}
+  .nv b{font-size:21px;margin-bottom:5px}
+  .nv .nav-phone{width:25px;height:25px;margin:0 auto 5px}
+  .row{padding:15px 18px;gap:15px}
+  .av{width:48px;height:48px}
+  .pv{font-size:13px}
+  .dr{top:76px;max-width:360px}
+  .edge{left:116px}
+  .sheet>div{width:min(560px,calc(100vw - 40px))}
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  #app{max-width:100%;width:100%}
+  header{padding:13px 22px}
+  main{padding-left:10px;padding-right:10px}
+  .nv{padding:11px 10px calc(11px + env(safe-area-inset-bottom));gap:8px}
+  .nv button{flex:1;min-height:54px;font-size:12px}
+  .nv b{font-size:21px}
+  .dr{width:min(360px,72vw)}
+}
+@media (max-width: 639px) {
+  #app{width:100%;max-width:600px}
+  header{padding:12px 13px}
+  .nv{min-height:62px}
+  .nv button{flex:1;min-width:0;padding:6px 2px;font-size:10px}
+  .nv b{font-size:18px}
+  main{padding-bottom:8px}
+}
+@media (max-width: 380px) {
+  header{gap:5px;padding-left:9px;padding-right:9px}
+  .logo{gap:7px}
+  .logo h1{font-size:15px;letter-spacing:.5px}
+  .logo p{font-size:10px}
+  .logo-icon{width:36px;height:36px}
+  .logo-icon svg{width:33px;height:33px}
+  .nv button{font-size:9px}
+  .nv b{font-size:17px}
+  .stt{font-size:11px;padding-left:9px;padding-right:9px}
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .nv{padding-top:4px;padding-bottom:4px}
+  .nv button{min-height:42px;padding-top:3px;padding-bottom:3px}
+  .nv b{font-size:16px;margin-bottom:0}
+}
+
 </style>
 </head>
 <body>
