@@ -23,12 +23,14 @@ test('applique les quotas de stockage annoncés', () => {
 });
 
 test('les messages vocaux ne sont pas arrêtés par une minuterie de durée', () => {
-  const recorder = html.match(/function recToggle\\(\\)[\\s\\S]*?(?=\\nfunction )/);
-  assert.ok(recorder, 'fonction recToggle présente');
-  assert.match(recorder[0], /new MediaRecorder/);
-  assert.match(recorder[0], /mr\\.onstop/);
-  assert.doesNotMatch(recorder[0], /setTimeout|180000|300000|3 minutes maximum|5 minutes maximum/);
-  assert.match(recorder[0], /REC\\.stop\\(\\)/);
+  const recorderStart = html.indexOf('function recToggle()');
+  assert.notEqual(recorderStart, -1, 'fonction recToggle présente');
+  const nextFunction = html.indexOf('\\nfunction ', recorderStart + 1);
+  const recorder = html.slice(recorderStart, nextFunction === -1 ? undefined : nextFunction);
+  assert.match(recorder, /new MediaRecorder/);
+  assert.match(recorder, /mr\\.onstop/);
+  assert.doesNotMatch(recorder, /setTimeout|180000|300000|3 minutes maximum|5 minutes maximum/);
+  assert.match(recorder, /REC\\.stop\\(\\)/);
   assert.match(html, /function sendAtt\\(b,name,text\\)[\\s\\S]*?b\\.size>3000000/);
 });
 
