@@ -228,7 +228,7 @@ test('reference chat composer keeps emoji, text, attachment, camera, voice and s
   assert.match(html, /id="cam"/);
   assert.match(html, /id="mic"/);
   assert.match(html, /id="sd" aria-label="Envoyer"/);
-  assert.match(html, /this\.accept="image\/\*,video\/\*"/);
+  assert.match(html, /\$\("fi"\)\.accept="image\/\*,video\/\*"/);
 });
 
 test('reference main menu has no generic cancel button and highlights BitChat Premium', () => {
