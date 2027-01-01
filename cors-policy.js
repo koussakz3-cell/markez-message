@@ -2,6 +2,7 @@
 
 function getAllowedOrigins(value = process.env.CORS_ORIGINS || '') {
   const configured = value.split(',').map((origin) => origin.trim()).filter(Boolean);
+  if (arguments.length > 0) return configured;
   const platformOrigins = [process.env.PUBLIC_APP_URL, process.env.RENDER_EXTERNAL_URL,
     'https://markez-message-ef1fd.containers.snapdeploy.app']
     .filter(Boolean).map((origin) => origin.replace(/\/$/, ''));
