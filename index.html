@@ -114,13 +114,13 @@ function shell(a,title,body,tab,extra){
   var menu=$("mainMenu");if(menu)menu.onclick=mainMenu;
 }
 function mainMenu(){
-  var items=[[showHiddenChats?"↩ Quitter l’espace privé":"🔒 Espace privé",function(){showHiddenChats=!showHiddenChats;view="list";render();}],
+  var items=[["👑 BitChat Premium",function(){showHiddenChats=false;view="premium";render();}],
     ["👥 Contacts",function(){showHiddenChats=false;view="contacts";render();}],
-    ["⭕ Cercles",function(){showHiddenChats=false;view="circles";render();}],
     ["📡 Chaînes",function(){showHiddenChats=false;view="channels";render();}],
-    ["⚙ Réglages",function(){showHiddenChats=false;view="settings";render();}],
+    ["🔒 Espace privé",function(){showHiddenChats=false;view="private";render();}],
     ["👤 Mon profil",function(){showHiddenChats=false;view="profile";render();}],
-    ["Compte et abonnement",function(){showHiddenChats=false;view="acct";render();}]];
+    ["⚙ Paramètres",function(){showHiddenChats=false;view="settings";render();}],
+    ["💳 Compte et abonnement",function(){showHiddenChats=false;view="acct";render();}]];
   sheet("MENU MARKEZ MESSAGE",items);
 }
 window.addEventListener("online",function(){if($("st"))$("st").innerHTML=stTxt();});
@@ -516,7 +516,7 @@ function renderCircles(a){var L=circlesList(),cs=S.contacts.filter(function(c){r
   shell(a,"CERCLES",body,"contacts");
   $("crs").onclick=function(){var n=$("crn").value.trim(),ph=Array.prototype.map.call(document.querySelectorAll("input[type=checkbox]:checked"),function(x){return x.value;});if(!n)return toast("Donnez un nom au cercle");if(!ph.length)return toast("Choisissez au moins une personne");circlesList().push({id:uid(),name:n,phones:ph});save();renderCircles($("app"));toast("Cercle créé");};
   Array.prototype.forEach.call(document.querySelectorAll("button[data-d]"),function(b){b.onclick=function(){if(!confirm("Supprimer ce cercle ?"))return;circlesList().splice(+b.getAttribute("data-d"),1);save();renderCircles($("app"));};});}
-function renderChannels(a){shell(a,"CHAÎNES",'<div class="form"><div class="opt"><h3>📡 Chaînes</h3><p>Les chaînes permettent de suivre les publications d’un créateur ou d’une organisation. Elles sont distinctes des communautés.</p><p style="margin-top:10px;color:var(--muted)">Le service de chaînes doit encore être raccordé au serveur. Aucun faux contenu ne sera affiché.</p></div></div>',"comm");}
+function renderChannels(a){shell(a,"CHAÎNES",'<div class="form"><div class="opt"><h3>📡 Chaînes</h3><p>Les chaînes permettent de suivre les publications d’un créateur ou d’une organisation. Elles sont distinctes des communautés.</p><p style="margin-top:10px;color:var(--muted)">Le service de chaînes doit encore être raccordé au serveur. Aucun faux contenu ne sera affiché.</p></div></div>',"channels");}
 function openGroup(j){var c=S.contacts.find(function(x){return x.gid===j.gid;});if(!c){c={id:uid(),name:j.name,gid:j.gid,group:true,members:[],n:j.n};S.contacts.push(c);S.msgs[c.id]=[];}else c.n=j.n;save();cur=c.id;view="chat";render();}
 function loadComm(){var e=$("clist");if(!e)return;if(!S.acc||!sessionOk()){e.innerHTML='<div class="note">Connectez-vous (Réglages) pour voir les communautés.</div>';return;}
   api("/api/communities?q="+encodeURIComponent($("cmq")?$("cmq").value:"")).then(function(j){if(!$("clist"))return;var L=j.list||[];$("clist").innerHTML=L.length?L.map(function(g,i){return'<div class="row"><div class="mid"><div class="nm">'+esc(g.name)+'</div><div class="pv">'+esc(g.desc||"")+" · "+g.n+' membre(s)</div></div><button class="btn'+(g.joined?" g":"")+'" data-j="'+i+'" style="padding:6px 10px">'+(g.joined?"Ouvrir":"Rejoindre")+"</button></div>";}).join(""):'<div class="empty">Aucune communauté trouvée.</div>';
