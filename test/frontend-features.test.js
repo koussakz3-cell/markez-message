@@ -119,3 +119,17 @@ test('health status separates a reachable API from database availability', () =>
   assert.match(html, /accessible · base déconnectée/);
   assert.match(html, /HEALTH_ERROR/);
 });
+
+
+test('reference menu keeps BitChat Premium visible and exposes the three-profile manager', () => {
+  const menu = html.slice(html.indexOf('function mainMenu()'), html.indexOf('window.addEventListener("online"', html.indexOf('function mainMenu()')));
+  assert.match(menu, /BitChat Premium/);
+  assert.match(menu, /👤 Profils/);
+  assert.ok(menu.indexOf('Contacts') < menu.indexOf('BitChat Premium'));
+  assert.ok(menu.indexOf('Espace privé') < menu.indexOf('BitChat Premium'));
+  assert.ok(menu.indexOf('BitChat Premium') < menu.indexOf('Profils'));
+  assert.match(html, /total>=3/);
+  assert.match(html, /Limite atteinte \(3\/3\)/);
+  assert.match(html, /Profil '\+\(i\+1\)/);
+  assert.match(html, /id="profileCount"/);
+});
