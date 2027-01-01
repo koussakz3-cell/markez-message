@@ -74,5 +74,5 @@ test('each conversation can keep its own selected color from the expanded palett
 
 test('status cards retain the selected safe background color', () => {
   assert.ok(html.includes("var bg=/^#[0-9a-fA-F]{6}$/"));
-  assert.ok(html.includes('style="background:'+bg+''));
+  assert.ok(html.includes("style=\"background:'+bg+'\""));
 });
