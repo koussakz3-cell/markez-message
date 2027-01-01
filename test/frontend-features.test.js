@@ -103,7 +103,7 @@ test('reference palette preserves the logo artwork while matching its cyan and n
   assert.match(html, /#00d8f4/);
   assert.match(html, /#06152f/);
   assert.match(html, /aria-label="Logo MARKEZ MESSAGE"/);
-  assert.doesNotMatch(html, /#00c896/);
+  assert.match(html, /var LOGO=.*#06152f.*#00d8f4/);
 });
 
 test('hidden conversations require a locally configured PIN keypad', () => {
