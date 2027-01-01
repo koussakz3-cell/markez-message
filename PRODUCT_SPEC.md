@@ -72,10 +72,15 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - Chaque statut affiche l'auteur, son contenu, son ancienneté et une durée de visibilité de 24 heures.
 - Afficher un anneau visuel autour de l'avatar pour les statuts.
 - Permettre de publier un statut texte ou de partager un lien vidéo TikTok valide. Ne pas afficher de palette de couleurs dans l’écran Statuts ; garder le fond de marque turquoise par défaut.
-- Prévoir la suite pour photos/vidéos et visualisation plein écran, mais ne pas la considérer comme livrée tant que l'API, le stockage, les règles d'accès et les tests médias ne sont pas en place.
+- Les liens TikTok sont partagés comme liens externes et ouverts sur TikTok ; ils ne constituent pas encore un lecteur vidéo intégré. L’envoi direct de fichiers vidéo, le stockage média et la lecture plein écran restent à construire et tester.
 - Respecter les autorisations et paramètres de confidentialité de visibilité des statuts.
 
-## 7. Chaînes\n\n- Les chaînes sont distinctes des communautés et doivent permettre de suivre les publications d’un créateur ou d’une organisation.\n- L’entrée Chaînes est ajoutée au menu, mais le service serveur, la création, l’abonnement, la publication et la modération des chaînes restent à construire. Ne pas afficher de faux contenu.\n\n## 8. Appels audio et vidéo
+## 7. Chaînes
+
+- Les chaînes sont distinctes des communautés et doivent permettre de suivre les publications d’un créateur ou d’une organisation.
+- L’entrée Chaînes est ajoutée au menu, mais le service serveur, la création, l’abonnement, la publication et la modération des chaînes restent à construire. Ne pas afficher de faux contenu.
+
+## 8. Appels audio et vidéo
 
 - Navigation et icône d'appel avec un combiné classique.
 - Historique d'appels clair : appel entrant/sortant, contact, état (connecté, manqué, refusé) et date/heure.
