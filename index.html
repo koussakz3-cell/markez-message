@@ -923,6 +923,13 @@ header{box-shadow:0 4px 18px color-mix(in srgb,var(--ref-cyan),transparent 88%)}
 </style><style id="reference-chat-controls">
 .chat-call-btn{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;color:#f2f7ff}
 .chat-call-btn svg,.bar .ib svg,.bar .send svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mm{background-color:#07152d;background-size:180px 180px}
+.msgs{padding:15px 12px 20px;display:flex;flex-direction:column;gap:11px}
+.day{align-self:center;padding:6px 14px;border-radius:15px;background:linear-gradient(135deg,#142f55,#0b1d39);border:1px solid rgba(0,216,244,.24);color:#d8eaff;font-size:11px;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+.bubble{max-width:84%;padding:11px 13px;border-radius:16px;font-size:14px;line-height:1.45}
+.bubble.received{background:linear-gradient(145deg,#17365d,#102747);border:1px solid rgba(90,170,255,.2);border-bottom-left-radius:5px;color:#f1f7ff}
+.bubble.sent{background:linear-gradient(135deg,#087d91,#1268a6);border:1px solid rgba(0,216,244,.4);border-bottom-right-radius:5px;color:#fff}
+.bubble .time{display:block;text-align:right;color:#c5e6f4;font-size:11px;margin-top:5px}
 .bar{gap:6px!important;align-items:center!important;padding:7px 9px calc(7px + env(safe-area-inset-bottom))!important}
 .bar .ib{width:34px;min-width:34px;height:38px;padding:5px!important;display:inline-flex;align-items:center;justify-content:center}
 .bar textarea{min-height:42px!important;max-height:92px!important;border-radius:24px!important;padding:11px 14px!important}
@@ -930,6 +937,5 @@ header{box-shadow:0 4px 18px color-mix(in srgb,var(--ref-cyan),transparent 88%)}
 .bar .send:not(.mic-send){width:44px;height:44px;min-width:44px;border-radius:50%;align-self:center}
 .read-arrows{color:#ff3b45;font-size:17px;font-weight:900;letter-spacing:-4px;padding-right:4px;text-shadow:0 0 8px rgba(255,45,60,.45)}
 .delivered-checks{color:#a8d9e9;font-size:13px;font-weight:700}
-.bubble .time{font-size:11px}
-@media(max-width:380px){.bar{gap:4px!important;padding-left:6px!important;padding-right:6px!important}.bar .ib{width:30px;min-width:30px}.bar .mic-send{width:43px;height:43px;min-width:43px;flex-basis:43px}}
+@media(max-width:380px){.bar{gap:4px!important;padding-left:6px!important;padding-right:6px!important}.bar .ib{width:30px;min-width:30px}.bar .mic-send{width:43px;height:43px;min-width:43px;flex-basis:43px}.bubble{max-width:89%}}
 </style>
