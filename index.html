@@ -868,7 +868,7 @@ function loadComm(){var e=$("clist");if(!e)return;if(!S.acc||!sessionOk()){e.inn
   api("/api/communities?q="+encodeURIComponent($("cmq")?$("cmq").value:"")).then(function(j){if(!$("clist"))return;var L=j.list||[];$("clist").innerHTML=L.length?L.map(function(g,i){return'<div class="row"><div class="mid"><div class="nm">'+esc(g.name)+'</div><div class="pv">'+esc(g.desc||"")+" · "+g.n+' membre(s)</div></div><button class="btn'+(g.joined?" g":"")+'" data-j="'+i+'" style="padding:6px 10px">'+(g.joined?"Ouvrir":"Rejoindre")+"</button></div>";}).join(""):'<div class="empty">Aucune communauté trouvée.</div>';
     Array.prototype.forEach.call($("clist").querySelectorAll("button[data-j]"),function(b){b.onclick=function(){var g=L[+b.getAttribute("data-j")];api("/api/community/join",{body:{gid:g.gid}}).then(function(r){if(!r._ok)return toast(r.error||"Erreur");openGroup(r);}).catch(function(){toast("Serveur injoignable");});};});
   }).catch(function(){if($("clist"))$("clist").innerHTML='<div class="note">Serveur injoignable.</div>';});}
-function renderComm(a){shell(a,"COMMUNAUTÉS",'<div class="form"><div class="opt"><h3>◉ Créer une communauté</h3><input type="text" id="cmn" maxlength="40" placeholder="Nom"><input type="text" id="cmd" maxlength="140" placeholder="Description (facultatif)" style="margin-top:6px"><button class="btn" id="cmb" style="margin-top:8px">Créer</button><small>Publique : tout le monde peut la rejoindre (100 membres maximum).</small></div><input type="text" id="cmq" placeholder="Rechercher une communauté"><div id="clist"></div></div>',"comm");
+function renderComm(a){shell(a,"COMMUNAUTÉS",'<div class="form community-page"><section class="community-empty"><div class="community-illustration"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="72"/><circle cx="57" cy="58" r="16"/><circle cx="103" cy="58" r="16"/><path d="M25 116c2-24 14-36 32-36s30 12 32 36M72 116c2-24 14-36 32-36s30 12 32 36"/><circle cx="119" cy="119" r="24"/><path d="M119 107v24M107 119h24"/></svg></div><h2>Créer une communauté</h2><p>Rassemblez vos amis,<br>votre famille ou votre équipe.</p><button class="btn" id="showCommunityForm">Créer une communauté</button></section><section id="communityForm" class="opt" style="display:none"><h3>Nouvelle communauté</h3><input type="text" id="cmn" maxlength="40" placeholder="Nom"><input type="text" id="cmd" maxlength="140" placeholder="Description (facultatif)" style="margin-top:6px"><button class="btn" id="cmb" style="margin-top:8px">Créer</button><small>Publique : tout le monde peut la rejoindre (100 membres maximum).</small></section><input type="text" id="cmq" placeholder="Rechercher une communauté"><div id="clist"></div></div>',"comm");$("showCommunityForm").onclick=function(){$("communityForm").style.display="block";$("cmn").focus();};
   var t=null;$("cmq").oninput=function(){clearTimeout(t);t=setTimeout(loadComm,350);};
   $("cmb").onclick=function(){var n=$("cmn").value.trim();if(!n)return toast("Donnez un nom");if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord (Réglages)");api("/api/community",{body:{name:n,desc:$("cmd").value.trim()}}).then(function(j){if(!j._ok)return toast(apiMessage(j.error));openGroup(j);}).catch(function(){toast("Serveur injoignable");});};
   loadComm();}
@@ -1122,6 +1122,16 @@ main:has(.reference-quick-nav)>.ref-screen-title{display:none!important}
 .status-own-history{margin-top:14px}
 .status-own-history:before{content:"Mes publications";display:block;margin:10px 2px;color:#a9bdd8;font-size:12px;font-weight:700}
 .status-composer{margin-top:14px}
+</style>
+<style id="reference-community-screen">
+.community-page{min-height:100%;display:flex;flex-direction:column;gap:14px}
+.community-empty{flex:1;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 14px}
+.community-illustration{width:190px;height:190px;display:grid;place-items:center;margin-bottom:18px;border-radius:50%;background:radial-gradient(circle,#0a2b57 0%,#06152f 70%);box-shadow:0 0 32px rgba(0,100,220,.16)}
+.community-illustration svg{width:150px;height:150px;fill:none;stroke:#00cfff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 7px rgba(0,216,244,.25))}
+.community-empty h2{font-size:21px;color:#f4f8ff;margin:8px 0}
+.community-empty p{font-size:14px;line-height:1.55;color:#b5c9e2;margin-bottom:22px}
+.community-empty .btn{width:min(100%,300px);min-height:48px;border-radius:25px;font-size:15px}
+.community-page>#cmq{margin:8px 0 0}
 </style>
 </html>
 
