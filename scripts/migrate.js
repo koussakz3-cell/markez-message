@@ -21,6 +21,28 @@ const pool = new Pool({
 
 const advisoryLockKey = 1296388931;
 const migrationsDirectory = path.join(__dirname, '..', 'migrations');
+const migrationFiles = [
+  '001_core_accounts_conversations.sql',
+  '002_message_receipts.sql',
+  '003_message_soft_delete.sql',
+  '004_message_reactions.sql',
+  '005_message_attachments.sql',
+  '006_statuses.sql',
+  '007_contacts_privacy.sql',
+  '008_manual_payments.sql',
+  '009_cloud_backups.sql',
+  '010_social_feed_communities.sql',
+  '011_web_push_subscriptions.sql',
+  '012_hidden_conversations.sql',
+  '013_profile_avatars.sql',
+  '014_active_profile.sql',
+  '015_profile_conversation_isolation.sql',
+  '016_profile_hidden_conversations.sql',
+  '017_profile_scoped_statuses.sql',
+  '019_payment_channels.sql',
+  '020_call_invitations.sql',
+  '021_status_media_metadata.sql'
+];
 
 function checksum(sql) {
   return crypto.createHash('sha256').update(sql).digest('hex');
@@ -91,13 +113,7 @@ async function main() {
     const schemaSql = await fs.readFile(path.join(__dirname, '..', 'schema.sql'), 'utf8');
     await applyTrackedSql(client, '000_schema.sql', schemaSql);
 
-    const files = (await fs.readdir(migrationsDirectory))
-      .filter(file => /^\d{3}_[a-z0-9_-]+\.sql$/i.test(file))
-      .sort((a, b) => a.localeCompare(b, 'en'));
-
-    if (!files.length) throw new Error('No numbered SQL migrations were found.');
-
-    for (const file of files) {
+    for (const file of migrationFiles) {
       const sql = await fs.readFile(path.join(migrationsDirectory, file), 'utf8');
       await applyTrackedSql(client, file, sql);
     }
