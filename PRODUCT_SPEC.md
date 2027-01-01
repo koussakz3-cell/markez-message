@@ -1,0 +1,147 @@
+# MARKEZ MESSAGE — cahier des charges consolidé
+
+Ce document rassemble les décisions produit et les demandes de conception communiquées au fil du projet. Il sert de référence commune pour les prochaines intégrations. Les exigences marquées « à vérifier » ne doivent pas être présentées comme déjà livrées.
+
+## 1. Identité et principes non négociables
+
+- Nom public : **MARKEZ MESSAGE seulement**.
+- Conserver le logo original, sa forme, ses proportions et ses couleurs de marque. Ne jamais le remplacer, le redessiner ou le recolorer.
+- Conserver l'identité bleu nuit / turquoise existante. La personnalisation concerne les surfaces de conversation et les préférences de l'utilisateur, pas le logo.
+- Ne pas refaire l'application en un produit visuellement différent : améliorer l'interface existante et préserver les fonctions déjà présentes.
+- Interface mobile-first, adaptée aux petits écrans Android, avec navigation basse toujours visible.
+- Ne pas annoncer une fonction comme opérationnelle avant vérification réelle côté client, serveur et base de données.
+
+## 2. Structure de navigation et écrans
+
+Navigation basse principale, dans cet ordre :
+1. Discussions
+2. Statuts
+3. Communautés
+4. Appels
+
+L'icône Appels doit être un combiné téléphonique classique, simple et immédiatement reconnaissable (style icône d'appel de WhatsApp), et non un symbole typographique de téléphone ou un pictogramme fantaisie.
+
+Le menu à trois points dans l'en-tête donne accès aux fonctions secondaires :
+- Espace privé / discussions masquées
+- Contacts
+- Cercles
+- Fil d'actualité
+- Réglages
+- Profil
+- Compte et abonnement
+
+Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, Réglages, Compte et Abonnement doivent partager une hiérarchie visuelle cohérente. Les commandes principales doivent rester accessibles sans masquer la barre de navigation.
+
+## 3. Discussions et espace privé
+
+- Liste normale des discussions avec avatar, nom, aperçu du dernier message, heure et compteur de non-lus.
+- Recherche des conversations.
+- Les discussions masquées ne doivent jamais apparaître dans la liste normale.
+- Ne pas afficher de bouton évident « Afficher les discussions masquées » au milieu de la liste.
+- L'accès à l'espace privé doit être discret, depuis le menu à trois points.
+- L'espace privé a son propre écran et sa propre recherche. Son titre et son contenu doivent indiquer clairement qu'on est dans l'espace privé, sans exposer les conversations dans la liste normale.
+- Le menu d'une conversation permet de masquer ou réafficher cette conversation.
+- Synchroniser le masquage avec le compte et le serveur lorsqu'une session valide est disponible. En cas d'échec de synchronisation, afficher l'échec et restaurer l'état local précédent.
+- Les données des profils doivent rester isolées : un profil ne doit pas voir les discussions privées d'un autre profil.
+
+## 4. Conversation et messagerie
+
+- Écran de conversation lisible avec en-tête du contact, avatar, état de présence, menu contextuel et zone de saisie ancrée en bas.
+- Messages texte, réponses/citations, réactions, traduction, suppression pour soi et suppression pour tous dans les conditions autorisées.
+- Pièces jointes et photos ; audio/notes vocales ; affichage et lecture des médias pris en charge.
+- Accusés d'envoi, de réception et de lecture distincts.
+- Les doubles flèches rouges indiquent uniquement que le serveur a accepté le message ; elles ne signifient pas que le destinataire l'a reçu ou lu.
+- Les messages éphémères doivent proposer les durées déjà prévues dans l'application (désactivé, 1 heure, 24 heures, 7 jours) et supprimer localement les médias associés à l'expiration.
+- Les messages en attente doivent rester visibles et être réessayés lorsque la connexion revient, sans doublons.
+- Les conversations de groupe doivent afficher les membres et leur état de façon claire ; vérifier séparément les pièces jointes et les fonctions qui restent limitées en groupe.
+
+## 5. Palette et personnalisation
+
+- Garder le bleu nuit et le turquoise comme identité de base de MARKEZ MESSAGE.
+- Proposer une palette sensiblement plus large que les cinq couleurs initiales pour les préférences d'interface et les bulles de conversation : turquoise, bleus, orange/ambre, roses, violets/lavande, rouge corail, verts, ardoise et tons chauds.
+- Le choix de couleur doit être persistant après fermeture et réouverture.
+- Le changement de couleur ne doit jamais modifier le logo officiel, l'écran de lancement de marque ou les éléments fixes de l'identité.
+- Permettre de choisir la taille du texte des messages.
+- La personnalisation des couleurs de statut est distincte de la couleur principale de l'application.
+
+## 6. Statuts
+
+- L'écran Statuts doit être plus ample, aéré et facile à parcourir, avec des cartes plus grandes et une hiérarchie proche d'une application de messagerie moderne.
+- Distinguer clairement « Mes statuts » et « Mises à jour de mes contacts ».
+- Chaque statut affiche l'auteur, son contenu, son ancienneté et une durée de visibilité de 24 heures.
+- Afficher un anneau visuel autour de l'avatar pour les statuts.
+- Permettre de composer un statut texte et de choisir parmi une palette élargie de fonds.
+- Prévoir la suite pour photos/vidéos et visualisation plein écran, mais ne pas la considérer comme livrée tant que l'API, le stockage, les règles d'accès et les tests médias ne sont pas en place.
+- Respecter les autorisations et paramètres de confidentialité de visibilité des statuts.
+
+## 7. Appels audio et vidéo
+
+- Navigation et icône d'appel avec un combiné classique.
+- Historique d'appels clair : appel entrant/sortant, contact, état (connecté, manqué, refusé) et date/heure.
+- Appels audio et vidéo/visio via WebRTC, avec signalisation serveur et configuration ICE/STUN/TURN.
+- Rétablir et tester les invitations, acceptations, refus, annulations et fins d'appel depuis les deux participants.
+- Afficher l'état de l'appel et les commandes essentielles de façon compréhensible.
+- **Aucune limite de durée d'appel**, ni pour les comptes gratuits ni pour les comptes payants.
+- Ne pas prétendre que les appels fonctionnent réellement avant un test entre deux appareils et deux comptes distincts, sur réseaux différents, avec TURN si nécessaire.
+
+## 8. Profils, compte et sessions
+
+- Jusqu'à trois profils maximum.
+- Isolation stricte des profils : conversations, messages, statuts, préférences et discussions masquées doivent être rattachés au profil actif.
+- Avatar visible dans les conversations et chez les contacts, sous réserve d'une synchronisation serveur correcte.
+- Sélection du profil actif et stockage des avatars.
+- Une session expirée doit conduire à une reconnexion claire, sans effacer tout le profil, les contacts ou les données locales.
+- La fonction « connexion mémorisée » est supprimée et ne doit pas être réintroduite.
+- Inscription et connexion doivent fonctionner côté serveur avec validation et stockage sécurisé des mots de passe.
+
+## 9. Réseau, mode local et SMS
+
+- Fonctionnement aussi réactif que possible sur connexion faible, avec envoi priorisé et synchronisation adaptative.
+- Sur bonne connexion, synchronisation rapide ; sur connexion faible, réduire les opérations lourdes et reprendre proprement les envois.
+- Mode local : conserver les messages en attente sans consommer de données mobiles.
+- Mode SMS : ouvrir l'application SMS du téléphone pour que l'utilisateur confirme et envoie le message ; ne pas prétendre envoyer ou lire automatiquement les SMS.
+- Prévoir une sélection internationale des indicatifs, pas uniquement le Cameroun.
+- Le mode local entre téléphones par Bluetooth/Wi-Fi direct est une ambition du produit et ne doit pas être présenté comme disponible tant qu'il n'est pas implémenté et testé.
+- Ne pas promettre une communication satellite ou un relais universel sans infrastructure réellement intégrée.
+
+## 10. Notifications et confidentialité
+
+- Notifications persistantes autant que les API et le système d'exploitation le permettent, avec suppression par l'utilisateur.
+- Notifications de messages entrants, appels et événements pertinents ; éviter les doublons.
+- Paramètres de confidentialité pour accusés de lecture et présence.
+- Blocage et signalement des contacts.
+- Respecter les permissions du navigateur et les limites des notifications Web/PWA sur Android.
+
+## 11. Paiements et abonnements
+
+Moyens de paiement à prévoir :
+- MTN Mobile Money
+- Orange Money
+- Cartes bancaires et cartes virtuelles compatibles
+- Visa, Mastercard et American Express lorsque le prestataire les prend en charge
+- PayPal
+
+Offres Extra et Ultra à définir et à afficher clairement, sans réintroduire la fonction de connexion mémorisée. Les quotas et prix doivent rester configurables et cohérents avec les décisions les plus récentes du propriétaire du produit.
+
+Les paiements doivent être confirmés par un prestataire et un webhook vérifié côté serveur. Ne jamais activer un abonnement sur la seule base d'une capture d'écran ou d'une réponse client. Les recettes ne peuvent être transférées vers une carte virtuelle que si le prestataire de paiement et l'émetteur de cette carte autorisent effectivement ce versement ; ne pas garantir cette destination sans intégration et vérification.
+
+## 12. Qualité, sécurité et déploiement
+
+- Préserver les fonctions existantes lors des modifications.
+- Vérifier les routes API, validations, migrations SQL, permissions et isolation des profils.
+- Tester les migrations sur une base PostgreSQL jetable et confirmer leur idempotence.
+- Exécuter les tests produit, la validation Docker Compose et la construction de l'image de production.
+- Vérifier les fonctionnalités sur deux appareils Android et plusieurs comptes.
+- Le dépôt GitHub de référence est `koussakz3-cell/markez-message`, branche de production attendue : `main`.
+- Vérifier dans SnapDeploy la branche réellement surveillée, le commit déployé, les journaux de build et l'URL de production. Un commit GitHub ne prouve pas à lui seul que SnapDeploy a terminé le déploiement.
+- Après chaque mise à jour, vérifier visuellement les écrans et les interactions sur la version déployée, pas seulement les tests automatisés.
+
+## 13. État de livraison
+
+Ce cahier des charges est une référence consolidée, pas une déclaration que tout est déjà construit. Chaque exigence doit être classée et suivie comme :
+- **Livré et vérifié**
+- **Présent mais à tester**
+- **Partiellement implémenté**
+- **À construire**
+
+Toute fonction non testée en production reste non vérifiée.
