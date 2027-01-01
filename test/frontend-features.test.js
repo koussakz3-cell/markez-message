@@ -174,3 +174,19 @@ test('hidden discussions use a tactile long press with clear feedback and a PIN 
   assert.match(html, /class="hidden-keypad"/);
   assert.match(html, /function submitHiddenPin\(\)/);
 });
+
+test('reference visual treatment reaches the chat screen and message composer', () => {
+  assert.match(html, /Harmonisation des écrans secondaires avec la même maquette/);
+  assert.match(html, /\.bubble\.sent\{background:linear-gradient/);
+  assert.match(html, /\.bubble\.received\{background:linear-gradient/);
+  assert.match(html, /\.bar textarea:focus/);
+  assert.match(html, /\.bar \.send\{width:44px/);
+  assert.match(html, /\.ch\{background:linear-gradient/);
+});
+
+test('reference main layout gives the three-dot menu a prominent labelled control', () => {
+  assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
+  assert.match(html, /<small>MENU<\/small>/);
+  assert.match(html, /MENU PRINCIPAL/);
+  assert.match(html, /⚙ Paramètres/);
+});
