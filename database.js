@@ -12,10 +12,12 @@ const pool = new Pool({
 });
 
 let databaseAvailable = false;
+let databaseErrorCode = databaseConfigured ? 'NOT_CHECKED' : 'DATABASE_URL_NOT_CONFIGURED';
 
 async function checkDatabase() {
   if (!databaseConfigured) {
     databaseAvailable = false;
+    databaseErrorCode = 'DATABASE_URL_NOT_CONFIGURED';
     console.warn('DATABASE_URL is not configured; database features are unavailable.');
     return false;
   }
@@ -23,10 +25,12 @@ async function checkDatabase() {
   try {
     await pool.query('SELECT 1');
     databaseAvailable = true;
+    databaseErrorCode = null;
     return true;
   } catch (error) {
     databaseAvailable = false;
-    console.warn('Database connection is not available:', error.message);
+    databaseErrorCode = /^[A-Z0-9_]{2,32}$/.test(error.code || '') ? error.code : 'DATABASE_CONNECTION_FAILED';
+    console.warn('Database connection is not available:', databaseErrorCode);
     return false;
   }
 }
@@ -35,4 +39,12 @@ function isDatabaseAvailable() {
   return databaseAvailable;
 }
 
-module.exports = { pool, checkDatabase, isDatabaseAvailable };
+function getDatabaseStatus() {
+  return {
+    configured: databaseConfigured,
+    available: databaseAvailable,
+    errorCode: databaseErrorCode
+  };
+}
+
+module.exports = { pool, checkDatabase, isDatabaseAvailable, getDatabaseStatus };
