@@ -87,6 +87,48 @@ label{font-size:13px;color:var(--muted)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end}.sheet>div{width:100%;max-width:600px;margin:0 auto;background:var(--panel);border-radius:18px 18px 0 0;padding:12px;display:flex;flex-direction:column;gap:8px}
 .trb{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.3)}.trb small{display:block;font-size:10px;opacity:.7;margin-top:2px}
 select{width:100%;padding:10px;border-radius:10px;border:1px solid #31525b;background:var(--bg);color:#fff;font:inherit;margin:4px 0 8px}
+
+/* Référence MARKEZ MESSAGE — habillage de l'interface, logo original préservé. */
+:root{
+  --ref-cyan:#00d8f4;--ref-blue:#168bff;--ref-violet:#9b7cff;
+  --ref-pink:#e77eb6;--ref-gold:#e7b85b;--ref-green:#62d6a2;
+  --ref-navy:#06152f;--ref-deep:#030b1b;--ref-panel:#0b1d3a;
+  --ref-panel2:#10294b;--ref-line:rgba(0,216,244,.28);
+}
+body{background:radial-gradient(ellipse at 50% -15%,#12345c 0%,#07152e 42%,#030b1b 100%);color:#f3f8ff}
+header{background:linear-gradient(115deg,#071b3a 0%,#0b2144 58%,#07152d 100%);border-bottom:1px solid var(--ref-line);box-shadow:0 5px 20px rgba(0,0,0,.2)}
+.stt{background:linear-gradient(90deg,#091b38,#0b2443);border-bottom-color:var(--ref-line)}
+main{background-color:transparent;background-image:radial-gradient(circle at 1px 1px,rgba(0,216,244,.075) 1px,transparent 0);background-size:22px 22px}
+input[type=text]:focus,.bar textarea:focus,select:focus{border-color:var(--ref-cyan);box-shadow:0 0 0 2px rgba(0,216,244,.12)}
+.row{border-bottom:1px solid rgba(0,216,244,.18);background:linear-gradient(90deg,rgba(9,28,56,.35),rgba(5,18,38,.18))}
+.row:active{background:rgba(0,216,244,.10)}
+.nm{color:#f4f8ff}.pv{color:#a9bdd8}
+.nv{background:linear-gradient(180deg,#081a36,#040d20);border-top:1px solid rgba(0,216,244,.5);box-shadow:0 -7px 22px rgba(0,110,190,.12)}
+.nv button{color:#9db2ce}.nv button.on{color:var(--ref-cyan);background:linear-gradient(135deg,rgba(0,216,244,.17),rgba(22,139,255,.12));box-shadow:inset 0 0 0 1px rgba(0,216,244,.22)}
+.nv b{filter:drop-shadow(0 0 5px rgba(0,216,244,.25))}
+.btn,.send,.fab{background:linear-gradient(135deg,#00d8f4,#168bff);color:#031326;box-shadow:0 5px 16px rgba(0,160,230,.2)}
+.btn.g{background:linear-gradient(135deg,#142f55,#0b1d39);color:#eaf5ff;border:1px solid rgba(0,216,244,.28);box-shadow:none}
+.btn.r{background:rgba(231,126,182,.08);color:#ff9bc8;border-color:rgba(231,126,182,.45);box-shadow:none}
+.badge{background:linear-gradient(135deg,#00d8f4,#62d6a2);color:#041326}
+.opt,.status-card,.status-composer,.note{background:linear-gradient(145deg,rgba(16,41,75,.96),rgba(7,22,45,.96));border:1px solid rgba(0,216,244,.24);box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.opt{border-left:3px solid var(--ref-cyan)}.opt h3,.dr .dm{color:var(--ref-cyan)}
+.status-ring{background:conic-gradient(var(--ref-cyan),var(--ref-blue),var(--ref-violet),var(--ref-pink),var(--ref-gold),var(--ref-green),var(--ref-cyan))}
+.status-copy .status-preview{color:#06152f}
+.bubble.received{background:linear-gradient(145deg,#17365d,#102747);border:1px solid rgba(90,170,255,.18);color:#f1f7ff}
+.bubble.sent{background:linear-gradient(135deg,#087d91,#1268a6);border:1px solid rgba(0,216,244,.35);color:#fff}
+.time{color:#c5e6f4}
+.bar{background:linear-gradient(180deg,#0b2140,#06152d);border-top:1px solid rgba(0,216,244,.35)}
+.bar textarea{border-color:rgba(0,216,244,.28);background:#06152d}
+.dr{background:linear-gradient(160deg,#10294b,#06152e);border-color:rgba(0,216,244,.4)}
+.it{border:1px solid transparent}.it:active{background:rgba(0,216,244,.1);border-color:rgba(0,216,244,.2)}
+.sheet>div{background:linear-gradient(160deg,#102b4d,#06152e);border-color:rgba(0,216,244,.4)}
+#toast{background:linear-gradient(135deg,#15365e,#0a1d38);border:1px solid rgba(0,216,244,.32)}
+.status-file-label{color:var(--ref-cyan);border-color:rgba(0,216,244,.5)}
+@media(prefers-reduced-motion:no-preference){
+  .btn,.send,.fab,.nv button,.row,.it{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+  .nv button.on{filter:drop-shadow(0 0 7px rgba(0,216,244,.18))}
+}
+
 </style>
 </head>
 <body>
