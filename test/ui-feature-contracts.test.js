@@ -17,7 +17,7 @@ test('theme accent is persisted and synchronized with the lock screen while pres
 });
 test('self messages are stored in a profile-specific local conversation',()=>{
  assert.match(html,/function openSelfChat\(\)/);
- assert.match(html,/var id="self-profile-"\+pid/);
+ assert.match(html,/var id="self-profile-"\+String\(pid\)/);
  assert.match(html,/localOnly:true/);
  assert.match(html,/Messages à moi-même/);
 });
