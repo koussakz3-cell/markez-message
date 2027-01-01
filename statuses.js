@@ -160,7 +160,7 @@ router.get('/', requireAuth, async (req, res, next) => {
   try {
     const result = await pool.query(
       `SELECT s.id, s.body AS text, s.background_color AS bg,
-              s.created_at, s.author_user_id,
+              s.created_at, s.author_user_id, s.media_kind, s.media_mime, s.media_size_bytes,
               a.phone_e164 AS author_phone,
               COALESCE(p.display_name, a.phone_e164) AS author_name,
               (s.author_user_id = $1) AS mine
@@ -187,7 +187,10 @@ router.get('/', requireAuth, async (req, res, next) => {
       ts: new Date(row.created_at).getTime(),
       from: row.author_phone,
       name: row.author_name,
-      mine: row.mine
+      mine: row.mine,
+      mediaKind: row.media_kind,
+      mediaMime: row.media_mime,
+      mediaSizeBytes: row.media_size_bytes === null ? null : Number(row.media_size_bytes)
     })) });
   } catch (error) {
     next(error);
@@ -254,10 +257,14 @@ router.post('/delete', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;
   try {
     const result = await pool.query(
-      'DELETE FROM statuses WHERE id = $1 AND author_user_id = $2 AND author_profile_id=(SELECT active_profile_id FROM accounts WHERE id=$2) RETURNING id',
+      'DELETE FROM statuses WHERE id = $1 AND author_user_id = $2 AND author_profile_id=(SELECT active_profile_id FROM accounts WHERE id=$2) RETURNING id, media_object_key',
       [parsed.data.id, req.user.id]
     );
     if (!result.rowCount) return res.status(404).json({ error: 'STATUS_NOT_FOUND' });
+    if (result.rows[0].media_object_key && statusMedia.isConfigured()) {
+      try { await statusMedia.deleteObject(result.rows[0].media_object_key); }
+      catch (storageError) { console.error('Status media cleanup failed:', storageError.message); }
+    }
     res.json({ _ok: true, id: result.rows[0].id, deleted: true });
   } catch (error) {
     next(error);
