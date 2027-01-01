@@ -548,7 +548,7 @@ function startLive(){
     syncConversationIndex().then(function(){return syncServerConversations();}).then(function(){return syncHiddenConversations();});
     S.contacts.filter(function(c){return c.conversationId;}).forEach(function(c){ES.emit('conversation:join',{conversationId:c.conversationId});});
   });
-  ES.on('profile:changed',function(){location.reload();});
+  ES.on('profile:changed',function(){location.reload();});ES.on('profile:updated',function(){syncConversationIndex().then(function(){refreshView();});});
   ES.on('call:signal',function(event){if(event)onCall(event);});
   ES.on('connect',function(){loadPendingCalls();});
   ES.on('typing:state',function(event){if(!event||!event.from||event.until<Date.now())return;TYP[event.from]=Date.now();var c=contact(cur);if(c&&c.phone===event.from&&view==='chat')refreshView();});
