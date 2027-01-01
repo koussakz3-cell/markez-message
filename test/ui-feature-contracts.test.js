@@ -26,3 +26,14 @@ test('Creator analytics records visits, Premium views and subscription intent',(
  assert.match(html,/trackCreatorEvent\("premium_view"\)/);
  assert.match(html,/trackCreatorEvent\("subscription_attempt"\)/);
 });
+
+test('the reference navigation is the only main navigation and sits after the content',()=>{
+ assert.doesNotMatch(html,/<nav class="nv">/);
+ assert.match(html,/<main class="ref-main">"\+body\+"<\\/main>"\+\(extra\|\|"\)\+\(!showHiddenChats&&\["list","status","comm","calls"\]/);
+ assert.equal((html.match(/bindReferenceQuickNav\(\);/g)||[]).length,1);
+});
+test('registration keeps account creation and existing-account sign-in paths',()=>{
+ assert.match(html,/api\("\/api\/register"/);
+ assert.match(html,/api\("\/api\/login"/);
+ assert.match(html,/ACCOUNT_ALREADY_EXISTS/);
+});
