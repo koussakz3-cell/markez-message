@@ -46,7 +46,7 @@ test('hidden discussions open through a discreet long press on the original logo
   assert.match(html, /showHiddenChats=true;view="list";render\(\)/);
   assert.match(html, /"🔒 Espace privé"/);
   assert.doesNotMatch(html, /id="vh"/);
-  assert.match(html, /showHiddenChats\?"ESPACE PRIVÉ":"MES DISCUSSIONS"/);
+  assert.match(html, /showHiddenChats\?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS"/);
 });
 
 
