@@ -101,6 +101,7 @@ test('les statuts médias exposent le MIME et le client permet de sélectionner,
   const routes = fs.readFileSync(path.join(root, 'statuses.js'), 'utf8');
   const frontend = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(routes, /mime: result\.rows\[0\]\.media_mime/);
+  assert.match(routes, /SELECT s\\.media_object_key, s\\.media_mime/);
   assert.match(frontend, /id="statusFile"/);
   assert.match(frontend, /accept="image\/jpeg,image\/png,image\/webp,image\/gif,video\/mp4,video\/webm,video\/quicktime"/);
   assert.match(frontend, /URL\.createObjectURL/);
