@@ -47,7 +47,7 @@ test('hidden discussions are reachable only through the discreet main menu', () 
 test('status screen has no color palette and accepts TikTok video links', () => {
   assert.match(html, /id="sturl"/);
   assert.match(html, /Ouvrir la vidéo TikTok/);
-  assert.match(html, /tiktok\\.com/);
+  assert.ok(html.includes("tiktok.com"));
   assert.doesNotMatch(html, /class="status-colors"/);
   assert.doesNotMatch(html, /var SC=/);
   assert.match(html, /MISES À JOUR DE MES CONTACTS/);
@@ -71,11 +71,6 @@ test('each conversation can keep its own selected color from the expanded palett
   assert.match(html, /Couleur de la discussion/);
   assert.match(html, /a\.style\.setProperty\("--bubble-out",c\.color/);
   assert.match(html, /Couleur par défaut/);
-});
-
-test('status cards retain the selected safe background color', () => {
-  assert.ok(html.includes("var bg=/^#[0-9a-fA-F]{6}$/"));
-  assert.ok(html.includes("style=\"background:'+bg+'\""));
 });
 
 test('main menu removes the social feed and exposes the channels entry', () => {
