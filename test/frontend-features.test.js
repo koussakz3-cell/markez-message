@@ -159,7 +159,7 @@ test('responsive layout preserves the four navigation entries across phone table
 
 test('reference interface promotes the main three-dot menu and keeps settings inside it', () => {
   assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
-  assert.match(html, /class="sheet"+(kind\?" "\+kind:""\)/);
+  assert.match(html, /o\.className="sheet"\+\(kind\?/);
   assert.match(html, /sheet\("MENU PRINCIPAL",items,"main-menu-sheet"\)/);
   assert.match(html, /\.main-menu-btn\{width:56px/);
   assert.match(html, /\.main-menu-sheet>div/);
