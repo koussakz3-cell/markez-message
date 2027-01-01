@@ -668,7 +668,7 @@ function renderList(a){setTimeout(bindConn,0);
   function f(){var q=$("q").value.trim().toLowerCase();
     var L=S.contacts.filter(function(c){var l=lastMsg(c.id);return (!!c.hidden)===showHiddenChats&&(!q||c.name.toLowerCase().indexOf(q)>-1||(l&&l.text.toLowerCase().indexOf(q)>-1));}).sort(function(x,y){var p=lastMsg(x.id),r=lastMsg(y.id);return(r?r.ts:0)-(p?p.ts:0);});
     var h=L.length?"":'<div class="empty">'+(q?"Aucun résultat.":"Aucune discussion.<br>Appuyez sur <b>+</b> pour ajouter un contact.")+"</div>";
-    L.forEach(function(c){var l=lastMsg(c.id),u=S.unread[c.id]||0;h+='<div class="row" data-id="'+c.id+'">'+avatar(c)+'<div class="mid"><div class="nm">'+esc(c.name)+'</div><div class="pv">'+(l?(l.from==="me"?'<span class="preview-checks">✓✓</span> ':"")+esc(l.text):"Aucun message")+'</div></div><div class="meta">'+(l?hhmm(l.ts):"")+(u?'<br><span class="badge">'+u+"</span>":"")+"</div></div>";});
+    L.forEach(function(c){var l=lastMsg(c.id),u=S.unread[c.id]||0;h+='<div class="row" data-id="'+c.id+'">'+avatar(c)+'<div class="mid"><div class="nm">'+esc(c.name)+'</div><div class="pv">'+(l?(l.from==="me"?(l.st==="rd"?'<span class="read-arrows">↗↙</span> ':'<span class="preview-checks">✓✓</span> '):"")+esc(l.text):"Aucun message")+'</div></div><div class="meta">'+(l?hhmm(l.ts):"")+(u?'<br><span class="badge">'+u+"</span>":"")+"</div></div>";});
     $("lst").innerHTML=h;bindRows();}
   $("q").oninput=f;f();
 }
