@@ -1011,7 +1011,7 @@ function openStatusViewer(list,id){
     if(item.mediaKind){
       content.textContent="Chargement…";
       api("/api/statuses/"+encodeURIComponent(item.id)+"/media-url").then(function(j){if(!overlay.isConnected||list[index]!==item)return;if(!j._ok)throw new Error(j.error||"Média indisponible");var el=document.createElement(j.mime&&j.mime.indexOf("video/")===0?"video":"img");el.src=j.url;if(el.tagName==="VIDEO"){el.controls=true;el.autoplay=true;el.playsInline=true;}content.innerHTML="";content.appendChild(el);}).catch(function(e){if(overlay.isConnected)content.textContent=e.message||"Média indisponible";});
-    }else if(/^https?:\\/\\/(www\\.)?(tiktok\\.com|vm\\.tiktok\\.com)\\//i.test(item.text||"")){
+    }else if(/^https?:\/\/(www\.)?(tiktok\.com|vm\.tiktok\.com)\//i.test(item.text||"")){
       var link=document.createElement("a");link.href=item.text;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Ouvrir la vidéo";content.appendChild(link);
     }else{var p=document.createElement("p");p.textContent=item.text||"";content.appendChild(p);}
     overlay.querySelector(".status-viewer-prev").disabled=index===0;
