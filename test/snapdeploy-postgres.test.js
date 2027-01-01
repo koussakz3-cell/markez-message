@@ -25,7 +25,7 @@ test('migration runner records checksums and applies each schema change transact
   assert.match(runner, /await client\.query\('BEGIN'\)/);
   assert.match(runner, /await client\.query\('COMMIT'\)/);
   assert.match(runner, /await client\.query\('ROLLBACK'\)/);
-  assert.match(runner, /readdir\(migrationsDirectory\)/);
+  assert.ok(runner.includes("'021_status_media_metadata.sql'"));
   assert.match(runner, /stripOuterTransaction/);
 });
 
