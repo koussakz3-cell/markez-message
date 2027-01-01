@@ -616,7 +616,7 @@ function buildDr(){
     ["↪","Se déconnecter","logout"]
   ];
   var plan=S.acc&&S.acc.plan==="premium"?"PREMIUM":"GRATUIT",profile=S.profile||{name:"MARKEZ"};
-  var hero='<div class="drawer-profile">'+avatar(profile,"s")+'<div class="drawer-profile-copy"><strong>'+esc(profile.name||"MARKEZ")+'</strong><span><i></i> '+(S.acc&&sessionOk()?"En ligne":"Connecté")+'</span></div><span class="drawer-chevron">⌄</span></div>';
+  var hero='<div class="drawer-profile"><div class="drawer-avatar">'+avatar(profile,"s")+'</div><div class="drawer-profile-copy"><strong>'+esc(profile.name||"MARKEZ")+'</strong><span><i></i> '+(S.acc&&sessionOk()?"En ligne":"Connecté")+'</span></div><span class="drawer-chevron">⌄</span></div>';
   var premium='<div class="it drawer-premium" data-v="premium"><span>♛</span><span><b>BitChat Premium</b><small>Profitez de plus d’avantages</small></span><strong>›</strong></div>';
   var groups='<div class="drawer-section">'+go.slice(0,3).map(function(x){return'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span></div>";}).join("")+'</div><div class="dr-divider"></div><div class="drawer-section">'+go.slice(3,7).map(function(x){return'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span>"+(x[2]==="acct"?'<small class="profile-limit">(3 max)</small>':"")+'</div>';}).join("")+'</div>';
   $("dr").innerHTML='<div class="drawer-brand">'+LOGO+'</div>'+hero+premium+groups+'<div class="drawer-section drawer-logout"><div class="it" data-v="logout"><span>↪</span><span>Se déconnecter</span></div></div>';
@@ -1166,6 +1166,14 @@ main.ref-main{
 .hidden-foot{display:none}
 .hidden-keypad{gap:12px;margin-top:24px}
 .hidden-keypad button{min-height:58px;border-radius:50%;background:linear-gradient(145deg,#0b2b5b,#061b3d);border:1px solid rgba(0,110,255,.2);font-size:22px}
+</style>
+<style id="reference-drawer-finishing">
+.drawer-avatar{position:relative;flex:none;width:74px;height:74px}
+.drawer-avatar .av{width:74px!important;height:74px!important;border:2px solid #00d8f4}
+.drawer-avatar:after{content:"";position:absolute;right:0;bottom:1px;width:13px;height:13px;border-radius:50%;background:#00d88c;border:2px solid #061b3a;box-shadow:0 0 8px rgba(0,216,140,.55)}
+.dr .drawer-premium{border-color:#d8a82d!important;background:linear-gradient(115deg,#493a0d,#142849 80%)!important;box-shadow:0 0 16px rgba(231,184,91,.10)!important}
+.drawer-premium>span:first-child{color:#ffd84a!important;font-size:25px!important}
+.drawer-premium b{color:#ffe36b!important}
 </style>
 </html>
 
