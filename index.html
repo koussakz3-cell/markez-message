@@ -129,6 +129,17 @@ input[type=text]:focus,.bar textarea:focus,select:focus{border-color:var(--ref-c
   .nv button.on{filter:drop-shadow(0 0 7px rgba(0,216,244,.18))}
 }
 
+
+.hidden-lock{max-width:380px;margin:24px auto;padding:22px 18px;text-align:center;border:1px solid rgba(0,216,244,.35);border-radius:24px;background:linear-gradient(155deg,#10294b,#06152e);box-shadow:0 14px 36px rgba(0,0,0,.3)}
+.hidden-lock-icon{width:62px;height:62px;margin:0 auto 14px;display:grid;place-items:center;border-radius:20px;background:rgba(0,216,244,.12);border:1px solid rgba(0,216,244,.45);color:#00d8f4;font-size:34px}
+.hidden-lock h2{margin:8px 0;color:#f4f8ff;font-size:20px}.hidden-lock p{color:#a9bdd8;font-size:13px;line-height:1.5}
+.hidden-dots{min-height:30px;margin:20px 0;color:#00d8f4;letter-spacing:5px;font-size:19px}
+.hidden-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:0 auto 18px}
+.hidden-keypad button{min-height:52px;border:1px solid rgba(0,216,244,.3);border-radius:15px;background:linear-gradient(145deg,#17365d,#0b1d39);color:#f4f8ff;font-size:19px;font-weight:700}
+.hidden-keypad button:active{background:linear-gradient(135deg,#00d8f4,#168bff);color:#041326}
+.hidden-keypad button[data-key="effacer"],.hidden-keypad button[data-key="valider"]{font-size:14px;color:#00d8f4}
+.hidden-lock #hiddenBack{width:100%}
+
 </style>
 </head>
 <body>
@@ -171,7 +182,7 @@ function shell(a,title,body,tab,extra){
     logoTarget.addEventListener("pointerdown",function(){
       hiddenPressTriggered=false;cancelHiddenPress();
       hiddenPressTimer=setTimeout(function(){
-        hiddenPressTimer=null;hiddenPressTriggered=true;showHiddenChats=true;view="list";render();
+        hiddenPressTimer=null;hiddenPressTriggered=true;hiddenGate();
       },700);
     });
     ["pointerup","pointercancel","pointerleave"].forEach(function(name){logoTarget.addEventListener(name,cancelHiddenPress);});
@@ -199,6 +210,7 @@ window.addEventListener("offline",function(){if($("st"))$("st").innerHTML=stTxt(
 
 function render(){
   var a=$("app");
+  if(view==="hidden-lock")return renderHiddenGate();
   $("edge").style.display=(S.profile&&S.cfg.pos!=="hide")?"flex":"none";if(!S.profile)return renderProfile(a,true);
   if(view==="add")return renderAdd(a);
   if(view==="chat")return renderChat(a);
@@ -220,7 +232,37 @@ function render(){
 }
 function bindRows(){Array.prototype.forEach.call(document.querySelectorAll(".row[data-id]"),function(r){r.onclick=function(){cur=r.getAttribute("data-id");S.unread[cur]=0;save();view="chat";render();checkReg(contact(cur));readNow(contact(cur));presenceNow(contact(cur));};});}
 
-var showHiddenChats=false;
+var showHiddenChats=false,hiddenChatsUnlocked=false,hiddenPinDraft="",hiddenPinMode="unlock";
+function hiddenPinHash(pin,salt){return crypto.subtle.digest("SHA-256",new TextEncoder().encode("MARKEZ-HIDDEN|"+salt+"|"+pin)).then(function(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0");}).join("");});}
+function hiddenGate(){
+  var first=!S.cfg.hiddenPinHash;
+  hiddenPinMode=first?"setup":"unlock";hiddenPinDraft="";
+  renderHiddenGate();
+}
+function renderHiddenGate(){
+  var a=$("app"),setup=hiddenPinMode==="setup"||hiddenPinMode==="confirm";
+  shell(a,"DISCUSSIONS MASQUÉES",'<section class="hidden-lock"><div class="hidden-lock-icon">⌑</div><h2>'+(setup?(hiddenPinMode==="setup"?"Créer un code secret":"Confirmer le code secret"):"Accès protégé")+'</h2><p>'+(setup?"Choisis un code personnel de 4 à 6 chiffres.":"Saisis ton code pour afficher les discussions masquées.")+'</p><div class="hidden-dots" id="hiddenDots" aria-live="polite"></div><div class="hidden-keypad">'+["1","2","3","4","5","6","7","8","9","effacer","0","valider"].map(function(k){return'<button type="button" data-key="'+k+'">'+(k==="effacer"?"⌫":k==="valider"?"✓":k)+"</button>";}).join("")+'</div><button class="btn g" id="hiddenBack">Retour aux discussions</button></section>',"list");
+  function paint(){var e=$("hiddenDots");if(e)e.textContent=Array(Math.max(4,hiddenPinDraft.length)).fill(0).map(function(_,i){return i<hiddenPinDraft.length?"●":"○";}).join(" ");}
+  paint();
+  Array.prototype.forEach.call(a.querySelectorAll("[data-key]"),function(b){b.onclick=function(){var k=b.getAttribute("data-key");if(k==="effacer"){hiddenPinDraft=hiddenPinDraft.slice(0,-1);paint();return;}if(k==="valider"){submitHiddenPin();return;}if(hiddenPinDraft.length<6){hiddenPinDraft+=k;paint();if(hiddenPinDraft.length===6)submitHiddenPin();}};});
+  $("hiddenBack").onclick=function(){hiddenChatsUnlocked=false;showHiddenChats=false;hiddenPinDraft="";view="list";render();};
+}
+var hiddenPinFirst="";
+function submitHiddenPin(){
+  var pin=hiddenPinDraft;hiddenPinDraft="";
+  if(hiddenPinMode==="setup"){
+    if(pin.length<4)return toast("Code secret : 4 chiffres minimum");
+    hiddenPinFirst=pin;hiddenPinMode="confirm";renderHiddenGate();return;
+  }
+  if(hiddenPinMode==="confirm"){
+    if(pin!==hiddenPinFirst){hiddenPinMode="setup";hiddenPinFirst="";renderHiddenGate();return toast("Les codes ne correspondent pas");}
+    var salt=uuid();hiddenPinHash(pin,salt).then(function(hash){S.cfg.hiddenPinSalt=salt;S.cfg.hiddenPinHash=hash;save();hiddenChatsUnlocked=true;showHiddenChats=true;view="list";render();toast("Code secret activé");});
+    return;
+  }
+  if(!S.cfg.hiddenPinSalt||!S.cfg.hiddenPinHash)return toast("Code secret non configuré");
+  hiddenPinHash(pin,S.cfg.hiddenPinSalt).then(function(hash){if(hash!==S.cfg.hiddenPinHash){renderHiddenGate();toast("Code incorrect");return;}hiddenChatsUnlocked=true;showHiddenChats=true;view="list";render();});
+}
+
 function renderList(a){setTimeout(bindConn,0);
   shell(a,showHiddenChats?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS",connBar()+'<div class="sr"><input type="text" id="q" placeholder="'+(showHiddenChats?"Rechercher une discussion masquée":"Rechercher une discussion")+'"></div>'+(showHiddenChats?'<div class="note" style="margin:0 12px 8px">🔒 Discussions masquées — accès discret par appui long sur le logo.</div>':"") + '<div id="lst"></div>',"list",'<button class="fab" id="fab">+</button>');
   $("fab").onclick=function(){view="add";render();};
