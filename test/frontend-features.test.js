@@ -146,7 +146,7 @@ test('reference drawer groups profile, premium and account actions', () => {
   assert.match(html, /data-v="premium"/);
   assert.match(html, /data-v="acct"/);
   assert.match(html, /data-v="settings"/);
-  assert.match(html, /data-v="hidden"/);
+  assert.match(html, /"Discussions masquées","hidden"/);
 });
 
 
