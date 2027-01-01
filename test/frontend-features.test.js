@@ -190,3 +190,19 @@ test('reference main layout gives the three-dot menu a prominent labelled contro
   assert.match(html, /MENU PRINCIPAL/);
   assert.match(html, /⚙ Paramètres/);
 });
+
+test('reference header includes a working search shortcut and chat audio/video actions', () => {
+  assert.match(html, /id="headerSearch"/);
+  assert.match(html, /search\.onclick=function\(\)/);
+  assert.match(html, /id="callAudio"/);
+  assert.match(html, /id="callVideo"/);
+  assert.match(html, /startCall\(c,false\)/);
+  assert.match(html, /startCall\(c,true\)/);
+});
+
+test('main menu opens as a branded side panel and chat deletion is available in chat actions', () => {
+  assert.match(html, /class="menu-hero"/);
+  assert.match(html, /width:min\(390px,91vw\)/);
+  assert.match(html, /Supprimer la discussion/);
+  assert.doesNotMatch(html, /id="del" title="Supprimer"/);
+});
