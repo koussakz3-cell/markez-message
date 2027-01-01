@@ -19,10 +19,12 @@ test('manual payment routes are mounted and authenticated for customers', () => 
   assert.match(routes, /amex/);
   assert.match(routes, /paypal/);
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /Visa \(vérification manuelle\)/);
-  assert.match(html, /Mastercard \(vérification manuelle\)/);
-  assert.match(html, /American Express \(vérification manuelle\)/);
-  assert.match(html, /PayPal \(vérification manuelle\)/);
+  assert.ok(html.includes('["orange","Orange Money"]'));
+  assert.ok(html.includes('["momo","MTN MoMo"]'));
+  assert.ok(html.includes('["visa","Visa"]'));
+  assert.ok(html.includes('["mastercard","Mastercard"]'));
+  assert.ok(html.includes('["amex","American Express"]'));
+  assert.ok(html.includes('["paypal","PayPal"]'));
   assert.match(html, /Ne saisis jamais ton numéro de carte, ton code secret ou ton mot de passe ici/);
 });
 
