@@ -790,7 +790,7 @@ function chatMenu2(){var c=contact(cur);if(!c)return;var it=[["⏳ Messages éph
 var CALL=null,INC=null,CSEEN={},CAFTER=0,CPOLL=null,ICEQ=[];
 function csend(to,type,data){return new Promise(function(resolve,reject){if(!ES||!ES.connected)return reject(new Error("Signalisation indisponible"));var timer=setTimeout(function(){reject(new Error("Délai de signalisation dépassé"));},8000);ES.emit("call:signal",{to:to,type:type,data:data},function(r){clearTimeout(timer);if(r&&r.ok)resolve(r);else reject(new Error(r&&r.error||"Signalisation refusée"));});});}
 function callPoll(){}
-function media(v){return{audio:true,video:v?{width:320,height:240,frameRate:15}:false};}
+function media(v){return{audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:v?{width:{ideal:640,max:960},height:{ideal:360,max:540},frameRate:{ideal:24,max:30}}:false};}
 function mkPc(peer){return api("/api/ice").catch(function(){return{iceServers:[{urls:"stun:stun.l.google.com:19302"}]};}).then(function(cfg){var servers=cfg&&Array.isArray(cfg.iceServers)&&cfg.iceServers.length?cfg.iceServers:[{urls:"stun:stun.l.google.com:19302"}];var pc=new RTCPeerConnection({iceServers:servers});
   pc.onicecandidate=function(e){if(!e.candidate)return;var candidate=e.candidate.toJSON();if(CALL&&CALL.peer===peer&&!CALL.signalingReady){(CALL.pendingIce=CALL.pendingIce||[]).push(candidate);}else{csend(peer,"ice",candidate).catch(function(){});}};
   pc.ontrack=function(e){var v=$("rv");if(v){v.srcObject=e.streams[0];if(CALL&&CALL.vid){var badge=$("callPeerAvatar");if(badge)badge.remove();}}};
