@@ -155,17 +155,16 @@ input[type=text]:focus,.bar textarea:focus,select:focus{border-color:var(--ref-c
   header{min-height:76px;padding:16px 26px}
   header .logo h1{font-size:20px}
   .stt{padding:9px 24px;min-height:40px}
-  main{margin-left:104px;padding:0 26px 22px}
+  main{margin-left:0;padding:0 26px 22px}
   main>.st{margin:18px 0 12px}
-  .nv{position:absolute;left:0;top:116px;bottom:0;width:104px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:8px;padding:18px 9px;background:linear-gradient(180deg,#071b3a,#041326);border-top:0;border-right:1px solid rgba(0,216,244,.38);box-shadow:4px 0 18px rgba(0,180,230,.08)}
-  .nv button{width:100%;min-height:72px;padding:10px 4px;white-space:normal;font-size:11px}
-  .nv b{font-size:21px;margin-bottom:5px}
-  .nv .nav-phone{width:25px;height:25px;margin:0 auto 5px}
+  .reference-quick-nav{max-width:720px;margin:0 auto}
+  .reference-quick-nav button{font-size:12px;min-height:52px}
+  .reference-quick-nav svg{width:24px;height:24px}
   .row{padding:15px 18px;gap:15px}
   .av{width:48px;height:48px}
   .pv{font-size:13px}
   .dr{top:76px;max-width:360px}
-  .edge{left:116px}
+  .edge{left:12px}
   .sheet>div{width:min(560px,calc(100vw - 40px))}
 }
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -604,7 +603,7 @@ function readPhoto(f,cb){var r=new FileReader();r.onload=function(){var im=new I
 var LOGO='<div class="logo"><div class="logo-icon"><svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE"><rect x="4" y="5" width="22" height="16" rx="4" fill="#06152f"/><path d="M8 20l-3 5 8-5z" fill="#06152f"/><path d="M9.5 17V9l5.5 5 5.5-5v8" stroke="#00d8f4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="18" width="19" height="14" rx="4" fill="#00d8f4" stroke="#06152f" stroke-width="2"/><path d="M32 31l2.5 4.5-7-4.5z" fill="#06152f"/><circle cx="22" cy="25" r="1.6" fill="#06152f"/><circle cx="26.5" cy="25" r="1.6" fill="#06152f"/><circle cx="31" cy="25" r="1.6" fill="#06152f"/></svg></div><div><h1>MARKEZ MESSAGE</h1><p>MESSAGE • CONNECT • SHARE</p></div></div>';
 var LIVE=false,ES=null,SERVER_STATE="checking",DB_STATE="unknown",DB_ERROR="",HEALTH_ERROR="";function stTxt(){var server=SERVER_STATE==="online"?(DB_STATE==="connected"?"accessible · base connectée":DB_STATE==="unavailable"?"accessible · base déconnectée"+(DB_ERROR?" ("+DB_ERROR+")":""):"accessible · état base inconnu"):SERVER_STATE==="offline"?"injoignable"+(HEALTH_ERROR?" ("+HEALTH_ERROR+")":""):"vérification…";return'<b style="color:#00d8f4">'+modeName()+'</b> · <b>GRATUIT</b> · <i class="d" style="background:'+(navigator.onLine?"#e6b85b":"#8a9aa0")+'"></i>'+(navigator.onLine?"Internet détecté":"Hors connexion")+" · Serveur : "+server+(S.acc?(" · Session : "+(DB_STATE==="unavailable"?"suspendue (base déconnectée)":sessionOk()?"active":"à renouveler")):"");}function checkServerHealth(){return fetch("/api/health",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){SERVER_STATE="online";DB_STATE=j.database||"unknown";DB_ERROR=j.databaseErrorCode||"";HEALTH_ERROR="";upd();return j;}).catch(function(e){SERVER_STATE="offline";DB_STATE="unknown";DB_ERROR="";HEALTH_ERROR=e&&e.message?e.message:"échec réseau";upd();return null;});}
 function shell(a,title,body,tab,extra){
-  a.innerHTML="<header>"+LOGO+'<div class="header-actions"><button class="ib header-search-btn" id="headerSearch" aria-label="Rechercher" title="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></button><button class="ib main-menu-btn" id="mainMenu" aria-label="Ouvrir le menu principal" title="Menu principal"><span class="menu-dots">⋮</span><small>MENU</small></button></div></header><div class="stt" id="st">'+stTxt()+'</div><main class="ref-main"><p class="st ref-screen-title">'+title+"</p>"+body+"</main>"+(extra||"")+(!showHiddenChats&&["list","status","comm","calls"].indexOf(tab)>=0?referenceQuickNav(tab):"")
+  a.innerHTML="<header>"+LOGO+'<div class="header-actions"><button class="ib header-search-btn" id="headerSearch" aria-label="Rechercher" title="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></button><button class="ib main-menu-btn" id="mainMenu" aria-label="Ouvrir le menu principal" title="Menu principal"><span class="menu-dots">⋮</span><small>MENU</small></button></div></header><div class="stt" id="st">'+stTxt()+'</div><main class="ref-main"><p class="st ref-screen-title">'+title+"</p>"+body+"</main>"+(extra||"")+(!showHiddenChats&&["list","status","comm","calls"].indexOf(tab)>=0?referenceQuickNav(tab):"");
   // Accès discret aux discussions masquées : appui long sur le logo, sans bouton visible.
   var logoTarget=a.querySelector("header .logo"),hiddenPressTimer=null,hiddenPressTriggered=false;
   if(logoTarget){
@@ -1139,7 +1138,7 @@ function media(v){return{audio:{echoCancellation:true,noiseSuppression:true,auto
 function mkPc(peer){return api("/api/ice").catch(function(){return{iceServers:[{urls:"stun:stun.l.google.com:19302"}]};}).then(function(cfg){var servers=cfg&&Array.isArray(cfg.iceServers)&&cfg.iceServers.length?cfg.iceServers:[{urls:"stun:stun.l.google.com:19302"}];var pc=new RTCPeerConnection({iceServers:servers});
   pc.onicecandidate=function(e){if(!e.candidate)return;var candidate=e.candidate.toJSON();if(CALL&&CALL.peer===peer&&!CALL.signalingReady){(CALL.pendingIce=CALL.pendingIce||[]).push(candidate);}else{csend(peer,"ice",candidate).catch(function(){});}};
   pc.ontrack=function(e){var v=$("rv");if(v){v.srcObject=e.streams[0];if(CALL&&CALL.vid){var badge=$("callPeerAvatar");if(badge)badge.remove();}}};
-  pc.onconnectionstatechange=function(){var s=pc.connectionState;if(s==="connected"&&CALL){CALL.ok=1;var t=$("cst");if(t)t.textContent="En ligne";}if((s==="failed"||s==="closed")&&CALL&&CALL.pc===pc)endCall(s==="failed"?"Connexion impossible (un relais TURN est peut-être nécessaire)":"Appel terminé");};
+  pc.onconnectionstatechange=function(){var s=pc.connectionState;if(s==="connected"&&CALL){CALL.ok=1;var t=$("cst");if(t)t.textContent="En ligne";}if((s==="failed"||s==="closed")&&CALL&&CALL.pc===pc)endCall(s==="failed"?"Connexion directe impossible sur ce réseau. Réessaie avec un autre réseau.":"Appel terminé");};
   return pc;});}
 function flushCallIce(){if(!CALL)return;var pending=CALL.pendingIce||[];CALL.pendingIce=[];CALL.signalingReady=true;pending.forEach(function(candidate){csend(CALL.peer,"ice",candidate).catch(function(){});});}
 function callUI(name,txt,photo){var d=document.createElement("div");d.id="callui";d.style.cssText="position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;flex-direction:column";
