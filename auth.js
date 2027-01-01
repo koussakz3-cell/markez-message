@@ -205,10 +205,10 @@ router.post('/refresh', async (req, res, next) => {
     await client.query('COMMIT');
     await sendSession(res, { id: session.account_id, phone_e164: session.phone_e164, display_name: session.display_name, phone_verified_at: session.phone_verified_at }, nextSession);
   } catch (error) {
-    await client.query('ROLLBACK');
+    await rollbackQuietly(client);
     next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
