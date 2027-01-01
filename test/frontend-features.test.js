@@ -31,31 +31,32 @@ test('production chat does not expose the fake incoming-message simulator', () =
 });
 
 
-test('communities appear as circles in the reference drawer and only once in bottom navigation', () => {
+test('the reference drawer contains only the requested group, contact and hidden-chat actions', () => {
   const drawer = html.slice(html.indexOf("function buildDr"), html.indexOf("(function(){var tx=0;", html.indexOf("function buildDr")));
-  assert.match(drawer, /Cercles/);
-  assert.doesNotMatch(drawer, /Communautés/);
+  assert.match(drawer, /Créer un nouveau groupe/);
+  assert.match(drawer, /Nouveau contact/);
+  assert.match(drawer, /Discussions masquées/);
+  assert.doesNotMatch(drawer, /Communautés|Cercles/);
 });
 
 test('main navigation exposes four bottom destinations and four reference quick links', () => {
-  assert.match(html, /data-t="list"/);
-  assert.match(html, /data-t="status"/);
-  assert.match(html, /data-t="comm"/);
-  assert.match(html, /data-t="calls"/);
+  assert.match(html, /\["list",/);
+  assert.match(html, /\["status",/);
+  assert.match(html, /\["comm",/);
+  assert.match(html, /\["calls",/);
   assert.match(html, /function referenceQuickNav\(active\)/);
   for (const label of ['Discussions','Statuts','Communautés','Appels']) assert.ok(html.includes(label));
   assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav(active)'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
   assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
 });
 
-test('hidden discussions open through a discreet long press on the original logo', () => {
+test('hidden discussions open through a discreet menu entry and PIN gate', () => {
   assert.match(html, /Accès discret aux discussions masquées/);
-  assert.match(html, /a\.querySelector\("header \.logo"\)/);
   assert.match(html, /hiddenPressTimer=setTimeout\(function\(\)\{/);
   assert.match(html, /hiddenGate\(\)/);
   assert.match(html, /function submitHiddenPin\(\)/);
   assert.match(html, /hiddenPinHash\(pin,S\.cfg\.hiddenPinSalt\)/);
-  assert.match(html, /"▣ Espace privé"/);
+  assert.match(html, /"Discussions masquées","hidden"/);
   assert.doesNotMatch(html, /id="vh"/);
   assert.match(html, /showHiddenChats\?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS"/);
 });
@@ -67,7 +68,7 @@ test('status screen has no color palette and accepts TikTok video links', () => 
   assert.ok(html.includes("tiktok\\.com"));
   assert.doesNotMatch(html, /class="status-colors"/);
   assert.doesNotMatch(html, /var SC=/);
-  assert.match(html, /MISES À JOUR DE MES CONTACTS/);
+  assert.match(html, /Récents/);
 });
 
 test('personalization offers an expanded palette while preserving the fixed brand logo', () => {
@@ -90,10 +91,9 @@ test('each conversation can keep its own selected color from the expanded palett
   assert.match(html, /Couleur par défaut/);
 });
 
-test('social feed is removed from the frontend and channels have their own entry', () => {
-  assert.match(html, /📡 Chaînes/);
-  assert.doesNotMatch(html, /📰 Fil d’actualité/);
+test('social feed is removed from the frontend while the separate channels screen remains', () => {
   assert.match(html, /function renderChannels/);
+  assert.doesNotMatch(html, /📰 Fil d’actualité/);
   assert.doesNotMatch(html, /function renderFeed|function loadFeed|\/api\/feed|\/api\/post/);
 });
 
@@ -144,8 +144,8 @@ test('reference drawer groups profile, premium and account actions', () => {
   assert.match(html, /Profitez de plus d’avantages/);
   assert.match(html, /drawer-premium/);
   assert.match(html, /data-v="premium"/);
-  assert.match(html, /data-v="acct"/);
-  assert.match(html, /data-v="settings"/);
+  assert.match(html, /"Changer de profil","acct"/);
+  assert.match(html, /"Paramètres","settings"/);
   assert.match(html, /"Discussions masquées","hidden"/);
 });
 
@@ -168,7 +168,7 @@ test('reference interface promotes the three-dot control and opens the right-sid
   assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
   assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
   assert.match(html, /reference-drawer-layout/);
-  assert.match(html, /data-v="settings"/);
+  assert.match(html, /"Paramètres","settings"/);
 });
 
 test('hidden discussions use a tactile long press with clear feedback and a PIN gate', () => {
