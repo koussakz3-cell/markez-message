@@ -71,11 +71,11 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - Distinguer clairement « Mes statuts » et « Mises à jour de mes contacts ».
 - Chaque statut affiche l'auteur, son contenu, son ancienneté et une durée de visibilité de 24 heures.
 - Afficher un anneau visuel autour de l'avatar pour les statuts.
-- Permettre de composer un statut texte et de choisir parmi une palette élargie de fonds.
+- Permettre de publier un statut texte ou de partager un lien vidéo TikTok valide. Ne pas afficher de palette de couleurs dans l’écran Statuts ; garder le fond de marque turquoise par défaut.
 - Prévoir la suite pour photos/vidéos et visualisation plein écran, mais ne pas la considérer comme livrée tant que l'API, le stockage, les règles d'accès et les tests médias ne sont pas en place.
 - Respecter les autorisations et paramètres de confidentialité de visibilité des statuts.
 
-## 7. Appels audio et vidéo
+## 7. Chaînes\n\n- Les chaînes sont distinctes des communautés et doivent permettre de suivre les publications d’un créateur ou d’une organisation.\n- L’entrée Chaînes est ajoutée au menu, mais le service serveur, la création, l’abonnement, la publication et la modération des chaînes restent à construire. Ne pas afficher de faux contenu.\n\n## 8. Appels audio et vidéo
 
 - Navigation et icône d'appel avec un combiné classique.
 - Historique d'appels clair : appel entrant/sortant, contact, état (connecté, manqué, refusé) et date/heure.
@@ -85,7 +85,7 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - **Aucune limite de durée d'appel**, ni pour les comptes gratuits ni pour les comptes payants.
 - Ne pas prétendre que les appels fonctionnent réellement avant un test entre deux appareils et deux comptes distincts, sur réseaux différents, avec TURN si nécessaire.
 
-## 8. Profils, compte et sessions
+## 9. Profils, compte et sessions
 
 - Jusqu'à trois profils maximum.
 - Isolation stricte des profils : conversations, messages, statuts, préférences et discussions masquées doivent être rattachés au profil actif.
@@ -95,7 +95,7 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - La fonction « connexion mémorisée » est supprimée et ne doit pas être réintroduite.
 - Inscription et connexion doivent fonctionner côté serveur avec validation et stockage sécurisé des mots de passe.
 
-## 9. Réseau, mode local et SMS
+## 10. Réseau, mode local et SMS
 
 - Fonctionnement aussi réactif que possible sur connexion faible, avec envoi priorisé et synchronisation adaptative.
 - Sur bonne connexion, synchronisation rapide ; sur connexion faible, réduire les opérations lourdes et reprendre proprement les envois.
@@ -105,7 +105,7 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - Le mode local entre téléphones par Bluetooth/Wi-Fi direct est une ambition du produit et ne doit pas être présenté comme disponible tant qu'il n'est pas implémenté et testé.
 - Ne pas promettre une communication satellite ou un relais universel sans infrastructure réellement intégrée.
 
-## 10. Notifications et confidentialité
+## 11. Notifications et confidentialité
 
 - Notifications persistantes autant que les API et le système d'exploitation le permettent, avec suppression par l'utilisateur.
 - Notifications de messages entrants, appels et événements pertinents ; éviter les doublons.
@@ -113,7 +113,7 @@ Les écrans Discussions, Conversation, Statuts, Communautés, Appels, Profil, R�
 - Blocage et signalement des contacts.
 - Respecter les permissions du navigateur et les limites des notifications Web/PWA sur Android.
 
-## 11. Paiements et abonnements
+## 12. Paiements et abonnements
 
 Moyens de paiement à prévoir :
 - MTN Mobile Money
@@ -126,7 +126,7 @@ Offres Extra et Ultra à définir et à afficher clairement, sans réintroduire 
 
 Les paiements doivent être confirmés par un prestataire et un webhook vérifié côté serveur. Ne jamais activer un abonnement sur la seule base d'une capture d'écran ou d'une réponse client. Les recettes ne peuvent être transférées vers une carte virtuelle que si le prestataire de paiement et l'émetteur de cette carte autorisent effectivement ce versement ; ne pas garantir cette destination sans intégration et vérification.
 
-## 12. Qualité, sécurité et déploiement
+## 13. Qualité, sécurité et déploiement
 
 - Préserver les fonctions existantes lors des modifications.
 - Vérifier les routes API, validations, migrations SQL, permissions et isolation des profils.
@@ -137,7 +137,7 @@ Les paiements doivent être confirmés par un prestataire et un webhook vérifi�
 - Vérifier dans SnapDeploy la branche réellement surveillée, le commit déployé, les journaux de build et l'URL de production. Un commit GitHub ne prouve pas à lui seul que SnapDeploy a terminé le déploiement.
 - Après chaque mise à jour, vérifier visuellement les écrans et les interactions sur la version déployée, pas seulement les tests automatisés.
 
-## 13. État de livraison
+## 14. État de livraison
 
 Ce cahier des charges est une référence consolidée, pas une déclaration que tout est déjà construit. Chaque exigence doit être classée et suivie comme :
 - **Livré et vérifié**
