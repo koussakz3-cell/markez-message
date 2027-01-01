@@ -270,3 +270,16 @@ test('audio and video capture use processed audio and adaptive 24-to-30 fps vide
   assert.match(html, /height:\{ideal:360,max:540\}/);
   assert.match(html, /frameRate:\{ideal:24,max:30\}/);
 });
+
+test('hidden PIN changes require the current PIN before accepting a replacement', () => {
+  assert.match(html, /Entre d’abord ton code secret actuel/);
+  assert.match(html, /Code actuel incorrect : modification refusée/);
+  assert.match(html, /Confirme ton nouveau code secret/);
+});
+
+test('global accent palette drives the chat theme and the conversation background is black', () => {
+  assert.match(html, /id="unified-theme-and-black-chat"/);
+  assert.match(html, /background-color:#02050b!important/);
+  assert.match(html, /var\(--mm-accent\)/);
+  assert.match(html, /c\.accent=this\.value;save\(\);applyCfg\(\)/);
+});
