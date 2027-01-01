@@ -112,6 +112,17 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
       [req.params.id, req.user.id]
     );
     const row = result.rows[0];
+    const realtime = req.app.get('realtime');
+    if (realtime) {
+      const peers = await pool.query(
+        `SELECT DISTINCT cm.profile_id
+         FROM conversation_members mine
+         JOIN conversation_members cm ON cm.conversation_id=mine.conversation_id
+         WHERE mine.profile_id=$1 AND cm.profile_id<>$1`,
+        [req.params.id]
+      );
+      peers.rows.forEach(peer => realtime.to('profile:' + peer.profile_id).emit('profile:updated'));
+    }
     res.json({ profile: { id: row.id, name: row.display_name, createdAt: row.created_at,
       avatar: row.avatar_data ? 'data:' + row.content_type + ';base64,' + row.avatar_data : null } });
   } catch (error) { next(error); }
