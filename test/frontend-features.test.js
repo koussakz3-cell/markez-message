@@ -44,12 +44,13 @@ test('hidden discussions are reachable only through the discreet main menu', () 
 });
 
 
-test('status screen uses expanded story cards and a broader status color palette', () => {
-  assert.match(html, /class="status-card"/);
-  assert.match(html, /class="status-ring"/);
+test('status screen has no color palette and accepts TikTok video links', () => {
+  assert.match(html, /id="sturl"/);
+  assert.match(html, /Ouvrir la vidéo TikTok/);
+  assert.match(html, /tiktok\\.com/);
+  assert.doesNotMatch(html, /class="status-colors"/);
+  assert.doesNotMatch(html, /var SC=/);
   assert.match(html, /MISES À JOUR DE MES CONTACTS/);
-  assert.match(html, /#d65c9f/);
-  assert.match(html, /#b76b4c/);
 });
 
 test('personalization offers an expanded palette while preserving the fixed brand logo', () => {
@@ -75,4 +76,16 @@ test('each conversation can keep its own selected color from the expanded palett
 test('status cards retain the selected safe background color', () => {
   assert.ok(html.includes("var bg=/^#[0-9a-fA-F]{6}$/"));
   assert.ok(html.includes("style=\"background:'+bg+'\""));
+});
+
+test('main menu removes the social feed and exposes the channels entry', () => {
+  assert.match(html, /📡 Chaînes/);
+  assert.doesNotMatch(html, /📰 Fil d’actualité/);
+  assert.match(html, /function renderChannels/);
+});
+
+test('server indicator checks the HTTP health endpoint independently from realtime chats', () => {
+  assert.match(html, /fetch\("\/api\/health"/);
+  assert.match(html, /SERVER_STATE/);
+  assert.match(html, /LIVE=true;upd\(\)/);
 });
