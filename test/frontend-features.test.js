@@ -283,9 +283,10 @@ test('hidden PIN changes require the current PIN before accepting a replacement'
   assert.match(html, /Confirme ton nouveau code secret/);
 });
 
-test('global accent palette drives the chat theme and the conversation background is black', () => {
-  assert.match(html, /id="unified-theme-and-black-chat"/);
-  assert.match(html, /background-color:#02050b!important/);
+test('global accent palette drives the chat theme and the default chat uses the reference night wallpaper', () => {
+  assert.match(html, /id="unified-theme-and-reference-chat"/);
+  assert.match(html, /background-color:#04132b!important/);
+  assert.match(html, /id="reference-night-wallpaper"/);
   assert.match(html, /var\(--mm-accent\)/);
   assert.match(html, /c\.accent=this\.value;save\(\);applyCfg\(\)/);
 });
@@ -305,4 +306,14 @@ test('functional controls use neutral symbols rather than decorative animal or o
   assert.match(menu, /Signaler ce contact/);
   assert.match(menu, /Supprimer la discussion/);
   assert.doesNotMatch(menu, /[🐵🙈🐒🚩🗑📡⭐]/u);
+});
+
+
+test('latest reference secondary screens keep the status, community and call layouts', () => {
+  assert.match(html, /class="status-own"/);
+  assert.match(html, /class="community-empty"/);
+  assert.match(html, /class="community-illustration"/);
+  assert.match(html, /class="call-row"/);
+  assert.match(html, /class="call-meta"/);
+  assert.match(html, /id="reference-hidden-pin-refinement"/);
 });
