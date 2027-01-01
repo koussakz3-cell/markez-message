@@ -31,8 +31,9 @@ test('production chat does not expose the fake incoming-message simulator', () =
 });
 
 
-test('communities appear only once in the bottom navigation, not in the side drawer', () => {
-  const drawer = html.slice(html.indexOf("function buildDr"), html.indexOf("function openDr"));
+test('communities appear as circles in the reference drawer and only once in bottom navigation', () => {
+  const drawer = html.slice(html.indexOf("function buildDr"), html.indexOf("(function(){var tx=0;", html.indexOf("function buildDr")));
+  assert.match(drawer, /Cercles/);
   assert.doesNotMatch(drawer, /Communautés/);
 });
 
@@ -51,7 +52,7 @@ test('hidden discussions open through a discreet long press on the original logo
   assert.match(html, /hiddenGate\(\)/);
   assert.match(html, /function submitHiddenPin\(\)/);
   assert.match(html, /hiddenPinHash\(pin,S\.cfg\.hiddenPinSalt\)/);
-  assert.match(html, /"🔒 Espace privé"/);
+  assert.match(html, /"▣ Espace privé"/);
   assert.doesNotMatch(html, /id="vh"/);
   assert.match(html, /showHiddenChats\?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS"/);
 });
@@ -158,13 +159,11 @@ test('responsive layout preserves the four navigation entries across phone table
   assert.match(html, /Appels/);
 });
 
-test('reference interface promotes the main three-dot menu and keeps settings inside it', () => {
+test('reference interface promotes the three-dot control and opens the right-side drawer', () => {
   assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
-  assert.match(html, /o\.className="sheet"\+\(kind\?/);
-  assert.match(html, /sheet\("MENU PRINCIPAL",items,"main-menu-sheet"\)/);
-  assert.match(html, /\.main-menu-btn\{width:56px/);
-  assert.match(html, /\.main-menu-sheet>div/);
-  assert.match(html, /\["⚙ Paramètres"/);
+  assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
+  assert.match(html, /reference-drawer-layout/);
+  assert.match(html, /data-v="settings"/);
 });
 
 test('hidden discussions use a tactile long press with clear feedback and a PIN gate', () => {
@@ -201,8 +200,8 @@ test('reference header includes a working search shortcut and chat audio/video a
   assert.match(html, /startCall\(c,true\)/);
 });
 
-test('main menu opens as a branded side panel and chat deletion is available in chat actions', () => {
-  assert.match(html, /class="menu-hero"/);
+test('reference menu opens as a branded side panel and chat deletion is available in chat actions', () => {
+  assert.match(html, /class="drawer-profile"/);
   assert.match(html, /width:min\(390px,91vw\)/);
   assert.match(html, /Supprimer la discussion/);
   assert.doesNotMatch(html, /id="del" title="Supprimer"/);
