@@ -446,15 +446,15 @@ function submitHiddenPin(){
   hiddenPinHash(pin,S.cfg.hiddenPinSalt).then(function(hash){if(hash!==S.cfg.hiddenPinHash){renderHiddenGate();toast("Code incorrect");return;}hiddenChatsUnlocked=true;showHiddenChats=true;view="list";render();});
 }
 
-function referenceQuickNav(){return '<div class="reference-quick-nav" aria-label="Navigation principale"><button data-ref-view="list" class="active"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Discussions</button><button data-ref-view="status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>Statuts</button><button data-ref-view="comm"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6M15 15c4-.5 6 1 6 4"/></svg>Communautés</button><button data-ref-view="channels"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l7 5V5l-7 5zM18 9l3-3M18 15l3 3"/></svg>Chaînes</button><button data-ref-view="calls"><svg viewBox="0 0 24 24"><path d="M7 3.5 4.8 4.7a2 2 0 0 0-.9 2.4c2.2 5.5 6.5 9.8 12 12a2 2 0 0 0 2.4-.9l1.2-2.2-4-2-1.3 1.5a14.5 14.5 0 0 1-5.7-5.7L10 8.5l-3-5z"/></svg>Appels</button></div>';}
+function referenceQuickNav(){return '<div class="reference-quick-nav" aria-label="Navigation principale"><button data-ref-view="list" class="active"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Discussions</button><button data-ref-view="status"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>Statuts</button><button data-ref-view="comm"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 2-6 6-6s6 2 6 6M15 15c4-.5 6 1 6 4"/></svg>Communautés</button><button data-ref-view="calls"><svg viewBox="0 0 24 24"><path d="M7 3.5 4.8 4.7a2 2 0 0 0-.9 2.4c2.2 5.5 6.5 9.8 12 12a2 2 0 0 0 2.4-.9l1.2-2.2-4-2-1.3 1.5a14.5 14.5 0 0 1-5.7-5.7L10 8.5l-3-5z"/></svg>Appels</button></div>';}
 function bindReferenceQuickNav(){var nav=document.querySelector(".reference-quick-nav");if(!nav)return;Array.prototype.forEach.call(nav.querySelectorAll("button[data-ref-view]"),function(b){b.onclick=function(){view=b.getAttribute("data-ref-view");render();};});}
 function renderList(a){setTimeout(bindConn,0);
-  shell(a,showHiddenChats?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS",connBar()+(showHiddenChats?"":referenceQuickNav())+'<div class="sr"><input type="text" id="q" placeholder="'+(showHiddenChats?"Rechercher une discussion masquée":"Rechercher une discussion")+'"></div>'+(showHiddenChats?'<div class="note" style="margin:0 12px 8px">⌑ Discussions masquées — accès discret par appui long sur le logo.</div>':"") + '<div id="lst"></div>'+(showHiddenChats?"":'<button type="button" class="hidden-entry" id="hiddenChatsEntry"><span class="hidden-entry-icon">◉</span><span><b>Chats cachés ('+S.contacts.filter(function(x){return!!x.hidden;}).length+')</b><small>Appuyer pour afficher</small></span><span class="hidden-entry-arrow">›</span></button>'),"list",'<button class="fab" id="fab">+</button>');
-  $("fab").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 3z"/><path d="M12 8v6M9 11h6"/></svg>';$("fab").onclick=function(){view="add";render();};bindReferenceQuickNav();var hiddenEntry=$("hiddenChatsEntry");if(hiddenEntry)hiddenEntry.onclick=hiddenGate;
+  shell(a,showHiddenChats?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS",connBar()+(showHiddenChats?"":referenceQuickNav())+'<div class="sr"><input type="text" id="q" placeholder="'+(showHiddenChats?"Rechercher une discussion masquée":"Rechercher une discussion")+'"></div>'+(showHiddenChats?'<div class="note" style="margin:0 12px 8px">⌑ Discussions masquées — accès discret par appui long sur le logo.</div>':"") + '<div id="lst"></div>',"list",'<button class="fab" id="fab">+</button>');
+  $("fab").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 3z"/><path d="M12 8v6M9 11h6"/></svg>';$("fab").onclick=function(){view="add";render();};bindReferenceQuickNav();
   function f(){var q=$("q").value.trim().toLowerCase();
     var L=S.contacts.filter(function(c){var l=lastMsg(c.id);return (!!c.hidden)===showHiddenChats&&(!q||c.name.toLowerCase().indexOf(q)>-1||(l&&l.text.toLowerCase().indexOf(q)>-1));}).sort(function(x,y){var p=lastMsg(x.id),r=lastMsg(y.id);return(r?r.ts:0)-(p?p.ts:0);});
     var h=L.length?"":'<div class="empty">'+(q?"Aucun résultat.":"Aucune discussion.<br>Appuyez sur <b>+</b> pour ajouter un contact.")+"</div>";
-    L.forEach(function(c){var l=lastMsg(c.id),u=S.unread[c.id]||0;h+='<div class="row" data-id="'+c.id+'">'+avatar(c)+'<div class="mid"><div class="nm">'+esc(c.name)+'</div><div class="pv">'+(l?(l.from==="me"?"Vous : ":"")+esc(l.text):"Aucun message")+'</div></div><div class="meta">'+(l?hhmm(l.ts):"")+(u?'<br><span class="badge">'+u+"</span>":"")+"</div></div>";});
+    L.forEach(function(c){var l=lastMsg(c.id),u=S.unread[c.id]||0;h+='<div class="row" data-id="'+c.id+'">'+avatar(c)+'<div class="mid"><div class="nm">'+esc(c.name)+'</div><div class="pv">'+(l?(l.from==="me"?'<span class="preview-checks">✓✓</span> ':"")+esc(l.text):"Aucun message")+'</div></div><div class="meta">'+(l?hhmm(l.ts):"")+(u?'<br><span class="badge">'+u+"</span>":"")+"</div></div>";});
     $("lst").innerHTML=h;bindRows();}
   $("q").oninput=f;f();
 }
@@ -602,26 +602,21 @@ function openDr(){buildDr();$("dr").classList.add("rt","on");$("dv").classList.a
 function closeDr(){$("dr").classList.remove("on");$("dv").classList.remove("on");}
 function buildDr(){
   var go=[
-    ["▣","Espace privé","private"],
-    ["♧","Contacts","contacts"],
-    ["♧","Cercles","circles"],
-    ["▤","Chaînes","channels"],
-    ["⚙","Réglages","settings"],
-    ["♙","Mon profil","profile"],
-    ["▣","Compte et abonnement","sub"],
-    ["◉","Thème","settings"],
-    ["◎","Langue","settings"],
-    ["♧","Notifications","settings"],
+    ["♧","Créer un nouveau groupe","group"],
+    ["＋","Nouveau contact","add"],
+    ["▣","Discussions masquées","hidden"],
+    ["⚙","Paramètres","settings"],
+    ["♙","Changer de profil","acct"],
     ["?","Aide & Support","support"],
     ["ⓘ","À propos","about"],
     ["↪","Se déconnecter","logout"]
   ];
-  var plan=S.acc&&S.acc.plan==="premium"?"PREMIUM":"GRATUIT";
-  var profile=S.profile||{name:"MARKEZ"};
-  var hero='<div class="drawer-profile">'+avatar(profile,"s")+'<div class="drawer-profile-copy"><strong>'+esc(profile.name||"MARKEZ")+'</strong><span><i></i> '+(S.acc&&sessionOk()?"En ligne":"Profil actif")+'</span></div><span class="drawer-camera" aria-hidden="true">▣</span></div>';
-  var premium='<div class="it drawer-premium" data-v="premium"><span>◇</span><span><b>BitChat Premium</b><small>Messagerie maillée Bluetooth</small></span><strong>›</strong></div>';
-  $("dr").innerHTML='<h2>MARKEZ MESSAGE</h2><p class="dm">'+modeName()+" · "+plan+"</p>"+hero+premium+'<div class="dr-divider"></div>'+go.map(function(x,i){return(i===7||i===10||i===12?'<div class="dr-divider"></div>':'')+'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span></div>";}).join("");
-  Array.prototype.forEach.call($("dr").querySelectorAll(".it"),function(e){e.onclick=function(){closeDr();if(!S.profile)return;var v=e.getAttribute("data-v");if(v==="support")return sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);if(v==="about")return sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);if(v==="logout"){if(S.acc&&confirm("Se déconnecter de MARKEZ MESSAGE ?"))logoutAccount();else if(!S.acc){view="acct";render();}return;}view=v;render();};});
+  var plan=S.acc&&S.acc.plan==="premium"?"PREMIUM":"GRATUIT",profile=S.profile||{name:"MARKEZ"};
+  var hero='<div class="drawer-profile">'+avatar(profile,"s")+'<div class="drawer-profile-copy"><strong>'+esc(profile.name||"MARKEZ")+'</strong><span><i></i> '+(S.acc&&sessionOk()?"En ligne":"Connecté")+'</span></div><span class="drawer-chevron">⌄</span></div>';
+  var premium='<div class="it drawer-premium" data-v="premium"><span>♛</span><span><b>BitChat Premium</b><small>Profitez de plus d’avantages</small></span><strong>›</strong></div>';
+  var groups='<div class="drawer-section">'+go.slice(0,3).map(function(x){return'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span></div>";}).join("")+'</div><div class="dr-divider"></div><div class="drawer-section">'+go.slice(3,7).map(function(x){return'<div class="it" data-v="'+x[2]+'"><span>'+x[0]+"</span><span>"+x[1]+"</span>"+(x[2]==="acct"?'<small class="profile-limit">(3 max)</small>':"")+'</div>';}).join("")+'</div>';
+  $("dr").innerHTML='<div class="drawer-brand">'+LOGO+'</div>'+hero+premium+groups+'<div class="drawer-section drawer-logout"><div class="it" data-v="logout"><span>↪</span><span>Se déconnecter</span></div></div>';
+  Array.prototype.forEach.call($("dr").querySelectorAll(".it"),function(e){e.onclick=function(){closeDr();if(!S.profile)return;var v=e.getAttribute("data-v");if(v==="hidden")return hiddenGate();if(v==="support")return sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);if(v==="about")return sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);if(v==="logout"){if(S.acc&&confirm("Se déconnecter de MARKEZ MESSAGE ?"))logoutAccount();else if(!S.acc){view="acct";render();}return;}view=v;render();};});
 }
 (function(){var tx=0;$("edge").onclick=openDr;$("dv").onclick=closeDr;document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;},{passive:true});document.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-tx;var R=(S.cfg.pos||"l-m").charAt(0)==="r",on=$("dr").classList.contains("on");if(!R&&tx<24&&dx>60&&S.profile)openDr();else if(R&&tx>innerWidth-24&&dx<-60&&S.profile)openDr();else if(on&&((!R&&dx<-60)||(R&&dx>60)))closeDr();},{passive:true});})();
 var LANGS=[["fr","Français"],["en","Anglais"],["es","Espagnol"],["pt","Portugais"],["de","Allemand"],["ar","Arabe"],["zh-CN","Chinois"]];
@@ -1093,6 +1088,24 @@ main:has(.reference-quick-nav)>.ref-screen-title{display:none!important}
 .hidden-entry>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
 .hidden-entry b{font-size:14px}.hidden-entry small{font-size:11px;color:#a9bdd8}.hidden-entry-arrow{font-size:27px;color:#8db8e8}
 .fab{display:grid;place-items:center}.fab svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style id="latest-reference-screen-alignment">
+#app:has(.reference-quick-nav)>.stt{display:none!important}
+.reference-quick-nav{justify-content:space-around;gap:5px;padding:10px 8px 12px}
+.reference-quick-nav button{flex:1;justify-content:center;min-width:0;padding:7px 6px}
+.reference-quick-nav button svg{width:18px;height:18px}
+.preview-checks{color:#00d8f4;font-weight:800;letter-spacing:-2px;margin-right:3px}
+.drawer-brand{padding:2px 4px 12px;border-bottom:1px solid rgba(0,216,244,.18)}
+.drawer-brand .logo-icon{background:transparent;color:#00d8f4}
+.drawer-brand .logo-icon svg{width:46px;height:46px}
+.drawer-profile{padding:12px 8px 16px}
+.drawer-profile .av{width:74px;height:74px}
+.drawer-chevron{font-size:26px;color:#00d8f4}
+.drawer-section{padding:4px 0}
+.drawer-section .it{min-height:48px}
+.profile-limit{margin-left:auto;color:#00d8f4;font-size:13px}
+.drawer-logout{margin-top:12px;border-radius:14px;border:1px solid rgba(255,74,74,.32);background:rgba(255,65,65,.06)}
+.drawer-logout .it,.drawer-logout .it>span:first-child{color:#ff626d!important}
 </style>
 </html>
 
