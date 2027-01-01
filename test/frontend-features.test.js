@@ -238,3 +238,22 @@ test('reference main menu has no generic cancel button and highlights BitChat Pr
   assert.match(html, /\.main-menu-sheet \.btn\[data-i="3"\]/);
   assert.match(html, /margin-top:auto/);
 });
+
+test('reference conversation header uses handset and video-camera outline icons', () => {
+  assert.match(html, /id="callAudio"[\\s\\S]*?<svg viewBox="0 0 24 24"/);
+  assert.match(html, /id="callVideo"[\\s\\S]*?<svg viewBox="0 0 24 24"/);
+  assert.match(html, /id="cam" title="Photo ou vidéo"/);
+  assert.match(html, /id="mic" title="Message vocal"/);
+  assert.match(html, /read-arrows/);
+  assert.match(html, /title="Message lu">↗↙/);
+});
+
+test('read receipts update locally sent messages and only read receipts show red arrows', () => {
+  assert.match(html, /if\\(\\(m\\.serverId\\|\\|m\\.sid\\)!==u\\.id\\)return/);
+  assert.match(html, /m\\.st==="rd"\\?' \\? /);
+});
+
+test('peer profile avatars are refreshed from the authenticated conversation index', () => {
+  assert.match(html, /if\\(x\\.other_avatar\\)c\\.photo=x\\.other_avatar/);
+  assert.match(html, /profile:updated/);
+});
