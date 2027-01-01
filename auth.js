@@ -96,6 +96,10 @@ async function sendSession(res, account, session) {
     phoneVerified: Boolean(account.phone_verified_at)
   });
 }
+async function rollbackQuietly(client) {
+  if (!client) return;
+  try { await client.query('ROLLBACK'); } catch (_) {}
+}
 function unavailable(res) {
   if (!isDatabaseAvailable()) {
     res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
@@ -113,8 +117,9 @@ router.post('/register', async (req, res, next) => {
   if (!parsed.success) return res.status(400).json({ error: 'INVALID_REGISTRATION', message: 'Vérifie le numéro, le nom et utilise un mot de passe de 8 caractères minimum.' });
   if (unavailable(res)) return;
   const { phone, name, password } = parsed.data;
-  const client = await pool.connect();
+  let client = null;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     const passwordHash = await hashPassword(password);
     const created = await client.query(
@@ -131,12 +136,12 @@ router.post('/register', async (req, res, next) => {
     await client.query('COMMIT');
     await sendSession(res, { ...account, display_name: name }, session);
   } catch (error) {
-    await client.query('ROLLBACK');
+    await rollbackQuietly(client);
     if (error.code === '23505') return res.status(409).json({ error: 'ACCOUNT_ALREADY_EXISTS' });
     if (error.message === 'PROFILE_LIMIT_REACHED') return res.status(409).json({ error: 'PROFILE_LIMIT_REACHED' });
     next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
@@ -164,7 +169,7 @@ router.post('/login', async (req, res, next) => {
       await client.query('COMMIT');
       await sendSession(res, account, session);
     } catch (error) {
-      await client.query('ROLLBACK');
+      await rollbackQuietly(client);
       throw error;
     } finally {
       client.release();
@@ -178,8 +183,9 @@ router.post('/refresh', async (req, res, next) => {
   const parsed = refreshSchema.safeParse(req.body);
   if (!parsed.success) return res.status(401).json({ error: 'INVALID_REFRESH_TOKEN' });
   if (unavailable(res)) return;
-  const client = await pool.connect();
+  let client = null;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     const found = await client.query(
       `SELECT s.id AS session_id, s.account_id, s.expires_at, s.revoked_at,
