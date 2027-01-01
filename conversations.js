@@ -28,6 +28,7 @@ router.get('/', requireAuth, async (req, res, next) => {
       `SELECT c.id, c.kind, c.title, c.created_at, c.updated_at,
               CASE WHEN c.kind = 'group' THEN NULL ELSE other.phone_e164 END AS other_phone,
               CASE WHEN c.kind = 'group' THEN NULL ELSE other.display_name END AS other_name,
+              CASE WHEN c.kind = 'group' THEN NULL ELSE other.avatar END AS other_avatar,
               latest.body AS last_message, latest.created_at AS last_message_at,
               (SELECT count(*)::int FROM conversation_members cm2 WHERE cm2.conversation_id = c.id) AS member_count
        FROM accounts current_account
@@ -36,10 +37,13 @@ router.get('/', requireAuth, async (req, res, next) => {
         AND mine.profile_id = current_account.active_profile_id
        JOIN conversations c ON c.id = mine.conversation_id
        LEFT JOIN LATERAL (
-         SELECT a.phone_e164, p.display_name
+         SELECT a.phone_e164, p.display_name,
+                CASE WHEN av.image_data IS NULL THEN NULL
+                     ELSE 'data:' || av.content_type || ';base64,' || encode(av.image_data,'base64') END AS avatar
          FROM conversation_members cm
          JOIN accounts a ON a.id = cm.user_id
          JOIN profiles p ON p.id = cm.profile_id
+         LEFT JOIN profile_avatars av ON av.profile_id=p.id
          WHERE cm.conversation_id = c.id AND cm.user_id <> $1
          ORDER BY cm.joined_at LIMIT 1
        ) other ON c.kind = 'direct'
