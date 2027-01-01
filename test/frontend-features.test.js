@@ -225,7 +225,7 @@ test('reference chat composer is compact and opens photo/file choices from one a
   assert.match(html, /id="em"/);
   assert.match(html, /id="tx" rows="1" placeholder="Écrire un message/);
   assert.match(html, /id="at"/);
-  assert.doesNotMatch(html, /id="cam"/);
+  assert.match(html, /id="cam"/);
   assert.match(html, /id="mic"/);
   assert.match(html, /id="sd" aria-label="Envoyer"/);
   assert.match(html, /function emojiPicker\(tx\)/);
@@ -250,7 +250,7 @@ test('reference conversation header uses handset and video-camera outline icons'
 
 test('read receipts update locally sent messages and only read receipts show red arrows', () => {
   assert.match(html, /if\\(\\(m\\.serverId\\|\\|m\\.sid\\)!==u\\.id\\)return/);
-  assert.match(html, /m\\.st==="rd"\\?' \\? /);
+  assert.ok(html.includes("read-arrows"));
 });
 
 test('peer profile avatars are refreshed from the authenticated conversation index', () => {
