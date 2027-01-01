@@ -44,7 +44,7 @@ test('main navigation exposes four bottom destinations and four reference quick 
   assert.match(html, /data-t="calls"/);
   assert.match(html, /function referenceQuickNav\(\)/);
   for (const label of ['Discussions','Statuts','Communautés','Appels']) assert.ok(html.includes(label));
-  assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav()'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
+  assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav(active)'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
   assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
 });
 
@@ -293,7 +293,7 @@ test('global accent palette drives the chat theme and the conversation backgroun
 test('discussion screen mirrors the latest four-tab reference navigation', () => {
   assert.match(html, /function referenceQuickNav\(\)/);
   for (const label of ['Discussions','Statuts','Communautés','Appels']) assert.ok(html.includes(label));
-  assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav()'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
+  assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav(active)'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
   assert.match(html, /reference-quick-navigation/);
   assert.match(html, /latest-reference-screen-alignment/);
 });
