@@ -122,24 +122,25 @@ test('health status separates a reachable API from database availability', () =>
 
 
 test('reference menu keeps BitChat Premium visible and exposes the three-profile manager', () => {
-  const menu = html.slice(html.indexOf('function mainMenu()'), html.indexOf('window.addEventListener("online"', html.indexOf('function mainMenu()')));
-  assert.match(menu, /BitChat Premium/);
-  assert.match(menu, /👤 Profils/);
-  assert.ok(menu.indexOf('Contacts') < menu.indexOf('BitChat Premium'));
-  assert.ok(menu.indexOf('Espace privé') < menu.indexOf('BitChat Premium'));
-  assert.ok(menu.indexOf('BitChat Premium') < menu.indexOf('Profils'));
+  const drawer = html.slice(html.indexOf('function buildDr()'), html.indexOf('(function(){var tx=0;', html.indexOf('function buildDr()')));
+  assert.match(drawer, /drawer-profile/);
+  assert.match(drawer, /BitChat Premium/);
+  assert.match(drawer, /Espace privé/);
+  assert.match(drawer, /Contacts/);
+  assert.match(drawer, /Cercles/);
+  assert.match(drawer, /Chaînes/);
   assert.match(html, /total>=3/);
   assert.match(html, /Limite atteinte \(3\/3\)/);
-  assert.match(html, /Profil '\+\(i\+1\)/);
   assert.match(html, /id="profileCount"/);
 });
 
 
 test('reference drawer separates BitChat Premium and profile sections', () => {
   assert.match(html, /Messagerie maillée Bluetooth/);
-  assert.match(html, /dr-divider/);
+  assert.match(html, /drawer-premium/);
   assert.match(html, /data-v="premium"/);
-  assert.match(html, /data-v="acct"/);
+  assert.match(html, /data-v="profile"/);
+  assert.match(html, /data-v="sub"/);
 });
 
 
@@ -184,11 +185,11 @@ test('reference visual treatment reaches the chat screen and message composer', 
   assert.match(html, /\.ch\{background:linear-gradient/);
 });
 
-test('reference main layout gives the three-dot menu a prominent labelled control', () => {
+test('reference main layout opens the right-side profile drawer from the three-dot control', () => {
   assert.match(html, /class="ib main-menu-btn" id="mainMenu"/);
-  assert.match(html, /<small>MENU<\/small>/);
-  assert.match(html, /MENU PRINCIPAL/);
-  assert.match(html, /⚙ Paramètres/);
+  assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
+  assert.match(html, /reference-drawer-layout/);
+  assert.match(html, /drawer-profile/);
 });
 
 test('reference header includes a working search shortcut and chat audio/video actions', () => {
@@ -215,10 +216,10 @@ test('hidden PIN view is a dedicated reference screen without the main bottom na
   assert.match(html, /\.hidden-keypad button\[data-key="valider"\]/);
 });
 
-test('main menu sign-out action uses the existing account logout flow', () => {
+test('reference drawer sign-out action uses the existing account logout flow', () => {
   assert.match(html, /function logoutAccount\(\)/);
-  assert.match(html, /if\(confirm\("Se déconnecter de MARKEZ MESSAGE \?"\)\)logoutAccount\(\)/);
-  assert.match(html, /\$\("lo"\)\.onclick=logoutAccount/);
+  assert.match(html, /data-v="logout"/);
+  assert.match(html, /Se déconnecter de MARKEZ MESSAGE \?/);
 });
 
 test('reference chat composer is compact and opens photo/file choices from one attachment control', () => {
@@ -233,10 +234,11 @@ test('reference chat composer is compact and opens photo/file choices from one a
   assert.match(html, /Tous les fichiers/);
 });
 
-test('reference main menu has no generic cancel button and highlights BitChat Premium', () => {
-  assert.match(html, /var cancel=kind==="main-menu-sheet"\?"":/);
-  assert.match(html, /\.main-menu-sheet \.btn\[data-i="3"\]/);
-  assert.match(html, /margin-top:auto/);
+test('reference drawer uses a dedicated premium banner and no generic menu sheet', () => {
+  assert.match(html, /drawer-premium/);
+  assert.match(html, /Messagerie maillée Bluetooth/);
+  assert.match(html, /data-v="premium"/);
+  assert.doesNotMatch(html, /sheet\("MENU PRINCIPAL"/);
 });
 
 test('reference conversation controls use matching phone, video, camera and voice icons', () => {
