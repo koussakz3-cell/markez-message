@@ -6,7 +6,7 @@ services:
     plan: free
     branch: main
     buildCommand: npm install --omit=dev --no-audit --no-fund
-    startCommand: node scripts/migrate.js && node server.js
+    startCommand: node scripts/start.js
     healthCheckPath: /api/health/ready
     autoDeployTrigger: checksPass
     envVars:
@@ -28,6 +28,10 @@ services:
         value: markez-message-app
       - key: CORS_ORIGINS
         value: ""
+      - key: CREATOR_ACCOUNT_ID
+        sync: false
+      - key: ANALYTICS_HASH_SECRET
+        sync: false
       - key: TURN_URLS
         value: ""
       - key: TURN_SHARED_SECRET

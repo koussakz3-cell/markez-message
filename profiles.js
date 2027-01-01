@@ -78,54 +78,98 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
   }).strict().refine(value => value.name !== undefined || value.avatar !== undefined).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'INVALID_PROFILE_UPDATE' });
   if (unavailable(res)) return;
-  try {
-    const owned = await ownedProfile(req, req.params.id);
-    if (!owned.rowCount) return res.status(404).json({ error: 'PROFILE_NOT_FOUND' });
-    if (parsed.data.name !== undefined) {
-      await pool.query('UPDATE profiles SET display_name=$1, updated_at=now() WHERE id=$2 AND account_id=$3', [parsed.data.name, req.params.id, req.user.id]);
+
+  let avatarBytes = null;
+  if (parsed.data.avatar && parsed.data.avatar !== null) {
+    const raw = parsed.data.avatar.data;
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4 === 1) {
+      return res.status(400).json({ error: 'INVALID_AVATAR_DATA' });
     }
+    avatarBytes = Buffer.from(raw, 'base64');
+    if (!avatarBytes.length || avatarBytes.length > 300000 ||
+        avatarBytes.toString('base64').replace(/=+$/, '') !== raw.replace(/=+$/, '')) {
+      return res.status(400).json({ error: 'AVATAR_TOO_LARGE_OR_INVALID' });
+    }
+    const isJpeg = avatarBytes.length >= 3 && avatarBytes[0] === 0xff && avatarBytes[1] === 0xd8 && avatarBytes[2] === 0xff;
+    const isPng = avatarBytes.length >= 8 && avatarBytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
+    const isWebp = avatarBytes.length >= 12 && avatarBytes.toString('ascii', 0, 4) === 'RIFF' && avatarBytes.toString('ascii', 8, 12) === 'WEBP';
+    if ((parsed.data.avatar.contentType === 'image/jpeg' && !isJpeg) ||
+        (parsed.data.avatar.contentType === 'image/png' && !isPng) ||
+        (parsed.data.avatar.contentType === 'image/webp' && !isWebp)) {
+      return res.status(400).json({ error: 'AVATAR_CONTENT_TYPE_MISMATCH' });
+    }
+  }
+
+  let client;
+  let transactionStarted = false;
+  try {
+    client = await pool.connect();
+    await client.query('BEGIN');
+    transactionStarted = true;
+
+    const owned = await client.query(
+      'SELECT id FROM profiles WHERE id=$1 AND account_id=$2 FOR UPDATE',
+      [req.params.id, req.user.id]
+    );
+    if (!owned.rowCount) {
+      await client.query('ROLLBACK');
+      transactionStarted = false;
+      return res.status(404).json({ error: 'PROFILE_NOT_FOUND' });
+    }
+
+    if (parsed.data.name !== undefined) {
+      await client.query(
+        'UPDATE profiles SET display_name=$1, updated_at=now() WHERE id=$2 AND account_id=$3',
+        [parsed.data.name, req.params.id, req.user.id]
+      );
+    }
+
     if (parsed.data.avatar !== undefined) {
       if (parsed.data.avatar === null) {
-        await pool.query('DELETE FROM profile_avatars WHERE profile_id=$1', [req.params.id]);
+        await client.query('DELETE FROM profile_avatars WHERE profile_id=$1', [req.params.id]);
       } else {
-        const raw = parsed.data.avatar.data;
-        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4 === 1) return res.status(400).json({ error: 'INVALID_AVATAR_DATA' });
-        const data = Buffer.from(raw, 'base64');
-        if (!data.length || data.length > 300000 || data.toString('base64').replace(/=+$/, '') !== raw.replace(/=+$/, '')) return res.status(400).json({ error: 'AVATAR_TOO_LARGE_OR_INVALID' });
-        const isJpeg = data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
-        const isPng = data.length >= 8 && data.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
-        const isWebp = data.length >= 12 && data.toString('ascii', 0, 4) === 'RIFF' && data.toString('ascii', 8, 12) === 'WEBP';
-        if ((parsed.data.avatar.contentType === 'image/jpeg' && !isJpeg) || (parsed.data.avatar.contentType === 'image/png' && !isPng) || (parsed.data.avatar.contentType === 'image/webp' && !isWebp)) return res.status(400).json({ error: 'AVATAR_CONTENT_TYPE_MISMATCH' });
-        await pool.query(
+        await client.query(
           `INSERT INTO profile_avatars (profile_id, content_type, image_data)
-           SELECT p.id, $2, $3 FROM profiles p WHERE p.id=$1 AND p.account_id=$4
-           ON CONFLICT (profile_id) DO UPDATE SET content_type=EXCLUDED.content_type, image_data=EXCLUDED.image_data, updated_at=now()`,
-          [req.params.id, parsed.data.avatar.contentType, data, req.user.id]
+           VALUES ($1, $2, $3)
+           ON CONFLICT (profile_id) DO UPDATE
+           SET content_type=EXCLUDED.content_type, image_data=EXCLUDED.image_data, updated_at=now()`,
+          [req.params.id, parsed.data.avatar.contentType, avatarBytes]
         );
       }
     }
-    const result = await pool.query(
+
+    const result = await client.query(
       `SELECT p.id, p.display_name, p.created_at, a.content_type,
               CASE WHEN a.image_data IS NULL THEN NULL ELSE encode(a.image_data,'base64') END AS avatar_data
        FROM profiles p LEFT JOIN profile_avatars a ON a.profile_id=p.id
        WHERE p.id=$1 AND p.account_id=$2`,
       [req.params.id, req.user.id]
     );
-    const row = result.rows[0];
+    const peers = await client.query(
+      `SELECT DISTINCT cm.profile_id
+       FROM conversation_members mine
+       JOIN conversation_members cm ON cm.conversation_id=mine.conversation_id
+       WHERE mine.profile_id=$1 AND cm.profile_id<>$1`,
+      [req.params.id]
+    );
+
+    await client.query('COMMIT');
+    transactionStarted = false;
+
     const realtime = req.app.get('realtime');
-    if (realtime) {
-      const peers = await pool.query(
-        `SELECT DISTINCT cm.profile_id
-         FROM conversation_members mine
-         JOIN conversation_members cm ON cm.conversation_id=mine.conversation_id
-         WHERE mine.profile_id=$1 AND cm.profile_id<>$1`,
-        [req.params.id]
-      );
-      peers.rows.forEach(peer => realtime.to('profile:' + peer.profile_id).emit('profile:updated'));
-    }
+    if (realtime) peers.rows.forEach(peer => realtime.to('profile:' + peer.profile_id).emit('profile:updated'));
+
+    const row = result.rows[0];
     res.json({ profile: { id: row.id, name: row.display_name, createdAt: row.created_at,
       avatar: row.avatar_data ? 'data:' + row.content_type + ';base64,' + row.avatar_data : null } });
-  } catch (error) { next(error); }
+  } catch (error) {
+    if (client && transactionStarted) {
+      try { await client.query('ROLLBACK'); } catch {}
+    }
+    next(error);
+  } finally {
+    if (client) client.release();
+  }
 });
 router.delete('/:id', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;

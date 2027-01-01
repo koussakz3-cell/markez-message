@@ -21,6 +21,7 @@ const pushRoutes = require('./push').router;
 const hiddenConversationRoutes = require('./hidden-conversations');
 const profileRoutes = require('./profiles');
 const callInvitationRoutes = require('./call-invitations');
+const creatorRoutes = require('./creator');
 const { createCorsOptions } = require('./cors-policy');
 
 const app = express();
@@ -63,6 +64,7 @@ app.use('/api/backup', backupRoutes);
 app.use('/api/updates', updateRoutes);
 app.use('/api/ice', iceRoutes);
 app.use('/api/call-invitations', callInvitationRoutes);
+app.use('/api/creator', creatorRoutes);
 app.use('/api/push', pushRoutes);
 app.use('/api', socialRoutes);
 app.use('/api', contactRoutes);

@@ -53,8 +53,8 @@ function verifyPassword(password, encoded) {
 function tokenHash(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
-function issueAccessToken(accountId) {
-  return jwt.sign({}, privateKey(), {
+function issueAccessToken(accountId, sessionId) {
+  return jwt.sign({ sid: sessionId }, privateKey(), {
     algorithm: 'RS256',
     subject: accountId,
     issuer: process.env.JWT_ISSUER,
@@ -65,14 +65,23 @@ function issueAccessToken(accountId) {
 async function createSession(client, accountId) {
   const refreshToken = crypto.randomBytes(48).toString('base64url');
   const expiresAt = new Date(Date.now() + REFRESH_DAYS * DAY);
-  await client.query(
-    'INSERT INTO refresh_sessions (account_id, refresh_token_hash, expires_at) VALUES ($1, $2, $3)',
+  const creatorId = process.env.CREATOR_ACCOUNT_ID || '';
+  if (creatorId && accountId === creatorId) {
+    // Creator account: revoke every prior device session before issuing a new one.
+    await client.query(
+      'UPDATE refresh_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL',
+      [accountId]
+    );
+  }
+  const inserted = await client.query(
+    'INSERT INTO refresh_sessions (account_id, refresh_token_hash, expires_at) VALUES ($1, $2, $3) RETURNING id',
     [accountId, tokenHash(refreshToken), expiresAt]
   );
-  return { refreshToken, expiresAt };
+  return { id: inserted.rows[0].id, refreshToken, expiresAt };
 }
-async function sendSession(res, account, refreshToken) {
-  const token = issueAccessToken(account.id);
+async function sendSession(res, account, session) {
+  const token = issueAccessToken(account.id, session.id);
+  const refreshToken = session.refreshToken;
   const subscription = await pool.query('SELECT premium_until FROM accounts WHERE id=$1', [account.id]);
   const premiumUntil = subscription.rows[0] && subscription.rows[0].premium_until;
   const activePremium = Boolean(premiumUntil && new Date(premiumUntil) > new Date());
@@ -86,6 +95,10 @@ async function sendSession(res, account, refreshToken) {
     until: activePremium ? premiumUntil : null,
     phoneVerified: Boolean(account.phone_verified_at)
   });
+}
+async function rollbackQuietly(client) {
+  if (!client) return;
+  try { await client.query('ROLLBACK'); } catch (_) {}
 }
 function unavailable(res) {
   if (!isDatabaseAvailable()) {
@@ -104,8 +117,9 @@ router.post('/register', async (req, res, next) => {
   if (!parsed.success) return res.status(400).json({ error: 'INVALID_REGISTRATION', message: 'Vérifie le numéro, le nom et utilise un mot de passe de 8 caractères minimum.' });
   if (unavailable(res)) return;
   const { phone, name, password } = parsed.data;
-  const client = await pool.connect();
+  let client = null;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     const passwordHash = await hashPassword(password);
     const created = await client.query(
@@ -120,14 +134,14 @@ router.post('/register', async (req, res, next) => {
     await client.query('UPDATE accounts SET active_profile_id=$1 WHERE id=$2', [profile.rows[0].id, account.id]);
     const session = await createSession(client, account.id);
     await client.query('COMMIT');
-    await sendSession(res, { ...account, display_name: name }, session.refreshToken);
+    await sendSession(res, { ...account, display_name: name }, session);
   } catch (error) {
-    await client.query('ROLLBACK');
+    await rollbackQuietly(client);
     if (error.code === '23505') return res.status(409).json({ error: 'ACCOUNT_ALREADY_EXISTS' });
     if (error.message === 'PROFILE_LIMIT_REACHED') return res.status(409).json({ error: 'PROFILE_LIMIT_REACHED' });
     next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
@@ -153,9 +167,9 @@ router.post('/login', async (req, res, next) => {
       await client.query('BEGIN');
       const session = await createSession(client, account.id);
       await client.query('COMMIT');
-      await sendSession(res, account, session.refreshToken);
+      await sendSession(res, account, session);
     } catch (error) {
-      await client.query('ROLLBACK');
+      await rollbackQuietly(client);
       throw error;
     } finally {
       client.release();
@@ -169,8 +183,9 @@ router.post('/refresh', async (req, res, next) => {
   const parsed = refreshSchema.safeParse(req.body);
   if (!parsed.success) return res.status(401).json({ error: 'INVALID_REFRESH_TOKEN' });
   if (unavailable(res)) return;
-  const client = await pool.connect();
+  let client = null;
   try {
+    client = await pool.connect();
     await client.query('BEGIN');
     const found = await client.query(
       `SELECT s.id AS session_id, s.account_id, s.expires_at, s.revoked_at,
@@ -188,12 +203,12 @@ router.post('/refresh', async (req, res, next) => {
     await client.query('UPDATE refresh_sessions SET revoked_at = now() WHERE id = $1', [session.session_id]);
     const nextSession = await createSession(client, session.account_id);
     await client.query('COMMIT');
-    await sendSession(res, { id: session.account_id, phone_e164: session.phone_e164, display_name: session.display_name, phone_verified_at: session.phone_verified_at }, nextSession.refreshToken);
+    await sendSession(res, { id: session.account_id, phone_e164: session.phone_e164, display_name: session.display_name, phone_verified_at: session.phone_verified_at }, nextSession);
   } catch (error) {
-    await client.query('ROLLBACK');
+    await rollbackQuietly(client);
     next(error);
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 

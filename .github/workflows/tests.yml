@@ -8,6 +8,11 @@ on:
       - deploy-render-free-2026-12-30
       - work-reference-interface-health-20270101
       - fix-user-reported-issues-20270101
+      - fix/snapdeploy-postgres-startup-20270101
+      - feature/contact-avatar-payment-foundation-20270101
+      - feature/subscriptions-annual-10pct-20270101
+      - feature/creator-dashboard-theme-sync-20270102
+      - fix/no-turn-single-bottom-nav-registration-20270102
       - feature/web-push-notifications
   pull_request:
 
@@ -288,6 +293,11 @@ jobs:
           DATABASE_URL: postgresql://markez_ci:markez_ci_only_password@127.0.0.1:5432/markez_ci
           DATABASE_SSL: "false"
         run: npm run migrate
+      - name: Verify Creator analytics migration
+        env:
+          PGPASSWORD: markez_ci_only_password
+        run: |
+          psql -h 127.0.0.1 -U markez_ci -d markez_ci -v ON_ERROR_STOP=1 -c "DO \$\$ BEGIN IF to_regclass('public.creator_analytics_events') IS NULL THEN RAISE EXCEPTION 'Creator analytics table missing'; END IF; END \$\$;"
       - name: Verify required tables and unique message retry constraint
         env:
           PGPASSWORD: markez_ci_only_password

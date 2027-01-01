@@ -38,9 +38,11 @@ test('profile avatar migration is included in deployment migration runner', () =
 });
 
 test('profile deletion locks the account before counting profiles', () => {
-  const accountLock = route.indexOf("SELECT id FROM accounts WHERE id=$1 FOR UPDATE");
-  const profileLock = route.indexOf("SELECT id FROM profiles WHERE id=$1 AND account_id=$2 FOR UPDATE");
-  const countProfiles = route.indexOf("SELECT count(*)::int AS total FROM profiles WHERE account_id=$1");
+  const deleteStart = route.indexOf("router.delete('/:id', requireAuth");
+  const deleteRoute = route.slice(deleteStart);
+  const accountLock = deleteRoute.indexOf("SELECT id FROM accounts WHERE id=$1 FOR UPDATE");
+  const profileLock = deleteRoute.indexOf("SELECT id FROM profiles WHERE id=$1 AND account_id=$2 FOR UPDATE");
+  const countProfiles = deleteRoute.indexOf("SELECT count(*)::int AS total FROM profiles WHERE account_id=$1");
   assert.ok(accountLock >= 0, 'account row must be locked');
   assert.ok(profileLock > accountLock, 'account lock must precede profile lock');
   assert.ok(countProfiles > profileLock, 'profile count must happen after locks');

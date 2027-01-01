@@ -18,9 +18,12 @@ router.get('/lookup', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;
   try {
     const result = await pool.query(
-      `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name
+      `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name,
+              CASE WHEN av.image_data IS NULL THEN NULL
+                   ELSE 'data:' || av.content_type || ';base64,' || encode(av.image_data, 'base64') END AS photo
        FROM accounts a
        LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE id=a.active_profile_id AND account_id=a.id LIMIT 1) p ON true
+       LEFT JOIN LATERAL (SELECT content_type, image_data FROM profile_avatars WHERE profile_id=a.active_profile_id LIMIT 1) av ON true
        LEFT JOIN account_preferences ap ON ap.account_id=a.id
        WHERE a.phone_e164=$1 AND a.status='active'
          AND (COALESCE(ap.discoverable, true) OR EXISTS (
@@ -44,9 +47,12 @@ router.get('/suggest', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;
   try {
     const result = await pool.query(
-      `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name
+      `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name,
+              CASE WHEN av.image_data IS NULL THEN NULL
+                   ELSE 'data:' || av.content_type || ';base64,' || encode(av.image_data, 'base64') END AS photo
        FROM accounts a
        LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE id=a.active_profile_id AND account_id=a.id LIMIT 1) p ON true
+       LEFT JOIN LATERAL (SELECT content_type, image_data FROM profile_avatars WHERE profile_id=a.active_profile_id LIMIT 1) av ON true
        LEFT JOIN account_preferences ap ON ap.account_id=a.id
        WHERE a.status='active' AND COALESCE(ap.discoverable,true)
          AND regexp_replace(a.phone_e164, '\\D', '', 'g') LIKE '%' || $1 || '%'
@@ -62,9 +68,12 @@ router.get('/discover', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;
   try {
     const result = await pool.query(
-      `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name
+      `SELECT a.phone_e164 AS phone, COALESCE(p.display_name, a.phone_e164) AS name,
+              CASE WHEN av.image_data IS NULL THEN NULL
+                   ELSE 'data:' || av.content_type || ';base64,' || encode(av.image_data, 'base64') END AS photo
        FROM accounts a
        LEFT JOIN LATERAL (SELECT display_name FROM profiles WHERE id=a.active_profile_id AND account_id=a.id LIMIT 1) p ON true
+       LEFT JOIN LATERAL (SELECT content_type, image_data FROM profile_avatars WHERE profile_id=a.active_profile_id LIMIT 1) av ON true
        LEFT JOIN account_preferences ap ON ap.account_id=a.id
        WHERE a.status='active' AND COALESCE(ap.discoverable,true) AND a.id<>$1
          AND NOT EXISTS (SELECT 1 FROM conversation_members cm
