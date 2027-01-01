@@ -220,3 +220,19 @@ test('main menu sign-out action uses the existing account logout flow', () => {
   assert.match(html, /if\(confirm\("Se déconnecter de MARKEZ MESSAGE \?"\)\)logoutAccount\(\)/);
   assert.match(html, /\$\("lo"\)\.onclick=logoutAccount/);
 });
+
+test('reference chat composer keeps emoji, text, attachment, camera, voice and send controls', () => {
+  assert.match(html, /id="em"/);
+  assert.match(html, /id="tx" rows="1" placeholder="Écrire un message/);
+  assert.match(html, /id="at"/);
+  assert.match(html, /id="cam"/);
+  assert.match(html, /id="mic"/);
+  assert.match(html, /id="sd" aria-label="Envoyer"/);
+  assert.match(html, /this\.accept="image\/\*,video\/\*"/);
+});
+
+test('reference main menu has no generic cancel button and highlights BitChat Premium', () => {
+  assert.match(html, /var cancel=kind==="main-menu-sheet"\?"":/);
+  assert.match(html, /\.main-menu-sheet \.btn\[data-i="3"\]/);
+  assert.match(html, /margin-top:auto/);
+});
