@@ -48,7 +48,9 @@ test('hidden discussions open through a discreet long press on the original logo
   assert.match(html, /Accès discret aux discussions masquées/);
   assert.match(html, /a\.querySelector\("header \.logo"\)/);
   assert.match(html, /hiddenPressTimer=setTimeout\(function\(\)\{/);
-  assert.match(html, /showHiddenChats=true;view="list";render\(\)/);
+  assert.match(html, /hiddenGate\(\)/);
+  assert.match(html, /function submitHiddenPin\(\)/);
+  assert.match(html, /hiddenPinHash\(pin,S\.cfg\.hiddenPinSalt\)/);
   assert.match(html, /"🔒 Espace privé"/);
   assert.doesNotMatch(html, /id="vh"/);
   assert.match(html, /showHiddenChats\?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS"/);
@@ -95,4 +97,25 @@ test('server indicator checks the HTTP health endpoint independently from realti
   assert.match(html, /fetch\("\/api\/health"/);
   assert.match(html, /SERVER_STATE/);
   assert.match(html, /LIVE=true;upd\(\)/);
+});
+
+test('reference palette preserves the logo artwork while matching its cyan and navy colors', () => {
+  assert.match(html, /#00d8f4/);
+  assert.match(html, /#06152f/);
+  assert.match(html, /aria-label="Logo MARKEZ MESSAGE"/);
+  assert.doesNotMatch(html, /#00c896/);
+});
+
+test('hidden conversations require a locally configured PIN keypad', () => {
+  assert.match(html, /class="hidden-keypad"/);
+  assert.match(html, /function hiddenPinHash\(pin,salt\)/);
+  assert.match(html, /hiddenPinSalt/);
+  assert.match(html, /hiddenPinMode==="confirm"/);
+});
+
+test('health status separates a reachable API from database availability', () => {
+  assert.match(html, /SERVER_STATE="online"/);
+  assert.match(html, /DB_STATE=j\.database\|\|"unknown"/);
+  assert.match(html, /accessible · base déconnectée/);
+  assert.match(html, /HEALTH_ERROR/);
 });
