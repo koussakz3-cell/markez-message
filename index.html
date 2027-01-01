@@ -953,6 +953,56 @@ setTimeout(function(){var s=$("splash");if(!s)return;s.classList.add("out");setT
 }
 </style>
 
+
+<style id="reference-clean-composer">
+/* Barre de rédaction compacte : une seule ligne claire, sans commandes superflues. */
+#app:has(#mm)>.bar{
+ display:grid!important;
+ grid-template-columns:34px minmax(0,1fr) 34px 34px 44px!important;
+ align-items:center!important;gap:5px!important;
+ padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;
+ min-height:62px!important;background:#071a35!important;
+ border-top:1px solid rgba(0,216,244,.34)!important;
+ box-shadow:0 -4px 16px rgba(0,0,0,.22)!important
+}
+#app:has(#mm)>.bar #em,
+#app:has(#mm)>.bar #at,
+#app:has(#mm)>.bar #cam{
+ display:inline-flex!important;align-items:center;justify-content:center;
+ width:34px!important;min-width:34px!important;height:38px!important;
+ padding:4px!important;border:0!important;background:transparent!important;
+ color:#bfefff!important;border-radius:11px!important
+}
+#app:has(#mm)>.bar #tx{
+ display:block!important;width:100%!important;min-width:0!important;
+ min-height:42px!important;max-height:96px!important;margin:0!important;
+ padding:10px 14px!important;border:1px solid rgba(0,216,244,.26)!important;
+ border-radius:22px!important;background:#041329!important;color:#f4f8ff!important;
+ box-shadow:none!important;resize:none!important;overflow-y:auto!important;
+ line-height:1.35!important
+}
+#app:has(#mm)>.bar #tx::placeholder{color:#8da9c5!important;opacity:1}
+#app:has(#mm)>.bar #mic,
+#app:has(#mm)>.bar #sd{
+ width:44px!important;min-width:44px!important;height:44px!important;
+ border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;
+ padding:0!important;background:linear-gradient(135deg,#00d8f4,#168bff)!important;
+ color:#031326!important;box-shadow:0 3px 12px rgba(0,180,240,.2)!important
+}
+#app:has(#mm)>.bar #mic svg,#app:has(#mm)>.bar #sd svg{width:21px;height:21px}
+#app:has(#mm)>.bar #em:focus-visible,
+#app:has(#mm)>.bar #at:focus-visible,
+#app:has(#mm)>.bar #cam:focus-visible,
+#app:has(#mm)>.bar #mic:focus-visible,
+#app:has(#mm)>.bar #sd:focus-visible{outline:2px solid #00d8f4;outline-offset:2px}
+@media(max-width:360px){
+ #app:has(#mm)>.bar{grid-template-columns:29px minmax(0,1fr) 29px 29px 40px!important;gap:3px!important;padding-left:5px!important;padding-right:5px!important}
+ #app:has(#mm)>.bar #em,#app:has(#mm)>.bar #at,#app:has(#mm)>.bar #cam{width:29px!important;min-width:29px!important}
+ #app:has(#mm)>.bar #mic,#app:has(#mm)>.bar #sd{width:40px!important;min-width:40px!important;height:40px!important}
+ #app:has(#mm)>.bar #tx{padding-left:11px!important;padding-right:9px!important}
+}
+</style>
+
 </body>
 </html>
 
