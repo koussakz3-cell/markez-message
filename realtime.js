@@ -188,7 +188,9 @@ function attachRealtime(httpServer) {
           );
           notifyCallInvitation(participants.rows[0].recipient_id).catch(() => {});
         } else if (signal.type === 'answer' || signal.type === 'end' || signal.type === 'busy') {
-          const nextStatus = signal.type === 'answer' ? 'accepted' : 'missed';
+          const nextStatus = signal.type === 'answer'
+            ? 'accepted'
+            : signal.type === 'busy' ? 'declined' : 'cancelled';
           await pool.query(
             `UPDATE call_invitations SET status=$1,updated_at=now()
              WHERE status='pending' AND expires_at>now()
