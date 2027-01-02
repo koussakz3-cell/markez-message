@@ -82,3 +82,12 @@ test('payment requests and review decisions trigger remote account notifications
   assert.match(routes, /if \(parsed\.data\.decision === 'approved'\)/);
   assert.match(routes, /automaticPayments: false/);
 });
+
+test('user-to-user transfers are explicitly quote-only and never move funds', () => {
+  const routes = fs.readFileSync(path.join(root, 'payments.js'), 'utf8');
+  assert.match(routes, /router\.get\('\/transfer\/info', requireAuth/);
+  assert.match(routes, /userTransfersEnabled: false/);
+  assert.match(routes, /feeQuotesEnabled: true/);
+  assert.match(routes, /fundsMoved: false/);
+  assert.match(routes, /prestataire agréé/);
+});
