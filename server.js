@@ -11,28 +11,30 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
 async function start() {
-  // La base de données est facultative au démarrage.
   let databaseReady = false;
   try {
     databaseReady = await checkDatabase();
-    if (!databaseReady) {
-      console.warn('MARKEZ MESSAGE: database unavailable; API starts in limited mode.');
-    } else {
-      console.log('MARKEZ MESSAGE: database connected.');
-    }
   } catch (error) {
-    console.warn('MARKEZ MESSAGE: database check failed; starting without database:', error.message);
+    console.error('MARKEZ MESSAGE: database readiness check failed:', error.message);
   }
 
-  // Retry database checks so a temporary startup outage can recover without
-  // restarting the Node process.
+  if (!databaseReady && process.env.NODE_ENV === 'production') {
+    throw new Error('PostgreSQL is not ready (connection or required schema missing); refusing limited-mode production startup.');
+  }
+  if (!databaseReady) {
+    console.warn('MARKEZ MESSAGE: database unavailable; API starts in limited development mode.');
+  } else {
+    console.log('MARKEZ MESSAGE: PostgreSQL connected and required schema verified.');
+  }
+
+  // In development only, retry checks to recover after a temporary local outage.
   let lastDatabaseReady = databaseReady;
   const databaseMonitor = setInterval(async () => {
     const ready = await checkDatabase();
     if (ready !== lastDatabaseReady) {
       console.log(ready
-        ? 'MARKEZ MESSAGE: database connection restored.'
-        : 'MARKEZ MESSAGE: database connection lost; API is in limited mode.');
+        ? 'MARKEZ MESSAGE: database connection and schema restored.'
+        : 'MARKEZ MESSAGE: database connection or schema lost.');
       lastDatabaseReady = ready;
     }
   }, 30000);
