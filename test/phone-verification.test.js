@@ -63,33 +63,14 @@ test('le client Twilio appelle Verify avec authentification serveur et formulair
   }
 });
 
-test('aucune inscription ne peut créer un compte sans vérification SMS consommable', () => {
+test('l’inscription retrouve le parcours direct d’origine sans dépendre de Twilio', () => {
   const auth = fs.readFileSync(path.join(root, 'auth.js'), 'utf8');
-  const migration = fs.readFileSync(path.join(root, 'migrations', '025_phone_verification.sql'), 'utf8');
-  const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
-  assert.match(auth, /PHONE_NOT_VERIFIED/);
-  assert.match(auth, /expires_at > now\(\)/);
-  assert.match(auth, /consumed_at=now\(\)/);
-  assert.match(migration, /CREATE TABLE IF NOT EXISTS phone_verification_challenges/);
-  assert.match(runner, /025_phone_verification\.sql/);
-});
-
-test('l’écran de création demande le code SMS avant la création du compte', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.includes('/api/verification/send'));
-  assert.ok(html.includes('/api/verification/check'));
-  assert.ok(html.indexOf('/api/verification/check') < html.indexOf('/api/register'));
-});
-
-
-test('l’inscription utilise un formulaire SMS intégré et accessible sans fenêtre prompt bloquante', () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(html.includes('id="smsCode"'));
-  assert.ok(html.includes('id="smsStep" class="form" style="display:none"'));
-  assert.ok(html.includes('smsStep.style.display="flex"'));
-  assert.ok(html.includes('autocomplete="one-time-code"'));
-  assert.ok(html.includes('inputmode="numeric"'));
-  assert.ok(html.includes('aria-live="polite"'));
-  assert.ok(html.includes('id="smsResend"'));
-  assert.ok(!html.includes('window.prompt("Un code de vérification'));
+  assert.ok(auth.includes("router.post('/register'"));
+  assert.doesNotMatch(auth, /PHONE_NOT_VERIFIED|phone_verification_challenges/);
+  assert.doesNotMatch(app, /phoneVerificationRoutes|\/api\/verification/);
+  assert.ok(html.includes('api("/api/register"'));
+  assert.ok(!html.includes('/api/verification/'));
+  assert.ok(!html.includes('smsCode'));
 });

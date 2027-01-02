@@ -14,6 +14,7 @@ on:
       - feature/creator-dashboard-theme-sync-20270102
       - fix/no-turn-single-bottom-nav-registration-20270102
       - fix/text-queue-restore-channels-call-limits-20270102
+      - fix/restore-original-signup-sessions-20270102
       - feature/web-push-notifications
   pull_request:
 

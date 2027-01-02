@@ -6,18 +6,18 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-test('first-run registration prevents duplicate submissions and restores its button', () => {
+test('first-run registration uses the original direct account endpoint and restores its button', () => {
   const start = html.indexOf('if(first&&$("okc"))');
   const end = html.indexOf('$("file").onchange=', start);
   const block = html.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(block, /signupButton\.disabled=value/);
-  assert.match(block, /if\(!data\|\|smsBusy\)return/);
+  assert.match(block, /api\("\/api\/register"/);
   assert.match(block, /ACCOUNT_ALREADY_EXISTS/);
   assert.match(block, /api\("\/api\/login"/);
-  assert.match(block, /apiMessage\(existing\.error\)/);
+  assert.match(block, /button\.disabled=true/);
   assert.match(block, /finally\(function\(\)/);
-  assert.match(block, /setBusy\(false/);
+  assert.match(block, /button\.disabled=false/);
+  assert.doesNotMatch(block, /verification|sms/i);
 });
 
 test('message queue sends up to three conversations concurrently while preserving order within each', () => {

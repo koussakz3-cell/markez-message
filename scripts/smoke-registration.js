@@ -28,12 +28,6 @@ async function main() {
     assert.equal(await checkDatabase(), true, 'database schema must be ready before registration');
     phone = '+2376' + String(crypto.randomInt(10000000, 99999999));
     const password = 'CI-only-password-2047';
-    await pool.query(
-      `INSERT INTO phone_verification_challenges(phone_e164, expires_at, verified_at)
-       VALUES ($1, now() + interval '10 minutes', now())`,
-      [phone]
-    );
-
     const app = express();
     app.use(express.json());
     app.use('/api', router);
@@ -52,7 +46,6 @@ async function main() {
     });
     const registered = await registration.json();
     assert.equal(registration.status, 200, 'registration endpoint must create the account');
-    assert.equal(registered.phoneVerified, true, 'registration response must confirm verified phone');
     assert.ok(registered.token, 'registration must return an access token');
     assert.ok(registered.refreshToken, 'registration must return a refresh token');
 
@@ -65,15 +58,8 @@ async function main() {
     );
     assert.equal(stored.rowCount, 1, 'account row must be committed');
     assert.ok(stored.rows[0].active_profile_id, 'first profile must be selected');
-    assert.ok(stored.rows[0].phone_verified_at, 'verified phone timestamp must be stored');
     assert.equal(stored.rows[0].profiles, 1, 'registration must create exactly one profile');
     assert.equal(stored.rows[0].active_sessions, 1, 'registration must create one active session');
-
-    const challenge = await pool.query(
-      'SELECT consumed_at FROM phone_verification_challenges WHERE phone_e164=$1 ORDER BY created_at DESC LIMIT 1',
-      [phone]
-    );
-    assert.ok(challenge.rows[0] && challenge.rows[0].consumed_at, 'verification challenge must be consumed atomically');
 
     const login = await fetch(base + '/api/login', {
       method: 'POST',
@@ -83,18 +69,16 @@ async function main() {
     const loggedIn = await login.json();
     assert.equal(login.status, 200, 'new account must be able to log in');
     assert.ok(loggedIn.token, 'login must return a fresh access token');
-    assert.equal(loggedIn.phoneVerified, true, 'login must preserve verified phone state');
 
     const sessions = await pool.query(
       'SELECT count(*)::int AS active FROM refresh_sessions WHERE account_id=$1 AND revoked_at IS NULL',
       [stored.rows[0].id]
     );
-    assert.equal(sessions.rows[0].active, 1, 'a new login must rotate the previous refresh session');
-    console.log('PASS: PostgreSQL registration, profile creation, verification consumption, session creation and login.');
+    assert.equal(sessions.rows[0].active, 2, 'ordinary account login must preserve the previous active session');
+    console.log('PASS: direct PostgreSQL registration, profile creation, session creation, multi-session login.');
   } finally {
     if (phone) {
       await pool.query('DELETE FROM accounts WHERE phone_e164=$1', [phone]).catch(() => {});
-      await pool.query('DELETE FROM phone_verification_challenges WHERE phone_e164=$1', [phone]).catch(() => {});
     }
     if (server) await new Promise(resolve => server.close(resolve));
     await pool.end();
