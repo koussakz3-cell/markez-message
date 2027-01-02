@@ -47,3 +47,12 @@ test('ICE configuration is STUN-only and registration database failures are hand
  assert.ok(auth.includes('async function rollbackQuietly(client)'));
  assert.ok(auth.includes('client = await pool.connect()'));
 });
+
+
+test('the original MARKEZ logo artwork is preserved while its outer glow animates accessibly',()=>{
+ const logo=html.slice(html.indexOf('var LOGO='),html.indexOf('var LIVE='));
+ assert.match(logo,/<svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE">/);
+ assert.match(html,/<style id="original-logo-animation">[\\s\\S]*?@keyframes markezLogoAura/);
+ assert.match(html,/\.logo-icon\\{animation:markezLogoAura 2\\.8s ease-in-out infinite/);
+ assert.match(html,/@media\\(prefers-reduced-motion:reduce\\)\\{\\.logo-icon\\{animation:none!important\\}\\}/);
+});
