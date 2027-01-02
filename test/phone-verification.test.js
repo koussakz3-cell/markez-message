@@ -80,3 +80,14 @@ test('l’écran de création demande le code SMS avant la création du compte',
   assert.ok(html.includes('/api/verification/check'));
   assert.ok(html.indexOf('/api/verification/check') < html.indexOf('/api/register'));
 });
+
+
+test('l’inscription utilise un formulaire SMS intégré et accessible sans fenêtre prompt bloquante', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok(html.includes('id="smsCode"'));
+  assert.ok(html.includes('autocomplete="one-time-code"'));
+  assert.ok(html.includes('inputmode="numeric"'));
+  assert.ok(html.includes('aria-live="polite"'));
+  assert.ok(html.includes('id="smsResend"'));
+  assert.ok(!html.includes('window.prompt("Un code de vérification'));
+});
