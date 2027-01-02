@@ -736,13 +736,13 @@ function renderProfile(a,first){
   var body='<div class="form"><div class="c"><div id="ph">'+avatar({name:p.name||"?",photo:p.photo},"xl")+'</div><input type="file" id="file" accept="image/*" hidden><button class="btn g" id="pick">Choisir une photo</button></div>'+
   '<div><label for="nm">Votre nom</label><input type="text" id="nm" maxlength="30" value="'+esc(p.name)+'" placeholder="Ex. Marc"></div>'+
   '<div><label for="us">Nom d’utilisateur</label><input type="text" id="us" maxlength="20" autocapitalize="none" value="'+esc(p.user||"")+'" placeholder="ex. marc_237"></div>'+
-  ''+(first?'<div><label for="aph">Numéro de téléphone (avec l’indicatif, ex. +237…)</label><input type="text" id="aph" inputmode="tel" placeholder="+237 6XX XX XX XX"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="new-password" autocapitalize="none"></div><button class="btn" id="okc">Créer mon compte et commencer (mode Internet)</button>':"")+'<button class="btn'+(first?" g":"")+'" id="ok">'+(first?"Continuer sans compte (mode local)":"Enregistrer")+"</button>"+
+  ''+(first?'<div>'+countrySelectMarkup()+'<label for="aph">Numéro de téléphone</label><input type="text" id="aph" inputmode="tel" autocomplete="tel-national" placeholder="6XX XX XX XX"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="new-password" autocapitalize="none"></div><button class="btn" id="okc">Créer mon compte et commencer (mode Internet)</button>':"")+'<button class="btn'+(first?" g":"")+'" id="ok">'+(first?"Continuer sans compte (mode local)":"Enregistrer")+"</button>"+
   (first?"":'<button class="btn g" id="nt">Activer les notifications</button><button class="btn r" id="rs">Effacer toutes les données</button>')+
   '</div>';
   if(first)a.innerHTML="<header>"+LOGO+"</header><main><p class=st>BIENVENUE : CRÉEZ VOTRE PROFIL</p>"+body+"</main>";else shell(a,"MON PROFIL",body,"profile");
   $("pick").onclick=function(){$("file").click();};
   if(first&&$("okc"))$("okc").onclick=function(){
-    var n=$("nm").value.trim(),u=($("us").value||"").trim().toLowerCase(),ph=normPhone($("aph").value),pw=$("apw").value,button=$("okc");
+    var n=$("nm").value.trim(),u=($("us").value||"").trim().toLowerCase(),ph=selectedRegistrationPhone(),pw=$("apw").value,button=$("okc");
     if(!n)return toast("Entrez votre nom");
     if(u&&!/^[a-z0-9_]{3,20}$/.test(u))return toast("Nom d’utilisateur : 3 à 20 lettres minuscules, chiffres ou _");
     if(!okPhone(ph))return toast("Numéro invalide : avec l’indicatif, par exemple +237…");
@@ -771,6 +771,8 @@ function renderProfile(a,first){
     $("rs").onclick=function(){if(confirm("Effacer le profil, les contacts et tous les messages ?")){S={profile:null,contacts:[],msgs:{},unread:{}};save();view="list";render();}};
   }
 }
+function countrySelectMarkup(){return '<label for="countryCode">Pays / indicatif</label><select id="countryCode" aria-label="Choisir le pays et son indicatif">' + opts + '</select>';}
+function selectedRegistrationPhone(){var field=$("aph"),selector=$("countryCode"),raw=String(field&&field.value||"").trim();if(!raw)return "";if(raw.indexOf("+")===0||raw.indexOf("00")===0)return normPhone(raw);var cc=selector?selector.value:"+237";return normPhone(cc+raw.replace(/[\\s().\\-]/g,"").replace(/^0+/,""));}
 function normPhone(p){p=String(p).replace(/[\s().\-]/g,"");if(p.indexOf("00")===0)p="+"+p.slice(2);if(p&&p.charAt(0)!=="+"){var cc=(S.cfg&&S.cfg.cc)||"+237";p=cc+(cc==="+237"?p:p.replace(/^0/,""));}return p;}
 function okPhone(p){return/^\+[1-9]\d{7,14}$/.test(p);}
 function api(path,o){o=o||{};var h={"Content-Type":"application/json"};if(S.acc)h.Authorization="Bearer "+S.acc.token;return fetch(path,{method:o.method||(o.body?"POST":"GET"),headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.text().then(function(raw){var j={};try{j=raw?JSON.parse(raw):{};}catch(e){j={error:"INVALID_SERVER_RESPONSE",message:raw.slice(0,180)};}j._ok=r.ok;if(!r.ok&&!j.message)j.message=j.error||("HTTP "+r.status);return j;});});}
@@ -815,7 +817,7 @@ function renderAcct(a){
   var ac=S.acc;
   a.innerHTML='<header class="ch"><button class="ib" id="bk">←</button><div class="logo"><h1 style="font-size:17px">Mon compte</h1></div></header><main><div class="form">'+
   (ac?'<div class="opt"><h3>Connecté</h3>Numéro : '+esc(ac.phone)+'<br>Nom : '+esc(ac.name)+'</div><div class="opt"><h3>Profils</h3><p class="note">Jusqu’à 3 profils distincts. Les conversations et messages privés sont associés au profil actif.</p><div id="profileCount" class="dm">Chargement…</div><div id="profileManager">Chargement des profils…</div><button class="btn g" id="addProfile">Ajouter un profil</button></div><button class="btn r" id="lo">Se déconnecter</button>':
-  '<div><label for="aph">Numéro de téléphone (avec l’indicatif, ex. +237…)</label><input type="text" id="aph" inputmode="tel" placeholder="+237 6XX XX XX XX"></div><div><label for="anm">Votre nom (pour l’inscription)</label><input type="text" id="anm" maxlength="30"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="current-password" autocapitalize="none"></div><button class="btn" id="rg">S’inscrire</button><button class="btn g" id="li">Se connecter</button>')+
+  '<div>'+countrySelectMarkup()+'<label for="aph">Numéro de téléphone</label><input type="text" id="aph" inputmode="tel" autocomplete="tel-national" placeholder="6XX XX XX XX"></div><div><label for="anm">Votre nom (pour l’inscription)</label><input type="text" id="anm" maxlength="30"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="current-password" autocapitalize="none"></div><button class="btn" id="rg">S’inscrire</button><button class="btn g" id="li">Se connecter</button>')+
   '<div class="note">Numéro non vérifié par SMS.</div></div></main>';
   $("bk").onclick=function(){view="settings";render();};
   if(ac){
@@ -843,7 +845,7 @@ function renderAcct(a){
     $("addProfile").onclick=function(){var name=prompt("Nom du nouveau profil");if(name===null)return;api("/api/profiles",{body:{name:name}}).then(function(j){if(!j._ok)return toast(j.message||j.error||(j.status===409?"Trois profils maximum.":"Création impossible"));loadProfileManager();toast("Profil ajouté");}).catch(function(){toast("Serveur injoignable");});};
     $("lo").onclick=logoutAccount;return;}
   function go(k){
-    var isRegister=k==="register",ph=normPhone($("aph").value),name=($("anm").value||"").trim(),password=$("apw").value||"";
+    var isRegister=k==="register",ph=selectedRegistrationPhone(),name=($("anm").value||"").trim(),password=$("apw").value||"";
     if(!okPhone(ph))return toast("Numéro invalide : utilise le format international, par exemple +237…");
     if(isRegister&&!name)return toast("Entrez votre nom pour créer le compte");
     if(isRegister&&password.length<8)return toast("Mot de passe : 8 caractères minimum");
