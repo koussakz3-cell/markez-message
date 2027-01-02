@@ -29,3 +29,25 @@ test('Creator UI explains private access and never exposes user transfer princip
  assert.ok(html.includes('L’espace Créateur n’affiche jamais les fonds principaux transférés entre utilisateurs.'));
  assert.ok(html.includes('creatorRefresh'));
 });
+
+test('Creator dashboard exposes successful registration counters from account records',()=>{
+ const api=fs.readFileSync(path.join(root,'creator.js'),'utf8');
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.ok(api.includes('FROM accounts'));
+ assert.ok(api.includes('last24h'));
+ assert.ok(api.includes('last7d'));
+ assert.ok(html.includes('Inscriptions réussies · total'));
+ assert.ok(html.includes('Inscriptions aujourd’hui'));
+});
+test('Registration and settings use the same country calling-code source',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.ok(html.includes('function countrySelectMarkup(){return'));
+ assert.ok(html.includes("opts(CCS)"));
+ assert.ok(html.includes('var CCS=['));
+});
+test('Complete theme presets can be applied together without changing the logo artwork',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.ok(html.includes('id="applyFullPreset"'));
+ assert.ok(html.includes('Thème complet appliqué à l’application'));
+ assert.ok(html.includes('<style id="original-logo-animation">'));
+});
