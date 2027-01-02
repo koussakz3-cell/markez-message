@@ -145,6 +145,7 @@ router.post('/register', async (req, res, next) => {
       `SELECT id FROM phone_verification_challenges
        WHERE phone_e164=$1 AND verified_at IS NOT NULL
          AND verified_at > now() - interval '10 minutes'
+         AND expires_at > now()
          AND consumed_at IS NULL
        ORDER BY verified_at DESC LIMIT 1 FOR UPDATE`,
       [phone]
