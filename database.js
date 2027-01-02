@@ -11,26 +11,78 @@ const pool = new Pool({
   connectionTimeoutMillis: 5000
 });
 
+const requiredTables = [
+  'accounts',
+  'profiles',
+  'refresh_sessions',
+  'conversations',
+  'messages',
+  'phone_verification_challenges',
+  'app_schema_migrations'
+];
+
+const requiredColumns = [
+  ['accounts', 'active_profile_id'],
+  ['accounts', 'phone_verified_at'],
+  ['profiles', 'account_id'],
+  ['profiles', 'display_name'],
+  ['refresh_sessions', 'refresh_token_hash'],
+  ['phone_verification_challenges', 'verified_at'],
+  ['phone_verification_challenges', 'consumed_at']
+];
+
 let databaseAvailable = false;
 let databaseErrorCode = databaseConfigured ? 'NOT_CHECKED' : 'DATABASE_URL_NOT_CONFIGURED';
+let missingSchemaObjects = [];
 
 async function checkDatabase() {
   if (!databaseConfigured) {
     databaseAvailable = false;
     databaseErrorCode = 'DATABASE_URL_NOT_CONFIGURED';
+    missingSchemaObjects = [];
     console.warn('DATABASE_URL is not configured; database features are unavailable.');
     return false;
   }
 
   try {
     await pool.query('SELECT 1');
+
+    const tables = await pool.query(
+      `SELECT name
+       FROM unnest($1::text[]) AS required(name)
+       WHERE to_regclass('public.' || name) IS NULL`,
+      [requiredTables]
+    );
+    const columns = await pool.query(
+      `SELECT required.table_name || '.' || required.column_name AS name
+       FROM unnest($1::text[], $2::text[]) AS required(table_name, column_name)
+       WHERE NOT EXISTS (
+         SELECT 1 FROM information_schema.columns c
+         WHERE c.table_schema='public'
+           AND c.table_name=required.table_name
+           AND c.column_name=required.column_name
+       )`,
+      [requiredColumns.map(item => item[0]), requiredColumns.map(item => item[1])]
+    );
+
+    missingSchemaObjects = [
+      ...tables.rows.map(row => row.name),
+      ...columns.rows.map(row => row.name)
+    ];
+    if (missingSchemaObjects.length) {
+      databaseAvailable = false;
+      databaseErrorCode = 'DATABASE_SCHEMA_NOT_READY';
+      console.error('PostgreSQL is reachable but the MARKEZ MESSAGE schema is incomplete:', missingSchemaObjects.join(', '));
+      return false;
+    }
+
     databaseAvailable = true;
     databaseErrorCode = null;
     return true;
   } catch (error) {
     databaseAvailable = false;
     databaseErrorCode = /^[A-Z0-9_]{2,32}$/.test(error.code || '') ? error.code : 'DATABASE_CONNECTION_FAILED';
-    console.warn('Database connection is not available:', databaseErrorCode);
+    console.warn('Database connection or schema check failed:', databaseErrorCode);
     return false;
   }
 }
@@ -43,7 +95,8 @@ function getDatabaseStatus() {
   return {
     configured: databaseConfigured,
     available: databaseAvailable,
-    errorCode: databaseErrorCode
+    errorCode: databaseErrorCode,
+    missingSchemaObjects
   };
 }
 
