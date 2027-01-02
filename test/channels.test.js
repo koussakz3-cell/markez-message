@@ -15,7 +15,7 @@ test('channels API is mounted and every route requires authentication', () => {
   assert.ok(api.includes("router.get('/channels/:id/posts'"));
   assert.ok(api.includes("router.post('/channels/:id/posts'"));
   assert.ok(api.includes("router.delete('/channels/:id'"));
-  assert.equal((api.match(/requireAuth/g) || []).length, 6);
+  assert.equal((api.match(/requireAuth/g) || []).length, 7); // one import plus six protected handlers
 });
 
 test('only channel owners can publish and delete their channels', () => {
