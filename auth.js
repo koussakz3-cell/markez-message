@@ -65,14 +65,14 @@ function issueAccessToken(accountId, sessionId) {
 async function createSession(client, accountId) {
   const refreshToken = crypto.randomBytes(48).toString('base64url');
   const expiresAt = new Date(Date.now() + REFRESH_DAYS * DAY);
-  const creatorId = process.env.CREATOR_ACCOUNT_ID || '';
-  if (creatorId && accountId === creatorId) {
-    // Creator account: revoke every prior device session before issuing a new one.
-    await client.query(
-      'UPDATE refresh_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL',
-      [accountId]
-    );
-  }
+  // Serialize logins per account. The row lock ensures that two simultaneous
+  // logins cannot leave two valid sessions behind.
+  await client.query('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [accountId]);
+  // One active device session for every account, including the Creator account.
+  await client.query(
+    'UPDATE refresh_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL',
+    [accountId]
+  );
   const inserted = await client.query(
     'INSERT INTO refresh_sessions (account_id, refresh_token_hash, expires_at) VALUES ($1, $2, $3) RETURNING id',
     [accountId, tokenHash(refreshToken), expiresAt]
