@@ -794,8 +794,9 @@ function startLive(){
   });
   ES.on('disconnect',function(){LIVE=false;upd();});
   ES.on('connect_error',function(){LIVE=false;upd();});
+  startCallPoll();
 }
-function logoutAccount(){var ac=S.acc;if(!ac)return;var token=ac.token;var finish=function(){if(ES)ES.close();ES=null;LIVE=false;delete S.acc;refreshTokenMemory=null;delete S.refreshToken;save();render();};var revoke=refreshTokenMemory?api("/api/logout",{body:{refreshToken:refreshTokenMemory}}).catch(function(){}):Promise.resolve();if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(!sub)return;return fetch("/api/push/subscription",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){}).then(function(){return sub.unsubscribe().catch(function(){});});});}).catch(function(){}).then(function(){return revoke;}).then(finish);}else revoke.then(finish);}
+function logoutAccount(){var ac=S.acc;if(!ac)return;var token=ac.token;var finish=function(){if(CPOLL){clearInterval(CPOLL);CPOLL=null;}if(ES)ES.close();ES=null;LIVE=false;delete S.acc;refreshTokenMemory=null;delete S.refreshToken;save();render();};var revoke=refreshTokenMemory?api("/api/logout",{body:{refreshToken:refreshTokenMemory}}).catch(function(){}):Promise.resolve();if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(!sub)return;return fetch("/api/push/subscription",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){}).then(function(){return sub.unsubscribe().catch(function(){});});});}).catch(function(){}).then(function(){return revoke;}).then(finish);}else revoke.then(finish);}
 function renderAcct(a){
   var ac=S.acc;
   a.innerHTML='<header class="ch"><button class="ib" id="bk">←</button><div class="logo"><h1 style="font-size:17px">Mon compte</h1></div></header><main><div class="form">'+
@@ -985,12 +986,20 @@ function notifBind(){if(!$("nq"))return;$("nq").onclick=function(){if(!("Notific
 var REC=null;
 function sendAtt(b,name,text){var c=contact(cur);if(!c||c.group)return;if(c.blocked)return toast("Débloquez ce contact pour lui écrire (menu ⋮)");if(b.size>3000000)return toast("Fichier trop gros (3 Mo maximum)");if(usedBytes()+b.size>limitBytes())return toast("Stockage plein ("+limitBytes()/1048576+" Mo)");var key=uid();
   idbPut(key,b).then(function(){var m={id:uid(),from:"me",text:text,ts:Date.now(),ex:c.eph?Date.now()+c.eph*1000:undefined,att:{key:key,name:name,type:b.type,size:b.size}};(S.msgs[cur]=S.msgs[cur]||[]).push(m);save();renderChat($("app"));sendOne(c,m);if(S.cfg&&S.cfg.mode==="sms")toast("Les messages vocaux ne passent pas par SMS");}).catch(function(){toast("Enregistrement impossible");});}
-function recToggle(){if(REC){REC.stop();return;}
-  if(!navigator.mediaDevices||!window.MediaRecorder||!window.isSecureContext)return toast("Micro indisponible ici : il faut localhost ou une adresse https");
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var ch=[],t0=Date.now(),mr=new MediaRecorder(st,{audioBitsPerSecond:24000});REC=mr;
-    mr.ondataavailable=function(e){if(e.data.size)ch.push(e.data);};
-    mr.onstop=function(){st.getTracks().forEach(function(x){x.stop();});REC=null;var d=Math.round((Date.now()-t0)/1000),b=new Blob(ch,{type:mr.mimeType||"audio/webm"});if($("mic"))$("mic").textContent="◖";if(d<1)return toast("Message trop court");sendAtt(b,"vocal.webm","Message vocal ("+Math.floor(d/60)+":"+("0"+d%60).slice(-2)+")");};
-    mr.start();if($("mic"))$("mic").textContent="■";toast("Enregistrement en cours · appuie sur ■ pour terminer");}).catch(function(){toast("Micro refusé ou indisponible");});}
+function recToggle(){if(REC){try{if(REC.state!=="inactive")REC.stop();}catch(e){}return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder||!window.isSecureContext)return toast("Micro indisponible : ouvre MARKEZ MESSAGE depuis son adresse HTTPS");
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
+    var ch=[],t0=Date.now(),types=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"],mime="";
+    for(var i=0;i<types.length;i++){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(types[i])){mime=types[i];break;}}
+    var mr;try{mr=new MediaRecorder(st,mime?{mimeType:mime,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});}catch(e){st.getTracks().forEach(function(x){x.stop();});throw e;}
+    REC=mr;var finished=false;
+    function release(){st.getTracks().forEach(function(x){try{x.stop();}catch(e){}});if(REC===mr)REC=null;if($("mic"))$("mic").textContent="◖";}
+    mr.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data);};
+    mr.onerror=function(){if(finished)return;finished=true;release();toast("Enregistrement interrompu. Vérifie l’autorisation du micro puis réessaie.");};
+    mr.onstop=function(){if(finished)return;finished=true;var duration=Math.round((Date.now()-t0)/1000),type=mr.mimeType||mime||"audio/webm",blob=new Blob(ch,{type:type});release();if(duration<1||!blob.size)return toast("Message vocal vide ou trop court");var ext=/ogg/i.test(type)?"ogg":/mp4/i.test(type)?"m4a":"webm";sendAtt(blob,"vocal."+ext,"Message vocal ("+Math.floor(duration/60)+":"+("0"+duration%60).slice(-2)+")");};
+    try{mr.start(1000);}catch(e){release();throw e;}
+    if($("mic"))$("mic").textContent="■";toast("Enregistrement en cours · appuie sur ■ pour terminer");
+  }).catch(function(e){var msg=e&&e.name==="NotAllowedError"?"Autorisation du micro refusée. Autorise le micro dans les réglages du navigateur.":e&&e.name==="NotFoundError"?"Aucun micro disponible sur cet appareil.":"Impossible de démarrer le micro. Réessaie.";toast(msg);});}
 function sheet(title,items,kind){var o=document.createElement("div");o.className="sheet"+(kind?" "+kind:"");var hero=kind==="main-menu-sheet"?'<div class="menu-hero">'+LOGO+'<p>Connecté partout, toujours avec vous</p></div>':"";var cancel=kind==="main-menu-sheet"?"":'<button class="btn" data-i="-1">Annuler</button>';o.innerHTML='<div>'+hero+'<p class="st" style="margin:4px 6px">'+esc(title)+"</p>"+items.map(function(x,i){return'<button class="btn g" data-i="'+i+'">'+x[0]+"</button>";}).join("")+cancel+"</div>";
   document.body.appendChild(o);o.onclick=function(e){if(e.target===o)o.remove();};Array.prototype.forEach.call(o.querySelectorAll("button"),function(b){b.onclick=function(){var i=+b.getAttribute("data-i");o.remove();if(i>=0)items[i][1]();};});}
 var CHAT_COLORS=[["#00c896","Turquoise"],["#4fa3e0","Bleu ciel"],["#f0a030","Orange"],["#e07ab0","Rose"],["#a58be0","Violet"],["#e35d6a","Corail"],["#4b83d1","Bleu profond"],["#7cba59","Vert"],["#d28a45","Ambre"],["#36a6a6","Aqua"],["#8b78c8","Lavande"],["#d65c9f","Fuchsia"],["#6f8799","Ardoise"],["#c0a34d","Or"],["#547b5b","Sapin"],["#b76b4c","Terracotta"]];
@@ -1104,8 +1113,8 @@ function callPoll(){}
 function media(v){return{audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:v?{width:{ideal:640,max:960},height:{ideal:360,max:540},frameRate:{ideal:24,max:30}}:false};}
 function mkPc(peer){return api("/api/ice").catch(function(){return{iceServers:[{urls:"stun:stun.l.google.com:19302"}]};}).then(function(cfg){var servers=cfg&&Array.isArray(cfg.iceServers)&&cfg.iceServers.length?cfg.iceServers:[{urls:"stun:stun.l.google.com:19302"}];var pc=new RTCPeerConnection({iceServers:servers});
   pc.onicecandidate=function(e){if(!e.candidate)return;var candidate=e.candidate.toJSON();if(CALL&&CALL.peer===peer&&!CALL.signalingReady){(CALL.pendingIce=CALL.pendingIce||[]).push(candidate);}else{csend(peer,"ice",candidate).catch(function(){});}};
-  pc.ontrack=function(e){var v=$("rv");if(v){v.srcObject=e.streams[0];if(CALL&&CALL.vid){var badge=$("callPeerAvatar");if(badge)badge.remove();}}};
-  pc.onconnectionstatechange=function(){var s=pc.connectionState;if(s==="connected"&&CALL){CALL.ok=1;var t=$("cst");if(t)t.textContent="En ligne";}if((s==="failed"||s==="closed")&&CALL&&CALL.pc===pc)endCall(s==="failed"?"Connexion directe impossible sur ce réseau":"Appel terminé");};
+  pc.ontrack=function(e){var v=$("rv");if(v){var stream=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);v.srcObject=stream;var play=v.play();if(play&&play.catch)play.catch(function(){});if(CALL&&CALL.vid){var badge=$("callPeerAvatar");if(badge)badge.remove();}}};
+  pc.onconnectionstatechange=function(){if(!CALL||CALL.pc!==pc)return;var state=pc.connectionState,t=$("cst");if(state==="connected"){CALL.ok=1;if(CALL.disconnectTimer)clearTimeout(CALL.disconnectTimer);CALL.disconnectTimer=null;if(t)t.textContent="En ligne";return;}if(state==="disconnected"){if(t)t.textContent="Rétablissement de la connexion…";if(!CALL.disconnectTimer)CALL.disconnectTimer=setTimeout(function(){if(CALL&&CALL.pc===pc&&pc.connectionState!=="connected")endCall("Connexion interrompue. Réessaie lorsque le réseau est stable.");},12000);return;}if(state==="failed"||state==="closed")endCall(state==="failed"?"Connexion directe impossible sur ce réseau STUN":"Appel terminé");};
   return pc;});}
 function flushCallIce(){if(!CALL)return;var pending=CALL.pendingIce||[];CALL.pendingIce=[];CALL.signalingReady=true;pending.forEach(function(candidate){csend(CALL.peer,"ice",candidate).catch(function(){});});}
 function callUI(name,txt,photo){var d=document.createElement("div");d.id="callui";d.style.cssText="position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;flex-direction:column";
@@ -1114,8 +1123,8 @@ function callUI(name,txt,photo){var d=document.createElement("div");d.id="callui
   $("cmu").onclick=function(){CALL.st.getAudioTracks().forEach(function(t){t.enabled=!t.enabled;});};
   $("ccm").onclick=function(){CALL.st.getVideoTracks().forEach(function(t){t.enabled=!t.enabled;});};
   $("chg").onclick=function(){if(CALL){csend(CALL.peer,"end").catch(function(){});endCall("Appel terminé");}};}
-function endCall(msg){clearInterval(CPOLL);CPOLL=null;if(CALL){clearTimeout(CALL.t);try{CALL.st&&CALL.st.getTracks().forEach(function(t){t.stop();});}catch(e){}try{CALL.pc&&CALL.pc.close();}catch(e){}}CALL=null;ICEQ=[];var d=$("callui");if(d)d.remove();if(msg)toast(msg);}
-function startCallPoll(){clearInterval(CPOLL);CPOLL=null;}
+function endCall(msg){if(CALL){clearTimeout(CALL.t);if(CALL.disconnectTimer)clearTimeout(CALL.disconnectTimer);try{CALL.st&&CALL.st.getTracks().forEach(function(t){t.stop();});}catch(e){}try{CALL.pc&&CALL.pc.close();}catch(e){}}CALL=null;ICEQ=[];var d=$("callui");if(d)d.remove();if(msg)toast(msg);}
+function startCallPoll(){if(CPOLL)clearInterval(CPOLL);loadPendingCalls();CPOLL=setInterval(function(){if(S.acc&&sessionOk())loadPendingCalls();else{clearInterval(CPOLL);CPOLL=null;}},5000);}
 function startCall(c,vid){if(!c||!c.phone||c.group)return toast("Appel : seulement avec un contact qui a un numéro");if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord");if(CALL||INC)return;
   if(!navigator.mediaDevices||!window.RTCPeerConnection||!window.isSecureContext)return toast("Appel impossible ici : il faut une adresse https");
   
