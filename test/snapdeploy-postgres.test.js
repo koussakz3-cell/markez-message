@@ -15,10 +15,11 @@ const profiles = fs.readFileSync(path.join(root, 'profiles.js'), 'utf8');
 test('SnapDeploy Docker startup uses guarded migrations and can start HTTP in limited mode', () => {
   assert.match(dockerfile, /CMD \["node", "scripts\/start\.js"\]/);
   assert.match(entry, /if \(process\.env\.DATABASE_URL\)/);
-  assert.match(entry, /migration\.status !== 0/);
+  assert.match(entry, /migration\.on\('exit', \(code, signal\)/);
+  assert.match(entry, /code === 0/);
   assert.match(entry, /DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode/);
   assert.match(entry, /require\('\.\.\/server'\)/);
-  assert.match(server, /database unavailable; HTTP service starts in limited mode/);
+  assert.match(server, /database connection lost or schema not ready; DB-backed features remain unavailable/);
   assert.match(server, /server\.listen\(PORT, HOST/);
   assert.doesNotMatch(server, /refusing limited-mode production startup/);
   assert.match(runner, /DATABASE_URL/);

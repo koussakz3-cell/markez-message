@@ -84,3 +84,9 @@ test('profile changes notify the currently active profile of each other account 
   assert.match(route, /mine\.user_id=\$2 AND cm\.user_id<>\$2/);
   assert.match(route, /emit\('profile:updated'\)/);
 });
+
+test('photo selected on first signup is uploaded to the authenticated active profile', () => {
+  assert.ok(html.includes('function syncProfileAvatar(photoData)'));
+  assert.ok(html.includes('newlyRegistered&&tmpPhoto?syncProfileAvatar(tmpPhoto)'));
+  assert.ok(html.includes('body:{avatar:{contentType:match[1],data:match[2]}}'));
+});
