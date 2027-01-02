@@ -22,7 +22,7 @@ Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le 
    ```
 4. Renseigner `JWT_PRIVATE_KEY` et `JWT_PUBLIC_KEY` dans l'environnement du serveur. Pour les valeurs PEM sur une seule ligne, remplacer chaque retour à la ligne par les deux caractères `\\n`. Garder la clé privée hors du dépôt et limiter strictement son accès.
 5. Configurer `CORS_ORIGINS` avec les origines exactes autorisées. Si l'interface est servie par le même domaine que l'API, aucune origine navigateur supplémentaire n'est nécessaire.
-6. Pour activer le compte Créateur, renseigner `CREATOR_ACCOUNT_ID` avec l'UUID exact de ce compte dans `accounts.id`. Cette valeur doit être récupérée depuis la base de données par l'administrateur autorisé; ne pas la deviner, ne pas utiliser le numéro de téléphone et ne jamais la publier dans GitHub. Sans cette variable, les connexions restent en formule normale et `/api/creator/dashboard` renvoie `CREATOR_NOT_CONFIGURED`. Après configuration, se déconnecter puis se reconnecter pour obtenir le plan Créateur dans la session.
+6. Pour activer le compte Créateur, renseigner `CREATOR_ACCOUNT_ID` avec l'UUID exact de ce compte dans `accounts.id`. Cette valeur doit être récupérée depuis la base de données par l'administrateur autorisé; ne pas la deviner, ne pas utiliser le téléphone et ne jamais la publier dans GitHub. Sans cette variable, les connexions restent en formule normale et `/api/creator/dashboard` renvoie `CREATOR_NOT_CONFIGURED`. Après configuration, se déconnecter puis se reconnecter pour obtenir le plan Créateur dans la session.
 
 ## Premier démarrage sur un volume neuf
 
@@ -50,6 +50,17 @@ Cette configuration est une base de déploiement, pas une certification de produ
 - Ne pas ouvrir PostgreSQL à Internet.
 - Le volume Docker local n'est pas une sauvegarde.
 
+## Configuration réseau des appels (STUN et TURN)
+
+STUN et TURN ont des rôles différents : STUN aide les téléphones à découvrir leur adresse réseau ; TURN relaie réellement les flux audio/vidéo lorsque la connexion directe échoue.
+
+- `STUN_URLS` : liste facultative de serveurs STUN, séparés par des virgules. Si elle est vide ou invalide, l'application utilise les serveurs publics Google et Cloudflare intégrés comme secours.
+- `TURN_URLS` : URL(s) `turn:` ou `turns:` d'un serveur TURN/coturn réellement hébergé, séparées par des virgules.
+- `TURN_SHARED_SECRET` : secret REST partagé avec coturn, d'au moins 32 caractères, conservé uniquement côté serveur.
+- `TURN_CREDENTIAL_TTL` : durée des identifiants temporaires, entre 300 et 86400 secondes (défaut 3600).
+
+L'API `/api/ice` renvoie `turnAvailable: true` uniquement si un serveur TURN et un secret valide sont configurés. Sans TURN, les appels utilisent STUN uniquement ; certains réseaux mobiles, NAT stricts ou pare-feu peuvent bloquer la connexion. La présence d'un serveur STUN ne signifie pas qu'un relais TURN est actif. Après configuration TURN, tester des appels audio et vidéo entre deux téléphones connectés à des réseaux différents.
+
 ## Notifications à distance (Web Push)
 
 Pour activer les notifications lorsque l'application est fermée, configurer sur l'hébergeur :
@@ -61,17 +72,6 @@ Générer une paire dédiée avec `npx web-push generate-vapid-keys`, puis enreg
 
 La migration `011_web_push_subscriptions.sql` doit être appliquée par le lanceur de migrations. Les utilisateurs doivent autoriser les notifications dans leur navigateur et activer la souscription depuis Réglages. Le navigateur et le système Android doivent autoriser les notifications pour que la livraison soit possible.
 
-
 ### Canaux de paiement
 
 Les demandes peuvent référencer Orange Money, MTN MoMo, Visa, Mastercard, American Express ou PayPal. Dans cette version, tous ces canaux restent soumis à une vérification manuelle par un opérateur autorisé ; aucune API de paiement ni validation automatique n'est activée. Les reversements vers une carte virtuelle ne sont pas configurés ni garantis : ils dépendent du prestataire et de l'émetteur de la carte. Toute ouverture et gestion de compte marchand ou de paiement doit être effectuée par un parent ou représentant légal. Ne jamais collecter de numéro de carte, CVV, mot de passe ou code OTP dans MARKEZ MESSAGE.
-
-## Relais TURN pour les appels audio/vidéo
-
-Le code génère des identifiants TURN temporaires à partir du secret REST partagé avec un serveur coturn. Sur l'hébergeur, renseigner :
-- `TURN_URLS` : URL(s) `turn:` ou `turns:` du serveur TURN, séparées par des virgules ;
-- `TURN_SHARED_SECRET` : secret REST partagé avec coturn, conservé uniquement côté serveur ;
-- `TURN_CREDENTIAL_TTL` : durée des identifiants en secondes (facultatif, défaut 3600).
-
-Sans ces valeurs, l'application n'utilise que le serveur STUN de secours ; les appels peuvent échouer selon les réseaux et NAT. Ne pas inventer de secret ni confondre une configuration présente dans le code avec un relais TURN opérationnel. Après configuration, tester des appels entrants et sortants entre deux téléphones sur des réseaux différents.
-
