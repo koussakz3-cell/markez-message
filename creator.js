@@ -24,9 +24,11 @@ router.post('/event', async (req, res) => {
   const parsed = eventSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'INVALID_ANALYTICS_EVENT' });
   if (!isDatabaseAvailable()) return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
+  const analyticsSecret = process.env.ANALYTICS_HASH_SECRET;
+  if (!analyticsSecret || analyticsSecret.length < 32) return res.status(503).json({ error: 'ANALYTICS_NOT_CONFIGURED' });
   try {
     const visitorHash = crypto.createHash('sha256')
-      .update(process.env.ANALYTICS_HASH_SECRET || process.env.JWT_ISSUER || 'markez-message-analytics')
+      .update(analyticsSecret)
       .update(':')
       .update(parsed.data.visitorId)
       .digest('hex');
