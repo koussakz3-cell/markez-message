@@ -69,3 +69,16 @@ test('monthly and annual Premium billing use server-calculated prices and expiry
   assert.ok(migration.includes('32400'));
   assert.ok(runner.includes("'022_subscription_billing_periods.sql'"));
 });
+
+
+test('payment requests and review decisions trigger remote account notifications without auto-approving pending payments', () => {
+  const routes = fs.readFileSync(path.join(root, 'payments.js'), 'utf8');
+  assert.match(routes, /const \{ notifyAccount \} = require\('\.\/push'\)/);
+  assert.match(routes, /pending: 'Ta demande de paiement a été reçue/);
+  assert.match(routes, /approved: 'Ton paiement a été validé/);
+  assert.match(routes, /refused: 'Ta demande de paiement a été refusée/);
+  assert.match(routes, /await notifyPayment\(req\.user\.id, 'pending'\)/);
+  assert.match(routes, /await notifyPayment\(accountId, parsed\.data\.decision\)/);
+  assert.match(routes, /if \(parsed\.data\.decision === 'approved'\)/);
+  assert.match(routes, /automaticPayments: false/);
+});
