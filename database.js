@@ -22,13 +22,25 @@ const requiredTables = [
 ];
 
 const requiredColumns = [
+  ['accounts', 'phone_e164'],
+  ['accounts', 'password_hash'],
+  ['accounts', 'status'],
   ['accounts', 'active_profile_id'],
   ['accounts', 'phone_verified_at'],
+  ['accounts', 'premium_until'],
   ['profiles', 'account_id'],
   ['profiles', 'display_name'],
+  ['profiles', 'created_at'],
+  ['refresh_sessions', 'account_id'],
   ['refresh_sessions', 'refresh_token_hash'],
+  ['refresh_sessions', 'expires_at'],
+  ['refresh_sessions', 'revoked_at'],
+  ['phone_verification_challenges', 'phone_e164'],
+  ['phone_verification_challenges', 'expires_at'],
   ['phone_verification_challenges', 'verified_at'],
-  ['phone_verification_challenges', 'consumed_at']
+  ['phone_verification_challenges', 'consumed_at'],
+  ['app_schema_migrations', 'filename'],
+  ['app_schema_migrations', 'checksum']
 ];
 
 let databaseAvailable = false;
