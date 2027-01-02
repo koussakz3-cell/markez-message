@@ -73,7 +73,7 @@ test('conversation and message isolation migrations are registered', () => {
 
 test('profile photo and name updates notify the other participants in shared conversations', () => {
   assert.ok(route.includes("emit('profile:updated')"));
-  assert.ok(route.includes('SELECT DISTINCT cm.profile_id'));
+  assert.ok(route.includes('SELECT DISTINCT peer.active_profile_id AS profile_id'));
   assert.ok(html.includes("ES.on('profile:updated'"));
   assert.ok(html.includes('if(x.other_avatar)c.photo=x.other_avatar'));
 });
