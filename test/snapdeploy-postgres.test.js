@@ -25,12 +25,13 @@ test('SnapDeploy Docker startup uses guarded migrations and can start HTTP in li
 });
 
 test('database readiness checks both connectivity and registration-critical schema', () => {
-  for (const table of ['accounts', 'profiles', 'refresh_sessions', 'phone_verification_challenges', 'app_schema_migrations']) {
+  for (const table of ['accounts', 'profiles', 'refresh_sessions', 'app_schema_migrations']) {
     assert.ok(database.includes("'" + table + "'"), 'missing required table check: ' + table);
   }
   assert.match(database, /to_regclass/);
   assert.match(database, /information_schema\.columns/);
   assert.match(database, /DATABASE_SCHEMA_NOT_READY/);
+  assert.doesNotMatch(database, /phone_verification_challenges/);
 });
 
 test('migration runner records checksums and applies each schema change transactionally', () => {
