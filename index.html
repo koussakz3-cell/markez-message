@@ -751,7 +751,7 @@ function renderProfile(a,first){
   if(first)a.innerHTML="<header>"+LOGO+"</header><main><p class=st>BIENVENUE : CRÉEZ VOTRE PROFIL</p>"+body+"</main>";else shell(a,"MON PROFIL",body,"profile");
   $("pick").onclick=function(){$("file").click();};
   if(first&&$("okc"))$("okc").onclick=function(){
-    var n=$("nm").value.trim(),u=($("us").value||"").trim().toLowerCase(),ph=normPhone($("aph").value),pw=$("apw").value,button=$("okc");
+    var n=$("nm").value.trim(),u=($("us").value||"").trim().toLowerCase(),ph=selectedRegistrationPhone(),pw=$("apw").value,button=$("okc");
     if(!n)return toast("Entrez votre nom");
     if(u&&!/^[a-z0-9_]{3,20}$/.test(u))return toast("Nom d’utilisateur : 3 à 20 lettres minuscules, chiffres ou _");
     if(!okPhone(ph))return toast("Numéro invalide : avec l’indicatif, par exemple +237…");
