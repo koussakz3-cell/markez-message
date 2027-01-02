@@ -76,23 +76,20 @@ function issueAccessToken(accountId, sessionId) {
 async function createSession(client, accountId) {
   const refreshToken = crypto.randomBytes(48).toString('base64url');
   const expiresAt = new Date(Date.now() + REFRESH_DAYS * DAY);
-  // Serialize logins per account. The row lock ensures that two simultaneous
-  // logins cannot leave two valid sessions behind.
-  await client.query('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [accountId]);
-  // One active device session for every account, including the Creator account.
-  await client.query(
-    'UPDATE refresh_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL',
-    [accountId]
-  );
+  // Preserve normal multi-device sessions; only the protected Creator account
+  // uses the original single-active-session rule.
+  const creatorId = String(process.env.CREATOR_ACCOUNT_ID || '').trim().toLowerCase();
+  if (creatorId && String(accountId).toLowerCase() === creatorId) {
+    await client.query(
+      'UPDATE refresh_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL',
+      [accountId]
+    );
+  }
   const inserted = await client.query(
     'INSERT INTO refresh_sessions (account_id, refresh_token_hash, expires_at) VALUES ($1, $2, $3) RETURNING id',
     [accountId, tokenHash(refreshToken), expiresAt]
   );
   return { id: inserted.rows[0].id, refreshToken, expiresAt };
-}
-function disconnectPreviousRealtimeSessions(req, accountId) {
-  const realtime = req.app.get('realtime');
-  if (realtime) realtime.in('user:' + accountId).disconnectSockets(true);
 }
 async function buildSessionResponse(client, account, session) {
   // Build and validate the complete response before COMMIT. If JWT signing or
@@ -141,19 +138,6 @@ router.post('/register', async (req, res, next) => {
   try {
     client = await pool.connect();
     await client.query('BEGIN');
-    const verifiedPhone = await client.query(
-      `SELECT id FROM phone_verification_challenges
-       WHERE phone_e164=$1 AND verified_at IS NOT NULL
-         AND verified_at > now() - interval '10 minutes'
-         AND expires_at > now()
-         AND consumed_at IS NULL
-       ORDER BY verified_at DESC LIMIT 1 FOR UPDATE`,
-      [phone]
-    );
-    if (!verifiedPhone.rowCount) {
-      await client.query('ROLLBACK');
-      return res.status(403).json({ error: 'PHONE_NOT_VERIFIED', message: 'Vérifie ce numéro par SMS avant de créer le compte.' });
-    }
     const passwordHash = await hashPassword(password);
     const created = await client.query(
       'INSERT INTO accounts (phone_e164, password_hash) VALUES ($1, $2) RETURNING id, phone_e164, phone_verified_at',
@@ -164,12 +148,10 @@ router.post('/register', async (req, res, next) => {
       'INSERT INTO profiles (account_id, display_name) VALUES ($1, $2) RETURNING id',
       [account.id, name]
     );
-    await client.query('UPDATE accounts SET active_profile_id=$1, phone_verified_at=now() WHERE id=$2', [profile.rows[0].id, account.id]);
-    await client.query('UPDATE phone_verification_challenges SET consumed_at=now() WHERE id=$1', [verifiedPhone.rows[0].id]);
+    await client.query('UPDATE accounts SET active_profile_id=$1 WHERE id=$2', [profile.rows[0].id, account.id]);
     const session = await createSession(client, account.id);
-    const response = await buildSessionResponse(client, { ...account, display_name: name, phone_verified_at: new Date() }, session);
+    const response = await buildSessionResponse(client, { ...account, display_name: name }, session);
     await client.query('COMMIT');
-    disconnectPreviousRealtimeSessions(req, account.id);
     res.json(response);
   } catch (error) {
     await rollbackQuietly(client);
@@ -204,8 +186,7 @@ router.post('/login', async (req, res, next) => {
       const session = await createSession(client, account.id);
       const response = await buildSessionResponse(client, account, session);
       await client.query('COMMIT');
-      disconnectPreviousRealtimeSessions(req, account.id);
-      res.json(response);
+        res.json(response);
     } catch (error) {
       await rollbackQuietly(client);
       throw error;
@@ -247,7 +228,6 @@ router.post('/refresh', async (req, res, next) => {
       phone_verified_at: session.phone_verified_at
     }, nextSession);
     await client.query('COMMIT');
-    disconnectPreviousRealtimeSessions(req, session.account_id);
     res.json(response);
   } catch (error) {
     await rollbackQuietly(client);
