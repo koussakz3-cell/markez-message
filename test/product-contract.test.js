@@ -502,7 +502,7 @@ test('les indicateurs de saisie passent par Socket.IO authentifié et vérifient
 
 test('les quotas de pièces jointes appliquent 700 Mo aux comptes Premium et Créateur, 250 Mo au gratuit', () => {
   const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
-  assert.match(messages, /PREMIUM_ATTACHMENT_QUOTA_BYTES = 700 \* 1024 \* 1024/);
+  assert.match(messages, /attachmentQuotaBytes = creatorAccess \\|\\| premiumAccess \\? 700 \\* 1024 \\* 1024/);
   assert.match(messages, /process\.env\.CREATOR_ACCOUNT_ID/);
   assert.match(messages, /req\.user\.id === process\.env\.CREATOR_ACCOUNT_ID/);
   assert.match(messages, /premium_until/);
