@@ -2,10 +2,13 @@
 
 const countryData = require('./data/country-centroids.json');
 
-const BASE_RATE = 0.05;
+const BASE_RATE_BPS = 500;
 const DISTANCE_BAND_KM = 1000;
-const RATE_INCREMENT = 0.0025;
-const MAX_RATE = 0.08;
+const RATE_INCREMENT_BPS = 25;
+const MAX_RATE_BPS = 800;
+const BASE_RATE = BASE_RATE_BPS / 10000;
+const RATE_INCREMENT = RATE_INCREMENT_BPS / 10000;
+const MAX_RATE = MAX_RATE_BPS / 10000;
 const PREMIUM_DISCOUNT = 0.25;
 const EARTH_RADIUS_KM = 6371;
 
@@ -61,12 +64,16 @@ function quoteTransferFee({ amountXaf, senderPhone, recipientPhone, premium = fa
   const origin = countryFromPhone(senderPhone);
   const destination = countryFromPhone(recipientPhone);
   const distance = distanceKm(origin, destination);
-  const baseRate = Math.min(
-    MAX_RATE,
-    BASE_RATE + Math.floor(distance / DISTANCE_BAND_KM) * RATE_INCREMENT
+  const baseRateBps = Math.min(
+    MAX_RATE_BPS,
+    BASE_RATE_BPS + Math.floor(distance / DISTANCE_BAND_KM) * RATE_INCREMENT_BPS
   );
-  const appliedRate = premium ? baseRate * (1 - PREMIUM_DISCOUNT) : baseRate;
-  const feeXaf = Math.ceil(amountXaf * appliedRate);
+  const discountNumerator = premium ? 75 : 100;
+  const feeDenominator = 1000000;
+  const feeNumerator = amountXaf * baseRateBps * discountNumerator;
+  const feeXaf = Math.floor((feeNumerator + feeDenominator - 1) / feeDenominator);
+  const baseRate = baseRateBps / 10000;
+  const appliedRate = baseRate * discountNumerator / 100;
   return {
     amountXaf,
     senderCountry: origin.code,
@@ -84,5 +91,6 @@ function quoteTransferFee({ amountXaf, senderPhone, recipientPhone, premium = fa
 
 module.exports = {
   BASE_RATE, DISTANCE_BAND_KM, RATE_INCREMENT, MAX_RATE, PREMIUM_DISCOUNT,
+  BASE_RATE_BPS, RATE_INCREMENT_BPS, MAX_RATE_BPS,
   countryFromPhone, distanceKm, quoteTransferFee
 };
