@@ -45,7 +45,9 @@ test('call history includes both incoming and outgoing calls for the active prof
   assert.match(html, /function renderCalls\(a\)/);
   assert.match(html, /\/api\/call-invitations\/history/);
   assert.match(html, /data-ref-view="calls"/);
+  assert.match(html, /data-ref-view="calls"/);
   assert.match(html, /<svg class="nav-phone"/);
+  assert.match(html, /function referenceQuickNav\\(active\\)/);
   assert.match(html, /function referenceQuickNav\\(active\\)/);
 });
 
