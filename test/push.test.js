@@ -16,6 +16,10 @@ test('Web Push subscriptions are authenticated, persisted per account and cleane
   assert.match(push, /router\.post\('\/subscription', requireAuth/);
   assert.match(push, /router\.delete\('\/subscription', requireAuth/);
   assert.match(push, /webpush\.sendNotification/);
+  assert.match(push, /async function notifyAccount\(accountId, title, body, tag, ttl = 60\)/);
+  assert.match(push, /notifyConversationMembers\(conversationId, senderId\)/);
+  assert.match(push, /notifyCallInvitation\(recipientId\)/);
+  assert.match(push, /VAPID_PUBLIC_KEY && process\.env\.VAPID_PRIVATE_KEY && process\.env\.VAPID_SUBJECT/);
   assert.match(push, /error\.statusCode === 410/);
   assert.match(migration, /CREATE TABLE IF NOT EXISTS push_subscriptions/);
   assert.match(runner, /011_web_push_subscriptions\.sql/);

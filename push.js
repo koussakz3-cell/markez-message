@@ -58,56 +58,52 @@ router.delete('/subscription', requireAuth, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-async function notifyConversationMembers(conversationId, senderId, body) {
-  if (!vapidReady() || !isDatabaseAvailable()) return;
+async function notifyAccount(accountId, title, body, tag, ttl = 60) {
+  if (!vapidReady() || !isDatabaseAvailable()) return { sent: 0, skipped: true };
   configure();
   const result = await pool.query(
-    `SELECT DISTINCT ps.endpoint, ps.subscription
-     FROM push_subscriptions ps
-     JOIN conversation_members cm ON cm.user_id = ps.account_id
-       AND cm.profile_id = (SELECT active_profile_id FROM accounts WHERE id=ps.account_id)
-     WHERE cm.conversation_id = $1 AND ps.account_id <> $2`,
-    [conversationId, senderId]
+    'SELECT endpoint, subscription FROM push_subscriptions WHERE account_id=$1',
+    [accountId]
   );
-  const payload = JSON.stringify({
-    title: 'BitChat · MARKEZ MESSAGE',
-    body: 'Vous avez reçu un nouveau message.',
-    url: '/'
-  });
+  const payload = JSON.stringify({ title, body, url: '/', ...(tag ? { tag } : {}) });
+  let sent = 0;
   await Promise.allSettled(result.rows.map(async row => {
     try {
-      await webpush.sendNotification(row.subscription, payload, { TTL: 60 });
-    } catch (error) {
-      if (error.statusCode === 404 || error.statusCode === 410) {
-        await pool.query('DELETE FROM push_subscriptions WHERE endpoint = $1', [row.endpoint]);
-      }
-    }
-  }));
-}
-
-
-async function notifyCallInvitation(recipientId) {
-  if (!vapidReady() || !isDatabaseAvailable()) return;
-  configure();
-  const result = await pool.query(
-    `SELECT endpoint, subscription FROM push_subscriptions WHERE account_id=$1`,
-    [recipientId]
-  );
-  const payload = JSON.stringify({
-    title: 'BitChat · MARKEZ MESSAGE',
-    body: 'Vous recevez un appel. Ouvrez MARKEZ MESSAGE pour répondre.',
-    url: '/',
-    tag: 'markez-incoming-call'
-  });
-  await Promise.allSettled(result.rows.map(async row => {
-    try {
-      await webpush.sendNotification(row.subscription, payload, { TTL: 45 });
+      await webpush.sendNotification(row.subscription, payload, { TTL: ttl });
+      sent += 1;
     } catch (error) {
       if (error.statusCode === 404 || error.statusCode === 410) {
         await pool.query('DELETE FROM push_subscriptions WHERE endpoint=$1', [row.endpoint]);
       }
     }
   }));
+  return { sent, skipped: false };
 }
 
-module.exports = { router, notifyConversationMembers, notifyCallInvitation };
+async function notifyConversationMembers(conversationId, senderId) {
+  if (!vapidReady() || !isDatabaseAvailable()) return;
+  configure();
+  const result = await pool.query(
+    `SELECT DISTINCT ps.account_id
+     FROM push_subscriptions ps
+     JOIN conversation_members cm ON cm.user_id = ps.account_id
+       AND cm.profile_id = (SELECT active_profile_id FROM accounts WHERE id=ps.account_id)
+     WHERE cm.conversation_id = $1 AND ps.account_id <> $2`,
+    [conversationId, senderId]
+  );
+  await Promise.allSettled(result.rows.map(row =>
+    notifyAccount(row.account_id, 'MARKEZ MESSAGE', 'Vous avez reçu un nouveau message.', 'markez-new-message', 60)
+  ));
+}
+
+async function notifyCallInvitation(recipientId) {
+  return notifyAccount(
+    recipientId,
+    'MARKEZ MESSAGE',
+    'Vous recevez un appel. Ouvrez MARKEZ MESSAGE pour répondre.',
+    'markez-incoming-call',
+    45
+  );
+}
+
+module.exports = { router, notifyAccount, notifyConversationMembers, notifyCallInvitation, vapidReady };
