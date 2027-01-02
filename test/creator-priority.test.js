@@ -20,7 +20,7 @@ test('Creator account uses the existing single-active-session enforcement',()=>{
  const auth=fs.readFileSync(path.join(root,'auth.js'),'utf8');
  const api=fs.readFileSync(path.join(root,'creator.js'),'utf8');
  assert.ok(auth.includes('UPDATE refresh_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL'));
- assert.ok(api.includes('chaque nouvelle connexion révoque les sessions précédentes'));
+ assert.ok(api.includes('chaque nouvelle connexion révoque la session précédente'));
 });
 test('Creator UI explains private access and never exposes user transfer principal',()=>{
  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
