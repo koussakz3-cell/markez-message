@@ -761,12 +761,12 @@ function renderProfile(a,first){
       if(!sent._ok)throw new Error(apiMessage(sent.error));
       var code=window.prompt("Un code de vérification a été envoyé par SMS au "+ph+". Saisis les 6 chiffres reçus :");
       if(code===null)throw new Error("Vérification annulée.");
-      if(!/^\\d{4,10}$/.test(String(code).trim()))throw new Error("Code SMS invalide.");
+      if(!/^\d{4,10}$/.test(String(code).trim()))throw new Error("Code SMS invalide.");
       button.textContent="Vérification du numéro…";
       return api("/api/verification/check",{body:{phone:ph,code:String(code).trim()}}).then(function(checked){
         if(!checked._ok)throw new Error(apiMessage(checked.error));
         button.textContent="Création du compte…";
-        return api("/api/register",{body:{phone:ph,name:n,password:pw}});
+        return api("/api/register",{body:{phone:ph,name:n,password:pw}}).then(function(created){return created.error==="ACCOUNT_ALREADY_EXISTS"?api("/api/login",{body:{phone:ph,password:pw}}):created;});
       });
     }).then(function(j){
       if(!j._ok)return toast(apiMessage(j.error));
