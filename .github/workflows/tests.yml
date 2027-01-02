@@ -10,6 +10,7 @@ on:
       - fix-user-reported-issues-20270101
       - fix/snapdeploy-postgres-startup-20270101
       - feature/contact-avatar-payment-foundation-20270101
+      - feature/subscriptions-annual-10pct-20270101
       - feature/web-push-notifications
   pull_request:
 

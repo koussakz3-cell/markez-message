@@ -19,11 +19,13 @@ test('manual payment routes are mounted and authenticated for customers', () => 
   assert.match(routes, /amex/);
   assert.match(routes, /paypal/);
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, /Visa \(vérification manuelle\)/);
-  assert.match(html, /Mastercard \(vérification manuelle\)/);
-  assert.match(html, /American Express \(vérification manuelle\)/);
-  assert.match(html, /PayPal \(vérification manuelle\)/);
-  assert.match(html, /aucune donnée de carte ou mot de passe ne doit être saisie ici/);
+  assert.ok(html.includes('["orange","Orange Money"]'));
+  assert.ok(html.includes('["momo","MTN MoMo"]'));
+  assert.ok(html.includes('["visa","Visa"]'));
+  assert.ok(html.includes('["mastercard","Mastercard"]'));
+  assert.ok(html.includes('["amex","American Express"]'));
+  assert.ok(html.includes('["paypal","PayPal"]'));
+  assert.match(html, /Ne saisis jamais ton numéro de carte, ton code secret ou ton mot de passe ici/);
 });
 
 test('payment migration stores fixed-price requests and subscription expiry', () => {
@@ -51,4 +53,18 @@ test('login and refresh sessions return the actual subscription state', () => {
   const auth = fs.readFileSync(path.join(root, 'auth.js'), 'utf8');
   assert.ok(auth.includes('SELECT premium_until FROM accounts WHERE id=$1'));
   assert.ok(auth.includes("plan: activePremium ? 'premium' : 'free'"));
+});
+
+ 
+test('monthly and annual Premium billing use server-calculated prices and expiry periods', () => {
+  const routes = fs.readFileSync(path.join(root, 'payments.js'), 'utf8');
+  const migration = fs.readFileSync(path.join(root, 'migrations', '022_subscription_billing_periods.sql'), 'utf8');
+  const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
+  assert.ok(routes.includes("period: z.enum(['monthly', 'annual'])"));
+  assert.ok(routes.includes("parsed.data.period === 'annual' ? 32400 : 3000"));
+  assert.ok(routes.includes("interval '12 months'"));
+  assert.ok(routes.includes("interval '1 month'"));
+  assert.ok(migration.includes('billing_period'));
+  assert.ok(migration.includes('32400'));
+  assert.ok(runner.includes("'022_subscription_billing_periods.sql'"));
 });

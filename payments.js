@@ -8,7 +8,8 @@ const { requireAuth } = require('./require-auth');
 
 const requestSchema = z.object({
   method: z.enum(['orange', 'momo', 'visa', 'mastercard', 'amex', 'paypal']),
-  ref: z.string().trim().min(6).max(40).regex(/^[A-Za-z0-9._-]+$/)
+  ref: z.string().trim().min(6).max(40).regex(/^[A-Za-z0-9._-]+$/),
+  period: z.enum(['monthly', 'annual']).default('monthly')
 }).strict();
 
 function unavailable(res) {
@@ -34,11 +35,11 @@ router.post('/request', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;
   try {
     const result = await pool.query(
-      `INSERT INTO payment_requests (account_id, method, reference)
-       VALUES ($1,$2,$3)
+      `INSERT INTO payment_requests (account_id, method, reference, billing_period, amount_xaf)
+       VALUES ($1,$2,$3,$4,$5)
        ON CONFLICT (method, reference) DO NOTHING
-       RETURNING id, method, reference, amount_xaf, status, created_at AS ts`,
-      [req.user.id, parsed.data.method, parsed.data.ref]
+       RETURNING id, method, reference, billing_period, amount_xaf, status, created_at AS ts`,
+      [req.user.id, parsed.data.method, parsed.data.ref, parsed.data.period, parsed.data.period === 'annual' ? 32400 : 3000]
     );
     if (!result.rowCount) return res.status(409).json({ _ok: false, error: 'REFERENCE_ALREADY_SUBMITTED' });
     res.status(201).json({ _ok: true, request: result.rows[0] });
@@ -49,7 +50,7 @@ router.get('/mine', requireAuth, async (req, res, next) => {
   if (unavailable(res)) return;
   try {
     const result = await pool.query(
-      `SELECT method, reference AS ref, amount_xaf, status, created_at AS ts
+      `SELECT method, reference AS ref, billing_period, amount_xaf, status, created_at AS ts
        FROM payment_requests WHERE account_id=$1 ORDER BY created_at DESC LIMIT 30`,
       [req.user.id]
     );
@@ -79,8 +80,12 @@ router.post('/admin/review', async (req, res, next) => {
     );
     if (parsed.data.decision === 'approved') {
       await client.query(
-        'UPDATE accounts SET premium_until=GREATEST(COALESCE(premium_until, now()), now()) + interval \'30 days\' WHERE id=$1',
-        [payment.account_id]
+        `UPDATE accounts
+         SET premium_until = GREATEST(COALESCE(premium_until, now()), now()) +
+           CASE WHEN (SELECT billing_period FROM payment_requests WHERE id=$2)='annual'
+             THEN interval '12 months' ELSE interval '1 month' END
+         WHERE id=$1`,
+        [payment.account_id, payment.id]
       );
     }
     await client.query('COMMIT');
