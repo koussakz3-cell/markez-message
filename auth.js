@@ -102,7 +102,8 @@ async function buildSessionResponse(client, account, session) {
   const premiumUntil = subscription.rows[0] && subscription.rows[0].premium_until;
   const activePremium = Boolean(premiumUntil && new Date(premiumUntil) > new Date());
   // Creator access is bound to the authenticated account ID, never client input.
-  const creatorAccess = Boolean(process.env.CREATOR_ACCOUNT_ID && account.id === process.env.CREATOR_ACCOUNT_ID);
+  const creatorId = String(process.env.CREATOR_ACCOUNT_ID || '').trim().toLowerCase();
+  const creatorAccess = Boolean(creatorId && String(account.id).toLowerCase() === creatorId);
   return {
     token,
     refreshToken: session.refreshToken,

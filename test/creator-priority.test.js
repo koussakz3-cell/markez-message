@@ -51,3 +51,27 @@ test('Complete theme presets can be applied together without changing the logo a
  assert.ok(html.includes('Thème complet appliqué à l’application'));
  assert.ok(html.includes('<style id="original-logo-animation">'));
 });
+
+test('Creator activation is explicitly configured with the database account UUID, not a phone number',()=>{
+ const env=fs.readFileSync(path.join(root,'.env.example'),'utf8');
+ const doc=fs.readFileSync(path.join(root,'DEPLOYMENT.md'),'utf8');
+ assert.ok(env.includes('CREATOR_ACCOUNT_ID='));
+ assert.ok(doc.includes('CREATOR_ACCOUNT_ID'));
+ assert.ok(doc.includes('accounts.id'));
+ assert.ok(doc.includes('CREATOR_NOT_CONFIGURED'));
+});
+
+test('Creator account UUID is normalized consistently at login and dashboard authorization',()=>{
+ const auth=fs.readFileSync(path.join(root,'auth.js'),'utf8');
+ const api=fs.readFileSync(path.join(root,'creator.js'),'utf8');
+ assert.ok(auth.includes("String(process.env.CREATOR_ACCOUNT_ID || '').trim().toLowerCase()"));
+ assert.ok(auth.includes('String(account.id).toLowerCase() === creatorId'));
+ assert.ok(api.includes("String(process.env.CREATOR_ACCOUNT_ID || '').trim().toLowerCase()"));
+ assert.ok(api.includes("String(req.user.id).toLowerCase() !== creatorId"));
+});
+test('Original logo glow animation is present on main without replacing the logo artwork',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ assert.ok(html.includes('<style id="original-logo-animation">'));
+ assert.ok(html.includes('markezLogoAura'));
+ assert.ok(html.includes('@media(prefers-reduced-motion:reduce)'));
+});

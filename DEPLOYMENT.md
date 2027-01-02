@@ -22,6 +22,7 @@ Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le 
    ```
 4. Renseigner `JWT_PRIVATE_KEY` et `JWT_PUBLIC_KEY` dans l'environnement du serveur. Pour les valeurs PEM sur une seule ligne, remplacer chaque retour à la ligne par les deux caractères `\\n`. Garder la clé privée hors du dépôt et limiter strictement son accès.
 5. Configurer `CORS_ORIGINS` avec les origines exactes autorisées. Si l'interface est servie par le même domaine que l'API, aucune origine navigateur supplémentaire n'est nécessaire.
+6. Pour activer le compte Créateur, renseigner `CREATOR_ACCOUNT_ID` avec l'UUID exact de ce compte dans `accounts.id`. Cette valeur doit être récupérée depuis la base de données par l'administrateur autorisé; ne pas la deviner, ne pas utiliser le numéro de téléphone et ne jamais la publier dans GitHub. Sans cette variable, les connexions restent en formule normale et `/api/creator/dashboard` renvoie `CREATOR_NOT_CONFIGURED`. Après configuration, se déconnecter puis se reconnecter pour obtenir le plan Créateur dans la session.
 
 ## Premier démarrage sur un volume neuf
 

@@ -12,11 +12,11 @@ const eventSchema = z.object({
 }).strict();
 
 function creatorOnly(req, res, next) {
-  const creatorId = process.env.CREATOR_ACCOUNT_ID;
-  if (!creatorId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(creatorId)) {
+  const creatorId = String(process.env.CREATOR_ACCOUNT_ID || '').trim().toLowerCase();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(creatorId)) {
     return res.status(503).json({ error: 'CREATOR_NOT_CONFIGURED' });
   }
-  if (req.user.id !== creatorId) return res.status(403).json({ error: 'CREATOR_ACCESS_DENIED' });
+  if (String(req.user.id).toLowerCase() !== creatorId) return res.status(403).json({ error: 'CREATOR_ACCESS_DENIED' });
   next();
 }
 
