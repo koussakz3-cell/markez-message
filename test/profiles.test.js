@@ -86,7 +86,7 @@ test('profile changes notify the currently active profile of each other account 
 });
 
 test('photo selected on first signup is uploaded to the authenticated active profile', () => {
-  assert.match(html, /function syncProfileAvatar\\(photoData\\)/);
-  assert.match(html, /newlyRegistered&&tmpPhoto\\?syncProfileAvatar\\(tmpPhoto\\)/);
-  assert.match(html, /api\\("\\/api\\/profiles\\/"\\+encodeURIComponent\\(p\\.id\\),\\{method:"PATCH",body:\\{avatar:/);
+  assert.ok(html.includes('function syncProfileAvatar(photoData)'));
+  assert.ok(html.includes('newlyRegistered&&tmpPhoto?syncProfileAvatar(tmpPhoto)'));
+  assert.ok(html.includes('body:{avatar:{contentType:match[1],data:match[2]}}'));
 });
