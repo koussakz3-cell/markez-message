@@ -26,6 +26,12 @@ services:
         value: markez-message
       - key: JWT_AUDIENCE
         value: markez-message-app
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_VERIFY_SERVICE_SID
+        sync: false
       - key: CORS_ORIGINS
         value: ""
       - key: CREATOR_ACCOUNT_ID

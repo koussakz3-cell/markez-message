@@ -2,7 +2,7 @@
 
 ## Ce qui est préparé
 
-Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Le déploiement Render applique `schema.sql` puis les migrations versionnées via `scripts/migrate.js` (y compris les migrations 019 pour les canaux de paiement manuels et 020 pour les invitations d’appel). Le Dockerfile seul démarre le serveur sans exécuter les migrations ; sur un hébergeur qui utilise directement le Dockerfile, configurez explicitement une étape de migration avant le démarrage ou utilisez une base déjà migrée.
+Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Le déploiement Render et le démarrage Docker utilisent `scripts/start.js`, qui exécute `scripts/migrate.js` avant de lancer le serveur. Les migrations sont versionnées et vérifiées par empreinte ; si une migration échoue ou si `DATABASE_URL` manque en production, le serveur refuse de démarrer. Sur SnapDeploy, configurez une base PostgreSQL persistante et ses variables d’environnement privées avant le déploiement.
 
 ## Prérequis
 
@@ -21,7 +21,8 @@ Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le 
    openssl pkey -in jwt-private.pem -pubout -out jwt-public.pem
    ```
 4. Renseigner `JWT_PRIVATE_KEY` et `JWT_PUBLIC_KEY` dans l'environnement du serveur. Pour les valeurs PEM sur une seule ligne, remplacer chaque retour à la ligne par les deux caractères `\\n`. Garder la clé privée hors du dépôt et limiter strictement son accès.
-5. Configurer `CORS_ORIGINS` avec les origines exactes autorisées. Si l'interface est servie par le même domaine que l'API, aucune origine navigateur supplémentaire n'est nécessaire.
+5. Pour permettre les inscriptions par SMS, renseigner aussi `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` et `TWILIO_VERIFY_SERVICE_SID`. Sans ces trois variables privées, l'inscription reste volontairement bloquée avant la création du compte.
+6. Configurer `CORS_ORIGINS` avec les origines exactes autorisées. Si l'interface est servie par le même domaine que l'API, aucune origine navigateur supplémentaire n'est nécessaire.
 6. Pour activer le compte Créateur, renseigner `CREATOR_ACCOUNT_ID` avec l'UUID exact de ce compte dans `accounts.id`. Cette valeur doit être récupérée depuis la base de données par l'administrateur autorisé; ne pas la deviner, ne pas utiliser le téléphone et ne jamais la publier dans GitHub. Sans cette variable, les connexions restent en formule normale et `/api/creator/dashboard` renvoie `CREATOR_NOT_CONFIGURED`. Après configuration, se déconnecter puis se reconnecter pour obtenir le plan Créateur dans la session.
 
 ## Premier démarrage sur un volume neuf

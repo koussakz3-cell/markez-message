@@ -338,6 +338,11 @@ test('sert uniquement les fichiers publics de l’application web sans exposer l
 });
 
 
+test('le mode Internet est affiché quand le serveur répond, même avant la connexion temps réel', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(html, /function modeName\(\)\{return !netOff\(\)&&\(LIVE\|\|\(navigator\.onLine&&SERVER_STATE==="online"\)\)/);
+});
+
 test('le serveur recontrôle périodiquement PostgreSQL et arrête ce contrôle à l’extinction', () => {
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.match(server, /setInterval\(async \(\) => \{[\s\S]*?checkDatabase\(\)/);

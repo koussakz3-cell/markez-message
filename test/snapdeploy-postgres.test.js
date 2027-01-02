@@ -7,13 +7,24 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
 const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
+const database = fs.readFileSync(path.join(root, 'database.js'), 'utf8');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const profiles = fs.readFileSync(path.join(root, 'profiles.js'), 'utf8');
 
-test('SnapDeploy Docker startup runs migrations only when PostgreSQL is attached', () => {
-  assert.match(dockerfile, /DATABASE_URL/);
-  assert.match(dockerfile, /npm run migrate/);
-  assert.match(dockerfile, /exec node server\.js/);
-  assert.match(dockerfile, /mode limité/);
+test('SnapDeploy Docker startup always uses guarded production migrations', () => {
+  assert.match(dockerfile, /CMD \["node", "scripts\/start\.js"\]/);
+  assert.doesNotMatch(dockerfile, /mode limité/);
+  assert.match(server, /NODE_ENV === 'production'/);
+  assert.match(server, /refusing limited-mode production startup/);
+});
+
+test('database readiness checks both connectivity and registration-critical schema', () => {
+  for (const table of ['accounts', 'profiles', 'refresh_sessions', 'phone_verification_challenges', 'app_schema_migrations']) {
+    assert.ok(database.includes("'" + table + "'"), 'missing required table check: ' + table);
+  }
+  assert.match(database, /to_regclass/);
+  assert.match(database, /information_schema\.columns/);
+  assert.match(database, /DATABASE_SCHEMA_NOT_READY/);
 });
 
 test('migration runner records checksums and applies each schema change transactionally', () => {
@@ -25,7 +36,7 @@ test('migration runner records checksums and applies each schema change transact
   assert.match(runner, /await client\.query\('BEGIN'\)/);
   assert.match(runner, /await client\.query\('COMMIT'\)/);
   assert.match(runner, /await client\.query\('ROLLBACK'\)/);
-  assert.ok(runner.includes("'021_status_media_metadata.sql'"));
+  assert.ok(runner.includes("'025_phone_verification.sql'"));
   assert.match(runner, /stripOuterTransaction/);
 });
 
