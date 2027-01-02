@@ -8,6 +8,7 @@ const rateLimit = require('express-rate-limit');
 const healthRoutes = require('./health');
 const messageRoutes = require('./messages');
 const authRoutes = require('./auth').router;
+const phoneVerificationRoutes = require('./phone-verification');
 const conversationRoutes = require('./conversations');
 const presenceRoutes = require('./presence');
 const statusRoutes = require('./statuses');
@@ -49,6 +50,8 @@ app.use(rateLimit({
 app.use('/api/health', healthRoutes);
 const authLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false });
 const refreshLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false });
+app.use('/api/verification', rateLimit({ windowMs: 15 * 60_000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false }));
+app.use('/api/verification', phoneVerificationRoutes);
 app.use('/api/register', authLimiter);
 app.use('/api/login', authLimiter);
 app.use('/api/refresh', refreshLimiter);
