@@ -45,7 +45,9 @@ test('Premium applies a 25 percent reduction to the calculated fee, not to the t
   const free = quoteTransferFee(input);
   const premium = quoteTransferFee({ ...input, premium: true });
   assert.equal(premium.premiumDiscount, PREMIUM_DISCOUNT);
-  const rateBps = Math.round(free.baseFeeRate * 10000);\n  assert.equal(premium.feeXaf, Math.floor((input.amountXaf * rateBps * 75 + 999999) / 1000000));
+  assert.equal(free.baseFeeRate, 0.06);
+  assert.equal(free.feeXaf, 600);
+  assert.equal(premium.feeXaf, 450);
   assert.equal(premium.amountXaf, free.amountXaf);
   assert.ok(premium.feeXaf < free.feeXaf);
 });
@@ -84,4 +86,14 @@ test('Premium fee calculation avoids floating-point overcharging at exact XAF bo
   });
   assert.equal(quote.feeXaf, 450);
   assert.equal(quote.totalDebitXaf, 10450);
+});
+
+test('Premium pricing policy is visible on both Premium and Creator information screens', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /function transferFeePolicyHtml\(\)/);
+  assert.match(html, /Compte gratuit :<\/b> frais de base de 5 %/);
+  assert.match(html, /réduction de 25 % sur les frais calculés/);
+  assert.match(html, /transferFeePolicyHtml\(\)/);
 });
