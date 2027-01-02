@@ -36,4 +36,5 @@ router.get('/', requireAuth, (req, res) => {
   });
 });
 
-module.exports = { router, configuredTurnServers };
+module.exports = router;
+module.exports.configuredTurnServers = configuredTurnServers;
