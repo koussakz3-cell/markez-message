@@ -393,14 +393,14 @@ test('Socket.IO exige un JWT RS256 valide et refuse les salles sans appartenance
     process.env.JWT_ISSUER = 'markez-message-test';
     process.env.JWT_AUDIENCE = 'markez-message-app-test';
     const userId = '123e4567-e89b-42d3-a456-426614174000';
-    const token = jwt.sign({}, keys.privateKey, {
+    const token = jwt.sign({ sid: '123e4567-e89b-42d3-a456-426614174001' }, keys.privateKey, {
       algorithm: 'RS256',
       subject: userId,
       issuer: process.env.JWT_ISSUER,
       audience: process.env.JWT_AUDIENCE,
       expiresIn: '1m'
     });
-    assert.equal(verifySocketToken(token), userId);
+    assert.deepEqual(verifySocketToken(token), { userId, sessionId: '123e4567-e89b-42d3-a456-426614174001' });
     assert.throws(() => verifySocketToken('not-a-token'));
   } finally {
     if (previous.publicKey === undefined) delete process.env.JWT_PUBLIC_KEY;
