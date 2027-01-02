@@ -512,5 +512,8 @@ test('les quotas de pièces jointes appliquent 700 Mo aux comptes Premium et Cr�
 
 test('le compte Créateur affiche explicitement son accès à vie sans date d’expiration', () => {
   assert.match(html, /CRÉATEUR À VIE/);
-  assert.match(html, /Accès gratuit à vie à toutes les fonctionnalités, sans abonnement ni expiration/);\n  assert.match(html, /if\(S\.acc&&S\.acc\.plan===\"creator\"\)\{view=\"sub\";return render\(\);\}/);\n  assert.match(html, /Tous les avantages Premium sont inclus à vie/);\n  assert.match(html, /if\(!creator\)\$\(\"psub\"\)\.onclick/);
+  assert.match(html, /Accès gratuit à vie à toutes les fonctionnalités, sans abonnement ni expiration/);
+  assert.match(html, /if\(S\.acc&&S\.acc\.plan===\"creator\"\)\{view=\"sub\";return render\(\);\}/);
+  assert.match(html, /Tous les avantages Premium sont inclus à vie/);
+  assert.match(html, /if\(!creator\)\$\(\"psub\"\)\.onclick/);
 });
