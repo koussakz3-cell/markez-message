@@ -496,3 +496,19 @@ test('les indicateurs de saisie passent par Socket.IO authentifié et vérifient
   assert.match(html, /ES\.on\('typing:state'/);
   assert.doesNotMatch(html, /api\("\/api\/typing"/);
 });
+
+
+test('le diagnostic de disponibilité expose sans secret l’état PostgreSQL et JWT', () => {
+  const health = fs.readFileSync(path.join(root, 'health.js'), 'utf8');
+  assert.match(health, /authConfigured/);
+  assert.match(health, /AUTH_NOT_CONFIGURED/);
+  assert.match(health, /if \(!db\.available \|\| !authConfigured\)/);
+  assert.doesNotMatch(health, /JWT_PRIVATE_KEY.*res\.json|JWT_PUBLIC_KEY.*res\.json/);
+});
+
+test('le client transforme les réponses non JSON et les erreurs réseau en messages compréhensibles', () => {
+  assert.match(html, /error:"SERVER_UNAVAILABLE"/);
+  assert.match(html, /Réponse serveur non JSON/);
+  assert.match(html, /Le serveur ne répond pas correctement/);
+  assert.match(html, /httpStatus=r\.status/);
+});
