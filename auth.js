@@ -167,7 +167,7 @@ router.post('/register', async (req, res, next) => {
     await client.query('UPDATE accounts SET active_profile_id=$1, phone_verified_at=now() WHERE id=$2', [profile.rows[0].id, account.id]);
     await client.query('UPDATE phone_verification_challenges SET consumed_at=now() WHERE id=$1', [verifiedPhone.rows[0].id]);
     const session = await createSession(client, account.id);
-    const response = await buildSessionResponse(client, { ...account, display_name: name }, session);
+    const response = await buildSessionResponse(client, { ...account, display_name: name, phone_verified_at: new Date() }, session);
     await client.query('COMMIT');
     disconnectPreviousRealtimeSessions(req, account.id);
     res.json(response);
