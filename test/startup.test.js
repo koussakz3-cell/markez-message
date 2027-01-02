@@ -14,7 +14,7 @@ test('production startup can serve the HTTP shell in limited mode without a data
   assert.match(entry, /DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode/);
   assert.doesNotMatch(entry, /DATABASE_URL is required in production/);
   assert.match(entry, /require\('\.\.\/server'\)/);
-  assert.match(server, /database unavailable; HTTP service starts in limited mode/);
+  assert.match(server, /database connection lost or schema not ready; DB-backed features remain unavailable/);
   assert.match(server, /server\.listen\(PORT, HOST/);
   assert.doesNotMatch(server, /refusing limited-mode production startup/);
 });
