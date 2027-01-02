@@ -11,7 +11,7 @@ router.get('/', (req, res) => {
     service: 'MARKEZ MESSAGE', status: 'ok', database,
     databaseConfigured: db.configured, databaseErrorCode: db.errorCode,
     missingSchemaObjects: db.missingSchemaObjects, authConfigured, smsProviderConfigured,
-    registrationReady: db.available && authConfigured && smsProviderConfigured,
+    registrationReady: db.available && authConfigured,
     mode: database === 'connected' && authConfigured ? 'full' : 'limited',
     timestamp: new Date().toISOString()
   });
@@ -29,7 +29,7 @@ router.get('/ready', (req, res) => {
     httpService: 'ready', database: db.available ? 'connected' : 'unavailable',
     databaseConfigured: db.configured, databaseErrorCode: db.errorCode,
     missingSchemaObjects: db.missingSchemaObjects, authConfigured, smsProviderConfigured,
-    registrationReady: db.available && authConfigured && smsProviderConfigured,
+    registrationReady: db.available && authConfigured,
     authErrorCode: authConfigured ? null : 'AUTH_NOT_CONFIGURED',
     mode: fullReady ? 'full' : 'limited'
   });
