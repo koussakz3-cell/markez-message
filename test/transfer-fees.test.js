@@ -74,3 +74,14 @@ test('fee quote endpoint is authenticated and derives both countries from accoun
   assert.match(routes, /CREATOR_ACCOUNT_ID/);
   assert.doesNotMatch(routes, /req\.body\.(senderCountry|recipientCountry|feeRate)/);
 });
+
+test('Premium fee calculation avoids floating-point overcharging at exact XAF boundaries', () => {
+  const quote = quoteTransferFee({
+    amountXaf: 10000,
+    senderPhone: '+237699000000',
+    recipientPhone: '+33612345678',
+    premium: true
+  });
+  assert.equal(quote.feeXaf, 450);
+  assert.equal(quote.totalDebitXaf, 10450);
+});
