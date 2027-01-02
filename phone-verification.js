@@ -5,9 +5,9 @@ const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 
 const router = express.Router();
-const phoneSchema = z.string().regex(/^\\+[1-9][0-9]{7,14}$/);
+const phoneSchema = z.string().regex(/^\+[1-9][0-9]{7,14}$/);
 const sendSchema = z.object({ phone: phoneSchema });
-const checkSchema = z.object({ phone: phoneSchema, code: z.string().regex(/^\\d{4,10}$/) });
+const checkSchema = z.object({ phone: phoneSchema, code: z.string().regex(/^\d{4,10}$/) });
 
 function twilioConfig() {
   const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_VERIFY_SERVICE_SID } = process.env;
@@ -107,3 +107,7 @@ router.post('/check', async (req, res) => {
 });
 
 module.exports = router;
+module.exports.twilioConfig = twilioConfig;
+module.exports.twilioRequest = twilioRequest;
+module.exports.phoneSchema = phoneSchema;
+module.exports.checkSchema = checkSchema;
