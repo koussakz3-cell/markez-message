@@ -33,8 +33,8 @@ async function start() {
     const ready = await checkDatabase();
     if (ready !== lastDatabaseReady) {
       console.log(ready
-        ? 'MARKEZ MESSAGE: database connection and schema restored.'
-        : 'MARKEZ MESSAGE: database connection or schema lost.');
+        ? 'MARKEZ MESSAGE: database connection restored; schema verified.'
+        : 'MARKEZ MESSAGE: database connection lost or schema unavailable.');
       lastDatabaseReady = ready;
     }
   }, 30000);
