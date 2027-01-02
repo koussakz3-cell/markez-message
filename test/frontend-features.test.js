@@ -39,14 +39,13 @@ test('the reference drawer contains only the requested group, contact and hidden
   assert.doesNotMatch(drawer, /Communautés|Cercles/);
 });
 
-test('main navigation exposes four bottom destinations and four reference quick links', () => {
-  assert.match(html, /\["list",/);
-  assert.match(html, /\["status",/);
-  assert.match(html, /\["comm",/);
-  assert.match(html, /\["calls",/);
+test('main navigation is a single bottom bar with four destinations and no duplicate quick links', () => {
   assert.match(html, /function referenceQuickNav\(active\)/);
+  assert.match(html, /function bindReferenceQuickNav\(\)/);
   for (const label of ['Discussions','Statuts','Communautés','Appels']) assert.ok(html.includes(label));
-  assert.doesNotMatch(html.slice(html.indexOf('function referenceQuickNav(active)'),html.indexOf('function bindReferenceQuickNav')),/Chaînes/);
+  const shell = html.slice(html.indexOf('function shell('), html.indexOf('function mainMenu('));
+  assert.match(shell, /referenceQuickNav\(tab\)/);
+  assert.doesNotMatch(shell, /referenceQuickNav\(tab\)[\s\S]*referenceQuickNav\(tab\)/);
   assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
 });
 
