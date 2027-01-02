@@ -21,6 +21,7 @@ const messageSchema = z.object({
 
 const MAX_ATTACHMENT_BYTES = 3000000;
 const FREE_ATTACHMENT_QUOTA_BYTES = 250 * 1024 * 1024;
+const PREMIUM_ATTACHMENT_QUOTA_BYTES = 700 * 1024 * 1024;
 const SAFE_INLINE_TYPES = new Set([
   'image/jpeg', 'image/png', 'image/webp', 'image/gif',
   'audio/webm', 'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/wav',
@@ -117,10 +118,21 @@ router.post('/', requireAuth, async (req, res, next) => {
           'SELECT COALESCE(SUM(attachment_size), 0)::bigint AS used FROM messages WHERE sender_user_id = $1 AND attachment_data IS NOT NULL AND deleted_at IS NULL',
           [req.user.id]
         );
-        if (Number(usage.rows[0].used) + attachmentSize > FREE_ATTACHMENT_QUOTA_BYTES) {
+        const entitlement = await client.query(
+          'SELECT premium_until FROM accounts WHERE id = $1',
+          [req.user.id]
+        );
+        const premiumUntil = entitlement.rows[0] && entitlement.rows[0].premium_until;
+        const creatorAccess = Boolean(process.env.CREATOR_ACCOUNT_ID &&
+          req.user.id === process.env.CREATOR_ACCOUNT_ID);
+        const premiumAccess = Boolean(premiumUntil && new Date(premiumUntil) > new Date());
+        const maxQuota = creatorAccess || premiumAccess
+          ? PREMIUM_ATTACHMENT_QUOTA_BYTES
+          : FREE_ATTACHMENT_QUOTA_BYTES;
+        if (Number(usage.rows[0].used) + attachmentSize > maxQuota) {
           await client.query('ROLLBACK');
           transactionOpen = false;
-          return res.status(413).json({ error: 'ATTACHMENT_QUOTA_EXCEEDED', maxBytes: FREE_ATTACHMENT_QUOTA_BYTES });
+          return res.status(413).json({ error: 'ATTACHMENT_QUOTA_EXCEEDED', maxBytes: maxQuota });
         }
       }
       const inserted = await client.query(
