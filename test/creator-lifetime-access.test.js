@@ -7,7 +7,8 @@ const root=path.join(__dirname,'..');
 
 test('Creator account receives a server-derived lifetime plan with no expiry',()=>{
  const auth=fs.readFileSync(path.join(root,'auth.js'),'utf8');
- assert.ok(auth.includes("account.id === process.env.CREATOR_ACCOUNT_ID"));
+ assert.ok(auth.includes("String(process.env.CREATOR_ACCOUNT_ID || '').trim().toLowerCase()"));
+ assert.ok(auth.includes('String(account.id).toLowerCase() === creatorId'));
  assert.ok(auth.includes("plan: creatorAccess ? 'creator'"));
  assert.ok(auth.includes('creator: creatorAccess'));
  assert.ok(auth.includes('until: creatorAccess ? null'));
