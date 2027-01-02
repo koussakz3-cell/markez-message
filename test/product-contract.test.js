@@ -507,7 +507,7 @@ test('les quotas de pièces jointes appliquent 700 Mo aux comptes Premium et Cr�
   assert.match(messages, /req\.user\.id === process\.env\.CREATOR_ACCOUNT_ID/);
   assert.match(messages, /premium_until/);
   assert.match(messages, /creatorAccess \|\| premiumAccess/);
-  assert.match(messages, /maxBytes: maxQuota/);
+  assert.match(messages, /maxBytes: attachmentQuotaBytes/);
 });
 
 test('le compte Créateur affiche explicitement son accès à vie sans date d’expiration', () => {
