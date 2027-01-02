@@ -1160,7 +1160,7 @@ function renderChannels(a){
     $("channelBack").onclick=function(){channelFocus=null;renderChannels(a);};
     api("/api/channels/"+encodeURIComponent(channelFocus)+"/posts").then(function(j){
       var e=$("channelDetail");if(!e)return;if(!j._ok)return e.textContent=apiMessage(j.error);
-      var c=j.channel,owner=c.owner_id===S.acc.id;
+      var c=j.channel,owner=!!c.mine;
       e.innerHTML='<h3>▤ '+esc(c.name)+'</h3><p>'+esc(c.description||"")+'</p><div class="pv">Publications de la chaîne</div>'+((j.list||[]).map(function(p){return '<div class="row"><div class="mid">'+esc(p.body)+'<div class="pv">'+ago(p.created_at)+'</div></div></div>';}).join("")||'<p class="empty">Aucune publication pour le moment.</p>')+(owner?'<textarea id="channelPostText" rows="3" placeholder="Écrire une publication…"></textarea><button class="btn" id="channelPublish">Publier</button>':'');
       if(owner)$("channelPublish").onclick=function(){var text=$("channelPostText").value.trim();if(!text)return toast("Écris une publication.");api("/api/channels/"+encodeURIComponent(channelFocus)+"/posts",{body:{text:text}}).then(function(x){if(!x._ok)return toast(apiMessage(x.error));renderChannels(a);}).catch(function(){toast("Serveur injoignable.");});};
     }).catch(function(){var e=$("channelDetail");if(e)e.textContent="Impossible de charger cette chaîne.";});
