@@ -72,8 +72,8 @@ router.get('/channels/:id/posts', requireAuth, async (req, res, next) => {
   if (!ready(res)) return;
   try {
     const channel = await pool.query(
-      'SELECT id,name,description,owner_id FROM channels WHERE id=$1 AND deleted_at IS NULL',
-      [parsed.data]
+      'SELECT id,name,description,owner_id,(owner_id=$2) AS mine FROM channels WHERE id=$1 AND deleted_at IS NULL',
+      [parsed.data, req.user.id]
     );
     if (!channel.rowCount) return res.status(404).json({ _ok: false, error: 'CHANNEL_NOT_FOUND' });
     const posts = await pool.query(
