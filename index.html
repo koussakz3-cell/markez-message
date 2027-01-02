@@ -608,6 +608,7 @@ function notify(t,b){if(S.cfg&&S.cfg.notif===false)return;toast(t+" : "+b);pushN
 function contact(id){return S.contacts.find(function(c){return c.id===id;});}
 function lastMsg(id){var m=S.msgs[id]||[];return m[m.length-1];}
 function readPhoto(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=160,cv=document.createElement("canvas");cv.width=cv.height=s;var m=Math.min(im.width,im.height);cv.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,s,s);cb(cv.toDataURL("image/jpeg",.75));};im.src=r.result;};r.readAsDataURL(f);}
+function syncProfileAvatar(photoData){if(!photoData||!S.acc)return Promise.resolve(true);var match=/^data:(image\\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(photoData));if(!match)return Promise.resolve(false);return api("/api/profiles").then(function(j){if(!j._ok||!Array.isArray(j.profiles))return false;var p=j.profiles.find(function(x){return String(x.id)===String(j.activeProfileId);})||j.profiles[0];if(!p)return false;return api("/api/profiles/"+encodeURIComponent(p.id),{method:"PATCH",body:{avatar:{contentType:match[1],data:match[2]}}}).then(function(r){return Boolean(r._ok);});}).catch(function(){return false;});}
 
 /* Éléments communs */
 var LOGO='<div class="logo"><div class="logo-icon"><svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE"><rect x="4" y="5" width="22" height="16" rx="4" fill="#06152f"/><path d="M8 20l-3 5 8-5z" fill="#06152f"/><path d="M9.5 17V9l5.5 5 5.5-5v8" stroke="#00d8f4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="18" width="19" height="14" rx="4" fill="#00d8f4" stroke="#06152f" stroke-width="2"/><path d="M32 31l2.5 4.5-7-4.5z" fill="#06152f"/><circle cx="22" cy="25" r="1.6" fill="#06152f"/><circle cx="26.5" cy="25" r="1.6" fill="#06152f"/><circle cx="31" cy="25" r="1.6" fill="#06152f"/></svg></div><div><h1>MARKEZ MESSAGE</h1><p>MESSAGE • CONNECT • SHARE</p></div></div>';
@@ -760,14 +761,20 @@ function renderProfile(a,first){
     if(!okPhone(ph))return toast("Numéro invalide : choisis le pays puis saisis ton numéro.");
     if(pw.length<8)return toast("Mot de passe : 8 caractères minimum");
     var button=$("okc");if(button.disabled)return;button.disabled=true;button.textContent="Création du compte…";
+    var newlyRegistered=false;
     api("/api/register",{body:{phone:ph,name:n,password:pw}}).then(function(j){
       if(!j._ok&&j.error==="ACCOUNT_ALREADY_EXISTS")return api("/api/login",{body:{phone:ph,password:pw}});
+      if(j._ok)newlyRegistered=true;
       return j;
     }).then(function(j){
       if(!j._ok)return toast(apiMessage(j.error));
       if(!j.token||!j.refreshToken)return toast("Réponse serveur incomplète. Réessaie.");
       S.profile={name:n,user:u,photo:tmpPhoto};refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;
-      S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="list";render();toast("Compte prêt : "+j.phone);
+      S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();
+      return (newlyRegistered&&tmpPhoto?syncProfileAvatar(tmpPhoto):Promise.resolve(true)).then(function(photoSaved){
+        startLive();view="list";render();
+        toast(!newlyRegistered?"Compte prêt : "+j.phone:(photoSaved?"Compte créé avec photo de profil : "+j.phone:"Compte créé, mais la photo n’a pas été synchronisée. Réessaie depuis Mon compte."));
+      });
     }).catch(function(error){toast(error&&error.message?error.message:"Inscription impossible. Vérifie la connexion puis réessaie.");})
       .finally(function(){if(button.isConnected){button.disabled=false;button.textContent="Créer mon compte et commencer (mode Internet)";}});
   };
