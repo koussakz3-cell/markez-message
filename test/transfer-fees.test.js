@@ -45,7 +45,7 @@ test('Premium applies a 25 percent reduction to the calculated fee, not to the t
   const free = quoteTransferFee(input);
   const premium = quoteTransferFee({ ...input, premium: true });
   assert.equal(premium.premiumDiscount, PREMIUM_DISCOUNT);
-  assert.equal(premium.feeXaf, Math.ceil(input.amountXaf * free.baseFeeRate * (1 - PREMIUM_DISCOUNT)));
+  const rateBps = Math.round(free.baseFeeRate * 10000);\n  assert.equal(premium.feeXaf, Math.floor((input.amountXaf * rateBps * 75 + 999999) / 1000000));
   assert.equal(premium.amountXaf, free.amountXaf);
   assert.ok(premium.feeXaf < free.feeXaf);
 });
