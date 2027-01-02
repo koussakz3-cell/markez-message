@@ -94,11 +94,13 @@ router.post('/check', async (req, res) => {
     if (result.status !== 'approved') {
       return res.status(400).json({ error: 'INVALID_VERIFICATION_CODE' });
     }
-    await pool.query(
+    const updated = await pool.query(
       `UPDATE phone_verification_challenges SET verified_at=now()
-       WHERE id=$1 AND verified_at IS NULL AND consumed_at IS NULL`,
+       WHERE id=$1 AND verified_at IS NULL AND consumed_at IS NULL AND expires_at > now()
+       RETURNING id`,
       [pending.rows[0].id]
     );
+    if (!updated.rowCount) return res.status(400).json({ error: 'INVALID_VERIFICATION_CODE' });
     return res.json({ ok: true, verified: true });
   } catch (error) {
     console.error('SMS verification check failed:', error.providerStatus || error.message);
