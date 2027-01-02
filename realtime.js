@@ -55,7 +55,8 @@ function verifySocketToken(token) {
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.sub)) {
     throw new Error('INVALID_TOKEN');
   }
-  return payload.sub;
+  if (typeof payload.sid !== 'string') throw new Error('INVALID_TOKEN');
+  return { userId: payload.sub, sessionId: payload.sid };
 }
 
 function attachRealtime(httpServer) {
@@ -70,8 +71,22 @@ function attachRealtime(httpServer) {
   // Tokens are sent in Socket.IO auth data, never in the URL query string.
   io.use((socket, next) => {
     try {
-      socket.data.userId = verifySocketToken(socket.handshake.auth && socket.handshake.auth.token);
-      next();
+      const identity = verifySocketToken(socket.handshake.auth && socket.handshake.auth.token);
+      if (!identity.sessionId || !isDatabaseAvailable()) throw new Error('SESSION_CHECK_UNAVAILABLE');
+      pool.query(
+        'SELECT 1 FROM refresh_sessions WHERE id=$1 AND account_id=$2 AND revoked_at IS NULL AND expires_at>now()',
+        [identity.sessionId, identity.userId]
+      ).then(active => {
+        if (!active.rowCount) throw new Error('SESSION_REVOKED');
+        socket.data.userId = identity.userId;
+        socket.data.sessionId = identity.sessionId;
+        next();
+      }).catch(() => {
+        const error = new Error('SESSION_REVOKED');
+        error.data = { code: 'SESSION_REVOKED' };
+        next(error);
+      });
+      return;
     } catch {
       const error = new Error('AUTH_REQUIRED');
       error.data = { code: 'INVALID_OR_MISSING_TOKEN' };
