@@ -23,8 +23,8 @@ function start() {
       const ready = await checkDatabase();
       if (ready !== lastDatabaseReady) {
         console.log(ready
-          ? 'MARKEZ MESSAGE: PostgreSQL connected and required schema verified.'
-          : 'MARKEZ MESSAGE: database unavailable or schema not ready; DB-backed features remain unavailable.');
+          ? 'MARKEZ MESSAGE: database connection restored; PostgreSQL connected and required schema verified.'
+          : 'MARKEZ MESSAGE: database connection lost or schema not ready; DB-backed features remain unavailable.');
         lastDatabaseReady = ready;
       }
     } catch (error) {
