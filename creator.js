@@ -76,7 +76,7 @@ router.get('/dashboard', requireAuth, creatorOnly, async (req, res) => {
       conversionRate: attempts ? Number((approved / attempts * 100).toFixed(2)) : 0,
       revenue: { available: false, amountXaf: null, note: 'Les commissions du Créateur doivent provenir du grand livre de commissions vérifié; aucun montant de transfert utilisateur ni paiement brut n’est comptabilisé ici.' },
       payouts: { available: false, note: 'Retraits désactivés tant qu’un prestataire de paiement et ses webhooks ne sont pas intégrés et vérifiés.' },
-      sessionPolicy: 'Un seul appareil Créateur doit être activé lors de la configuration sécurisée; cette politique n’est pas encore activée automatiquement.'
+      sessionPolicy: 'Un seul appareil actif : chaque nouvelle connexion révoque la session précédente côté serveur.'
     });
   } catch (error) {
     if (error.code === '42P01' || error.code === '42703') return res.status(503).json({ error: 'CREATOR_ANALYTICS_NOT_MIGRATED' });

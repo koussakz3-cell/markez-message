@@ -15,6 +15,11 @@ test('every account login serializes on the account row and revokes all prior se
   assert.ok(!auth.includes('if (creatorId && accountId === creatorId)'));
 });
 
+test('Creator dashboard accurately describes the enforced single-active-session policy', () => {
+  const creator = fs.readFileSync(path.join(__dirname, '..', 'creator.js'), 'utf8');
+  assert.ok(creator.includes("sessionPolicy: 'Un seul appareil actif : chaque nouvelle connexion révoque la session précédente côté serveur.'"));
+});
+
 test('access tokens carry their refresh-session id', () => {
   assert.ok(auth.includes('function issueAccessToken(accountId, sessionId)'));
   assert.ok(auth.includes('jwt.sign({ sid: sessionId }'));
