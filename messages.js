@@ -60,8 +60,12 @@ router.post('/', requireAuth, async (req, res, next) => {
     await client.query('BEGIN');
     transactionOpen = true;
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [req.user.id]);
-    const active = await client.query('SELECT active_profile_id FROM accounts WHERE id=$1 FOR SHARE', [req.user.id]);
+    const active = await client.query('SELECT active_profile_id, premium_until FROM accounts WHERE id=$1 FOR SHARE', [req.user.id]);
     const activeProfileId = active.rows[0] && active.rows[0].active_profile_id;
+    const creatorAccess = Boolean(process.env.CREATOR_ACCOUNT_ID && req.user.id === process.env.CREATOR_ACCOUNT_ID);
+    const premiumUntil = active.rows[0] && active.rows[0].premium_until;
+    const premiumAccess = Boolean(premiumUntil && new Date(premiumUntil) > new Date());
+    const attachmentQuotaBytes = creatorAccess || premiumAccess ? 700 * 1024 * 1024 : FREE_ATTACHMENT_QUOTA_BYTES;
     if (!activeProfileId) {
       await client.query('ROLLBACK'); transactionOpen = false;
       return res.status(409).json({ error: 'ACTIVE_PROFILE_REQUIRED' });
@@ -117,10 +121,10 @@ router.post('/', requireAuth, async (req, res, next) => {
           'SELECT COALESCE(SUM(attachment_size), 0)::bigint AS used FROM messages WHERE sender_user_id = $1 AND attachment_data IS NOT NULL AND deleted_at IS NULL',
           [req.user.id]
         );
-        if (Number(usage.rows[0].used) + attachmentSize > FREE_ATTACHMENT_QUOTA_BYTES) {
+        if (Number(usage.rows[0].used) + attachmentSize > attachmentQuotaBytes) {
           await client.query('ROLLBACK');
           transactionOpen = false;
-          return res.status(413).json({ error: 'ATTACHMENT_QUOTA_EXCEEDED', maxBytes: FREE_ATTACHMENT_QUOTA_BYTES });
+          return res.status(413).json({ error: 'ATTACHMENT_QUOTA_EXCEEDED', maxBytes: attachmentQuotaBytes });
         }
       }
       const inserted = await client.query(
