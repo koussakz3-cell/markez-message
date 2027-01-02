@@ -18,6 +18,7 @@ test('Creator lifetime access unlocks the same client feature gates as Premium',
  assert.ok(html.includes('function hasPremiumAccess(){return Boolean(S.acc&&(S.acc.plan==="premium"||S.acc.plan==="creator"||S.acc.creator===true));}'));
  assert.ok(html.includes('function limitBytes(){return(hasPremiumAccess()?700:250)*1048576;}'));
  assert.ok(html.includes('CRÉATEUR (À VIE)'));
- assert.ok(html.includes('function renderSub(a){var p=hasPremiumAccess();'));
+ assert.ok(html.includes('Tous les avantages Premium sont inclus à vie'));
+ assert.ok(html.includes('function renderSub(a){var p=hasPremiumAccess(),creator=Boolean(S.acc&&S.acc.plan==="creator")'));
  assert.ok(html.includes('function renderSettings(a){var prem=hasPremiumAccess();'));
 });
