@@ -830,7 +830,8 @@ function renderAcct(a){
   function go(k){var ph=normPhone($("aph").value);if(!okPhone(ph))return toast("Numéro invalide");api("/api/"+k,{body:{phone:ph,password:$("apw").value,name:$("anm").value}}).then(function(j){if(!j._ok)return toast(apiMessage(j.error));refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="settings";render();toast("Connecté : "+j.phone);}).catch(function(){toast("Serveur injoignable : ouvrez l’application depuis l’adresse du serveur.");});}
   $("rg").onclick=function(){go("register");};$("li").onclick=function(){go("login");};
 }
-function limitBytes(){return((S.acc&&S.acc.plan==="premium")?700:250)*1048576;}
+function hasPremiumAccess(){return Boolean(S.acc&&(S.acc.plan==="premium"||S.acc.plan==="creator"||S.acc.creator===true));}
+function limitBytes(){return(hasPremiumAccess()?700:250)*1048576;}
 function usedBytes(){var n=0;try{n=JSON.stringify(S).length;}catch(e){}Object.keys(S.msgs).forEach(function(k){S.msgs[k].forEach(function(m){if(m.att)n+=m.att.size;});});return n;}
 function idb(){return new Promise(function(ok,ko){var r=indexedDB.open("markez",1);r.onupgradeneeded=function(){r.result.createObjectStore("f");};r.onsuccess=function(){ok(r.result);};r.onerror=function(){ko();};});}
 function idbPut(k,b){return idb().then(function(d){return new Promise(function(ok,ko){var t=d.transaction("f","readwrite");t.objectStore("f").put(b,k);t.oncomplete=ok;t.onerror=ko;});});}
@@ -872,7 +873,7 @@ function buildDr(){
     ["info","À propos","about"],
     ["logout","Se déconnecter","logout"]
   ];
-  var plan=S.acc&&S.acc.plan==="premium"?"PREMIUM":"GRATUIT",profile=S.profile||{name:"MARKEZ"};
+  var plan=S.acc&&S.acc.plan==="creator"?"CRÉATEUR (À VIE)":(hasPremiumAccess()?"PREMIUM":"GRATUIT"),profile=S.profile||{name:"MARKEZ"};
   var hero='<div class="drawer-profile"><div class="drawer-avatar">'+avatar(profile,"s")+'</div><div class="drawer-profile-copy"><strong>'+esc(profile.name||"MARKEZ")+'</strong><span><i></i> '+(S.acc&&sessionOk()?"En ligne":"Connecté")+'</span></div><span class="drawer-chevron">⌄</span></div>';
   var premium='<div class="it drawer-premium" data-v="premium"><span><svg class="drawer-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 5 4 4-8 4 8 5-4-2 12H5z"/></svg></span><span><b>BitChat Premium</b><small>Profitez de plus d’avantages</small></span><strong>›</strong></div>';
   var groups='<div class="drawer-section">'+go.slice(0,4).map(function(x){return'<div class="it" data-v="'+x[2]+'">'+referenceDrawerIcon(x[0])+'<span>'+x[1]+"</span></div>";}).join("")+'</div><div class="dr-divider"></div><div class="drawer-section">'+go.slice(4,8).map(function(x){return'<div class="it" data-v="'+x[2]+'">'+referenceDrawerIcon(x[0])+'<span>'+x[1]+"</span>"+(x[2]==="acct"?'<small class="profile-limit" id="drawerProfileCount">(…)</small>':"")+'</div>';}).join("")+'</div>';
@@ -1166,14 +1167,14 @@ function loadPay(){var e=$("pmine");if(!e||!S.acc||!sessionOk())return;api("/api
 function renderPay(a){shell(a,"S’ABONNER",'<div class="form"><div class="opt"><h3>◇ Premium</h3><p>Mensuel : 3 000 FCFA</p><p>Annuel : 32 400 FCFA — 10 % de réduction (3 600 FCFA économisés)</p><div id="pinfo">…</div></div><div class="opt"><h3>Choisir l’abonnement</h3><label for="pperiod">Durée</label><select id="pperiod"><option value="monthly">Mensuel · 3 000 FCFA</option><option value="annual">Annuel · 32 400 FCFA (−10 %)</option></select><label>Moyen de paiement</label><select id="pmt">'+opts([["orange","Orange Money"],["momo","MTN MoMo"],["visa","Visa"],["mastercard","Mastercard"],["amex","American Express"],["paypal","PayPal"]])+'</select><label>Référence de transaction (parcours manuel temporaire)</label><input type="text" id="pref" maxlength="40"><button class="btn" id="psd" style="margin-top:8px">Envoyer ma demande</button><small>Les paiements automatiques seront activés après configuration et validation du prestataire. Ne saisis jamais ton numéro de carte, ton code secret ou ton mot de passe ici.</small></div><div id="pmine"></div><button class="btn g" id="pup">Actualiser mon statut</button></div>',"settings");
   api("/api/pay/info").then(function(j){if($("pinfo"))$("pinfo").textContent=j.info||"Les paiements automatiques seront disponibles après configuration du prestataire.";}).catch(function(){});
   $("psd").onclick=function(){if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord (Réglages)");api("/api/pay/request",{body:{method:$("pmt").value,ref:$("pref").value,period:$("pperiod").value}}).then(function(j){if(!j._ok)return toast(apiMessage(j.error));$("pref").value="";toast("Demande enregistrée, activation après vérification");loadPay();}).catch(function(){toast("Serveur injoignable");});};
-  $("pup").onclick=function(){refreshSession();loadPay();setTimeout(function(){toast(S.acc&&S.acc.plan==="premium"?"Premium actif":"Pas encore activé");},1200);};
+  $("pup").onclick=function(){refreshSession();loadPay();setTimeout(function(){toast(hasPremiumAccess()?"Accès Créateur/Premium actif":"Pas encore activé");},1200);};
   loadPay();}
 function cmpHtml(){return'<table class="cmp"><tr><th></th><th>Gratuit</th><th>Premium</th></tr><tr><td>Prix</td><td>0</td><td>3000 FCFA/mois</td></tr><tr><td>Stockage</td><td>250 Mo</td><td>700 Mo</td></tr><tr><td>Messages vocaux</td><td>3 minutes maximum</td><td>5 minutes maximum</td></tr><tr><td>Publicités</td><td>Oui</td><td>Non</td></tr></table>';}
 function storCard(){var n=usedBytes(),lim=limitBytes(),p=Math.max(1,Math.min(100,n/lim*100));var t=n<1048576?(n/1024).toFixed(1)+" Ko":(n/1048576).toFixed(2)+" Mo";return'<div class="opt"><h3>▣ Stockage : '+t+' sur '+(lim/1048576)+' Mo</h3><div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="height:8px;width:'+p+'%;background:var(--green)"></div></div><p style="margin-top:8px">Messages, photos et fichiers conservés sur ce téléphone. Limite : 250 Mo en gratuit, 700 Mo en Premium. Sur le téléphone, cette limite peut être contournée ; sur le serveur, elle est imposée par le serveur.</p></div>';}
 function renderPremium(a){trackCreatorEvent("premium_view");var f=["Stockage de 700 Mo au lieu de 250 Mo","Messages vocaux jusqu’à 5 minutes au lieu de 3","Sans publicité","Sauvegarde cloud plus grande","Fichiers partagés plus volumineux","Personnalisation avancée"];
   shell(a,"PREMIUM",'<div class="form"><div class="opt"><h3>◇ Premium : 3000 FCFA par mois</h3>'+cmpHtml()+'</div><div class="opt"><h3>Ce que Premium apporte</h3>'+f.map(function(x){return"• "+x;}).join("<br>")+'</div><button class="btn" id="psub">S’abonner</button></div>',"settings");
   $("psub").onclick=function(){trackCreatorEvent("subscription_attempt");view="pay";render();};}
-function renderSub(a){var p=S.acc&&S.acc.plan==="premium";var expiry=p&&S.acc.until?new Date(S.acc.until).toLocaleDateString("fr-FR"):"";
+function renderSub(a){var p=hasPremiumAccess();var expiry=p&&S.acc.until?new Date(S.acc.until).toLocaleDateString("fr-FR"):"";
   shell(a,"MON ABONNEMENT",'<div class="form"><div class="opt"><h3>Version : '+(p?"PREMIUM":"GRATUIT")+'</h3>'+(p?"Actif jusqu’au "+expiry+".":"Aucun abonnement actif.")+(p&&S.acc.until?'<p class="pv">Date d’expiration : '+expiry+'</p>':"")+'</div><button class="btn" id="psub">'+(p?"Prolonger mon abonnement":"S’abonner")+'</button></div>',"settings");
   $("psub").onclick=function(){view="pay";render();};}
 function renderCreator(a){
@@ -1213,7 +1214,7 @@ function openSelfChat(){
       .catch(function(){openForProfile(null);});
   } else openForProfile(null);
 }
-function renderSettings(a){var prem=S.acc&&S.acc.plan==="premium";
+function renderSettings(a){var prem=hasPremiumAccess();
   var body='<div class="form"><div class="opt"><h3>◉ '+modeName()+' · '+(prem?"PREMIUM":"GRATUIT")+'</h3>'+(S.acc?"Compte : "+esc(S.acc.phone):"Aucun compte connecté.")+'<br><button class="btn g" id="va" style="margin-top:8px">'+(S.acc?"Mon compte":"Se connecter / S’inscrire")+'</button><button class="btn" id="vp" style="margin-top:8px">◇ Premium</button><button class="btn g" id="vs" style="margin-top:8px">Mon abonnement</button><button class="btn g" id="vpf" style="margin-top:8px">♙ Mon profil</button></div>'+
   cfgCard()+notifCard()+privCard()+trCard()+bkCard()+pwaCard()+'<button class="btn g" id="selfChat" type="button">✉ Messages à moi-même</button>'+
    '</div></div>';
