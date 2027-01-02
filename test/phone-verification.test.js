@@ -79,6 +79,7 @@ test('l’écran de création demande le code SMS avant la création du compte',
   assert.ok(html.includes('/api/verification/send'));
   assert.ok(html.includes('/api/verification/check'));
   assert.ok(html.indexOf('/api/verification/check') < html.indexOf('/api/register'));
+  assert.ok(html.includes('if(!/^\\d{4,10}$/.test(code))'), 'the SMS code input must accept numeric codes');
 });
 
 
