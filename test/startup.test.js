@@ -4,14 +4,19 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('production startup refuses to launch in limited mode without a database URL', () => {
-  const entry = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'start.js'), 'utf8');
+test('production startup can serve the HTTP shell in limited mode without a database URL', () => {
+  const root = path.join(__dirname, '..');
+  const entry = fs.readFileSync(path.join(root, 'scripts', 'start.js'), 'utf8');
+  const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.match(entry, /if \(process\.env\.DATABASE_URL\)/);
   assert.match(entry, /migrate\.js/);
   assert.match(entry, /migration\.status !== 0/);
-  assert.match(entry, /DATABASE_URL is required in production/);
-  assert.match(entry, /limited development mode/);
+  assert.match(entry, /DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode/);
+  assert.doesNotMatch(entry, /DATABASE_URL is required in production/);
   assert.match(entry, /require\('\.\.\/server'\)/);
+  assert.match(server, /database unavailable; HTTP service starts in limited mode/);
+  assert.match(server, /server\.listen\(PORT, HOST/);
+  assert.doesNotMatch(server, /refusing limited-mode production startup/);
 });
 
 test('Docker and managed deployment both use the guarded startup entry point', () => {
@@ -23,9 +28,11 @@ test('Docker and managed deployment both use the guarded startup entry point', (
   assert.doesNotMatch(dockerfile, /exec node server\.js/);
 });
 
-test('production server refuses to serve registration in limited mode', () => {
-  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-  assert.match(server, /NODE_ENV === 'production'/);
-  assert.match(server, /if \(!databaseReady/);
-  assert.match(server, /refusing limited-mode production startup/);
+test('health endpoint reports degraded mode without misreporting the HTTP process as down', () => {
+  const health = fs.readFileSync(path.join(__dirname, '..', 'health.js'), 'utf8');
+  assert.match(health, /router\.get\('\/ready'/);
+  assert.match(health, /res\.status\(200\)\.json/);
+  assert.match(health, /status: fullReady \? 'ready' : 'degraded'/);
+  assert.match(health, /httpService: 'ready'/);
+  assert.match(health, /registrationReady: db\.available && authConfigured && smsProviderConfigured/);
 });
