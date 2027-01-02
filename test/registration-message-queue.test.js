@@ -40,3 +40,13 @@ test('each message can only be submitted once at a time and returns to retryable
   assert.match(html, /m\._sending=true/);
   assert.match(html, /finally\(function\(\)\{m\._sending=false;\}\)/);
 });
+
+test('registration shows a country flag and calling code selector in both registration forms', () => {
+  assert.match(html, /function countrySelectMarkup\(\)/);
+  assert.match(html, /🇨🇲 Cameroun \(\+237\)/);
+  assert.match(html, /🇫🇷 France \(\+33\)/);
+  assert.match(html, /🇺🇸 États-Unis \(\+1\)/);
+  assert.match(html, /selectedRegistrationPhone\(\)/);
+  assert.match(html, /countrySelectMarkup\(\)/);
+  assert.match(html, /autocomplete="tel-national"/);
+});
