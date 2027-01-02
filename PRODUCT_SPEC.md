@@ -159,3 +159,14 @@ Ce cahier des charges est une référence consolidée, pas une déclaration que 
 - **À construire**
 
 Toute fonction non testée en production reste non vérifiée.
+
+
+## 14. Frais des transferts entre utilisateurs
+
+- Le barème s'applique de la même façon à tous les comptes gratuits, avec un taux de base de 5 %.
+- Le taux augmente de 0,25 point de pourcentage par tranche complète de 1 000 km entre les pays des deux comptes, calculée à partir de leurs indicatifs téléphoniques vérifiés et des centroïdes nationaux.
+- Le taux gratuit est plafonné à 8 %. Le taux et le montant exact des frais sont calculés côté serveur.
+- Les comptes Premium et Créateur bénéficient d'une réduction de 25 % sur les frais calculés. Cette réduction ne diminue jamais le montant destiné au destinataire.
+- Avant toute confirmation de transfert, l'expéditeur doit voir le montant envoyé, les frais, la réduction éventuelle et le total débité.
+- Les pays dont l'indicatif téléphonique ne permet pas d'identifier un pays sans ambiguïté doivent être refusés plutôt que tarifés au hasard.
+- Le devis des frais n'est pas un transfert de fonds : ne pas annoncer l'envoi ou le règlement entre utilisateurs comme disponible tant que l'exécution, la conservation sécurisée des fonds, les contrôles et le prestataire de paiement ne sont pas intégrés et testés.
