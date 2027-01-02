@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
+const { quoteTransferFee } = require('./transfer-fees');
 const { notifyAccount } = require('./push');
 
 const requestSchema = z.object({
@@ -34,6 +35,46 @@ function notifyPayment(accountId, status) {
   return notifyAccount(accountId, 'MARKEZ MESSAGE · Paiement', messages[status] || 'Le statut de ton paiement a changé.', 'markez-payment-' + status, 300)
     .catch(error => { console.error('Payment notification failed:', error.message); });
 }
+
+const transferFeeQuoteSchema = z.object({
+  recipientAccountId: z.string().uuid(),
+  amountXaf: z.number().int().min(1).max(100000000)
+}).strict();
+
+router.post('/transfer-fee/quote', requireAuth, async (req, res, next) => {
+  const parsed = transferFeeQuoteSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ _ok: false, error: 'INVALID_TRANSFER_FEE_REQUEST' });
+  if (parsed.data.recipientAccountId === req.user.id) {
+    return res.status(400).json({ _ok: false, error: 'TRANSFER_TO_SELF_NOT_ALLOWED' });
+  }
+  if (unavailable(res)) return;
+  try {
+    const result = await pool.query(
+      'SELECT id, phone_e164, premium_until FROM accounts WHERE id = ANY($1::uuid[]) AND status=$2',
+      [[req.user.id, parsed.data.recipientAccountId], 'active']
+    );
+    const sender = result.rows.find(account => account.id === req.user.id);
+    const recipient = result.rows.find(account => account.id === parsed.data.recipientAccountId);
+    if (!sender || !recipient) {
+      return res.status(404).json({ _ok: false, error: 'TRANSFER_ACCOUNT_NOT_FOUND' });
+    }
+    const creatorId = String(process.env.CREATOR_ACCOUNT_ID || '').trim().toLowerCase();
+    const isCreator = Boolean(creatorId && String(sender.id).toLowerCase() === creatorId);
+    const hasPremium = Boolean(sender.premium_until && new Date(sender.premium_until) > new Date());
+    const quote = quoteTransferFee({
+      amountXaf: parsed.data.amountXaf,
+      senderPhone: sender.phone_e164,
+      recipientPhone: recipient.phone_e164,
+      premium: isCreator || hasPremium
+    });
+    return res.json({ _ok: true, quote });
+  } catch (error) {
+    if (['INVALID_PHONE', 'COUNTRY_NOT_SUPPORTED', 'COUNTRY_PREFIX_AMBIGUOUS', 'INVALID_TRANSFER_AMOUNT'].includes(error.code)) {
+      return res.status(422).json({ _ok: false, error: error.code });
+    }
+    return next(error);
+  }
+});
 
 router.get('/info', requireAuth, (req, res) => {
   const info = process.env.PAYMENT_INSTRUCTIONS || '';
