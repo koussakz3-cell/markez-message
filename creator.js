@@ -24,9 +24,11 @@ router.post('/event', async (req, res) => {
   const parsed = eventSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'INVALID_ANALYTICS_EVENT' });
   if (!isDatabaseAvailable()) return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
+  const analyticsSecret = process.env.ANALYTICS_HASH_SECRET;
+  if (!analyticsSecret || analyticsSecret.length < 32) return res.status(503).json({ error: 'ANALYTICS_NOT_CONFIGURED' });
   try {
     const visitorHash = crypto.createHash('sha256')
-      .update(process.env.ANALYTICS_HASH_SECRET || process.env.JWT_ISSUER || 'markez-message-analytics')
+      .update(analyticsSecret)
       .update(':')
       .update(parsed.data.visitorId)
       .digest('hex');
@@ -74,7 +76,7 @@ router.get('/dashboard', requireAuth, creatorOnly, async (req, res) => {
       conversionRate: attempts ? Number((approved / attempts * 100).toFixed(2)) : 0,
       revenue: { available: false, amountXaf: null, note: 'Les commissions du Créateur doivent provenir du grand livre de commissions vérifié; aucun montant de transfert utilisateur ni paiement brut n’est comptabilisé ici.' },
       payouts: { available: false, note: 'Retraits désactivés tant qu’un prestataire de paiement et ses webhooks ne sont pas intégrés et vérifiés.' },
-      sessionPolicy: 'Un seul appareil Créateur doit être activé lors de la configuration sécurisée; cette politique n’est pas encore activée automatiquement.'
+      sessionPolicy: 'Un seul appareil actif par compte est imposé par le serveur : chaque nouvelle connexion révoque les sessions précédentes, y compris pour le compte Créateur.'
     });
   } catch (error) {
     if (error.code === '42P01' || error.code === '42703') return res.status(503).json({ error: 'CREATOR_ANALYTICS_NOT_MIGRATED' });
