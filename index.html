@@ -790,7 +790,7 @@ function renderProfile(a,first){
     }
     function finishSignup(){
       var data=signupData(),code=String(smsCode.value||"").trim();if(!data||smsBusy)return;
-      if(!/^\\d{4,10}$/.test(code)){smsMessage("Saisis le code numérique reçu par SMS.",true);smsCode.focus();return;}
+      if(!/^\d{4,10}$/.test(code)){smsMessage("Saisis le code numérique reçu par SMS.",true);smsCode.focus();return;}
       setBusy(true,"Vérification du code…");smsMessage("Vérification du numéro…",false);
       api("/api/verification/check",{body:{phone:data.phone,code:code}}).then(function(checked){
         if(!checked._ok)throw new Error(apiMessage(checked.error));
