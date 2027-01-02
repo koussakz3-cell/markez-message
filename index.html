@@ -772,7 +772,7 @@ function renderProfile(a,first){
   }
 }
 function countrySelectMarkup(){return '<label for="countryCode">Pays / indicatif</label><select id="countryCode" aria-label="Choisir le pays et son indicatif">' + opts + '</select>';}
-function selectedRegistrationPhone(){var field=$("aph"),selector=$("countryCode"),raw=String(field&&field.value||"").trim();if(!raw)return "";if(raw.indexOf("+")===0||raw.indexOf("00")===0)return normPhone(raw);var cc=selector?selector.value:"+237";return normPhone(cc+raw.replace(/[\\s().\\-]/g,"").replace(/^0+/,""));}
+function selectedRegistrationPhone(){var field=$("aph"),selector=$("countryCode"),raw=String(field&&field.value||"").trim();if(!raw)return "";if(raw.indexOf("+")===0||raw.indexOf("00")===0)return normPhone(raw);var cc=selector?selector.value:"+237";return normPhone(cc+raw.replace(/[\s().-]/g,"").replace(/^0+/,""));}
 function normPhone(p){p=String(p).replace(/[\s().\-]/g,"");if(p.indexOf("00")===0)p="+"+p.slice(2);if(p&&p.charAt(0)!=="+"){var cc=(S.cfg&&S.cfg.cc)||"+237";p=cc+(cc==="+237"?p:p.replace(/^0/,""));}return p;}
 function okPhone(p){return/^\+[1-9]\d{7,14}$/.test(p);}
 function api(path,o){o=o||{};var h={"Content-Type":"application/json"};if(S.acc)h.Authorization="Bearer "+S.acc.token;return fetch(path,{method:o.method||(o.body?"POST":"GET"),headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.text().then(function(raw){var j={};try{j=raw?JSON.parse(raw):{};}catch(e){j={error:"INVALID_SERVER_RESPONSE",message:raw.slice(0,180)};}j._ok=r.ok;if(!r.ok&&!j.message)j.message=j.error||("HTTP "+r.status);return j;});});}
