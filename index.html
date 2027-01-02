@@ -745,7 +745,7 @@ function renderProfile(a,first){
   var body='<div class="form"><div class="c"><div id="ph">'+avatar({name:p.name||"?",photo:p.photo},"xl")+'</div><input type="file" id="file" accept="image/*" hidden><button class="btn g" id="pick">Choisir une photo</button></div>'+
   '<div><label for="nm">Votre nom</label><input type="text" id="nm" maxlength="30" value="'+esc(p.name)+'" placeholder="Ex. Marc"></div>'+
   '<div><label for="us">Nom d’utilisateur</label><input type="text" id="us" maxlength="20" autocapitalize="none" value="'+esc(p.user||"")+'" placeholder="ex. marc_237"></div>'+
-  ''+(first?'<div><label for="aph">Numéro de téléphone (avec l’indicatif, ex. +237…)</label><input type="text" id="aph" inputmode="tel" placeholder="+237 6XX XX XX XX"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="new-password" autocapitalize="none"></div><button class="btn" id="okc">Créer mon compte et commencer (mode Internet)</button>':"")+'<button class="btn'+(first?" g":"")+'" id="ok">'+(first?"Continuer sans compte (mode local)":"Enregistrer")+"</button>"+
+  ''+(first?'<div>'+countrySelectMarkup()+'<label for="aph">Numéro de téléphone</label><input type="text" id="aph" inputmode="tel" autocomplete="tel-national" placeholder="6XX XX XX XX"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="new-password" autocapitalize="none"></div><button class="btn" id="okc">Créer mon compte et commencer (mode Internet)</button>':"")+'<button class="btn'+(first?" g":"")+'" id="ok">'+(first?"Continuer sans compte (mode local)":"Enregistrer")+"</button>"+
   (first?"":'<button class="btn g" id="nt">Activer les notifications</button><button class="btn r" id="rs">Effacer toutes les données</button>')+
   '</div>';
   if(first)a.innerHTML="<header>"+LOGO+"</header><main><p class=st>BIENVENUE : CRÉEZ VOTRE PROFIL</p>"+body+"</main>";else shell(a,"MON PROFIL",body,"profile");
@@ -876,7 +876,8 @@ function renderAcct(a){
   }
   $("rg").onclick=function(){go("register");};$("li").onclick=function(){go("login");};
 }
-function limitBytes(){return((S.acc&&S.acc.plan==="premium")?700:250)*1048576;}
+function hasPremiumAccess(){return Boolean(S.acc&&(S.acc.plan==="premium"||S.acc.plan==="creator"||S.acc.creator===true));}
+function limitBytes(){return(hasPremiumAccess()?700:250)*1048576;}
 function usedBytes(){var n=0;try{n=JSON.stringify(S).length;}catch(e){}Object.keys(S.msgs).forEach(function(k){S.msgs[k].forEach(function(m){if(m.att)n+=m.att.size;});});return n;}
 function idb(){return new Promise(function(ok,ko){var r=indexedDB.open("markez",1);r.onupgradeneeded=function(){r.result.createObjectStore("f");};r.onsuccess=function(){ok(r.result);};r.onerror=function(){ko();};});}
 function idbPut(k,b){return idb().then(function(d){return new Promise(function(ok,ko){var t=d.transaction("f","readwrite");t.objectStore("f").put(b,k);t.oncomplete=ok;t.onerror=ko;});});}
