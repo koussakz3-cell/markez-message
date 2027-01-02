@@ -12,16 +12,14 @@ const database = fs.readFileSync(path.join(root, 'database.js'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const profiles = fs.readFileSync(path.join(root, 'profiles.js'), 'utf8');
 
-test('SnapDeploy Docker startup uses guarded migrations and can start HTTP in limited mode', () => {
+test('SnapDeploy startup loads environment and completes PostgreSQL migrations before serving', () => {
   assert.match(dockerfile, /CMD \["node", "scripts\/start\.js"\]/);
-  assert.match(entry, /if \(process\.env\.DATABASE_URL\)/);
-  assert.match(entry, /migration\.on\('exit', \(code, signal\)/);
-  assert.match(entry, /code === 0/);
-  assert.match(entry, /DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode/);
+  assert.ok(entry.indexOf("require('dotenv').config()") < entry.indexOf('process.env.DATABASE_URL'));
+  assert.match(entry, /spawnSync/);
+  assert.match(entry, /migration\.status !== 0/);
+  assert.match(entry, /DATABASE_URL is required in production/);
   assert.match(entry, /require\('\.\.\/server'\)/);
-  assert.match(server, /database connection lost or schema not ready; DB-backed features remain unavailable/);
   assert.match(server, /server\.listen\(PORT, HOST/);
-  assert.doesNotMatch(server, /refusing limited-mode production startup/);
   assert.match(runner, /DATABASE_URL/);
 });
 
