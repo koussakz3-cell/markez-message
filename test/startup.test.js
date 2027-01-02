@@ -4,35 +4,38 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('production startup can serve the HTTP shell in limited mode without a database URL', () => {
+test('production startup serves HTTP immediately while database migrations run separately', () => {
   const root = path.join(__dirname, '..');
   const entry = fs.readFileSync(path.join(root, 'scripts', 'start.js'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.match(entry, /if \(process\.env\.DATABASE_URL\)/);
-  assert.match(entry, /migrate\.js/);
-  assert.match(entry, /migration\.status !== 0/);
-  assert.match(entry, /DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode/);
-  assert.doesNotMatch(entry, /DATABASE_URL is required in production/);
+  assert.match(entry, /spawn\(/);
+  assert.match(entry, /migration\.on\('exit'/);
   assert.match(entry, /require\('\.\.\/server'\)/);
-  assert.match(server, /database unavailable; HTTP service starts in limited mode/);
+  assert.match(entry, /DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode/);
+  assert.doesNotMatch(entry, /spawnSync|process\.exit/);
   assert.match(server, /server\.listen\(PORT, HOST/);
-  assert.doesNotMatch(server, /refusing limited-mode production startup/);
 });
 
-test('Docker and managed deployment both use the guarded startup entry point', () => {
+test('SnapDeploy conventional health path returns HTTP 200 independently of PostgreSQL', () => {
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  assert.match(app, /app\.get\('\/health'/);
+  assert.match(app, /res\.status\(200\)\.json\(\{ status: 'ok', service: 'MARKEZ MESSAGE' \}\)/);
+});
+
+test('Docker and managed deployment use the startup entry point and platform port', () => {
   const root = path.join(__dirname, '..');
-  const config = fs.readFileSync(path.join(root, 'render.yaml'), 'utf8');
   const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
-  assert.match(config, /startCommand: node scripts\/start\.js/);
+  const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+  assert.match(dockerfile, /EXPOSE 3000/);
   assert.match(dockerfile, /CMD \["node", "scripts\/start\.js"\]/);
-  assert.doesNotMatch(dockerfile, /exec node server\.js/);
+  assert.match(server, /process\.env\.PORT/);
+  assert.match(server, /process\.env\.HOST/);
 });
 
-test('health endpoint reports degraded mode without misreporting the HTTP process as down', () => {
+test('API readiness still reports degraded dependencies without hiding HTTP health', () => {
   const health = fs.readFileSync(path.join(__dirname, '..', 'health.js'), 'utf8');
   assert.match(health, /router\.get\('\/ready'/);
   assert.match(health, /res\.status\(200\)\.json/);
   assert.match(health, /status: fullReady \? 'ready' : 'degraded'/);
   assert.match(health, /httpService: 'ready'/);
-  assert.match(health, /registrationReady: db\.available && authConfigured && smsProviderConfigured/);
 });

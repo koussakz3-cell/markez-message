@@ -47,6 +47,11 @@ app.use(rateLimit({
   legacyHeaders: false
 }));
 
+// SnapDeploy's default HTTP health probe checks the conventional /health path.
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', service: 'MARKEZ MESSAGE' });
+});
+
 app.use('/api/health', healthRoutes);
 const authLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false });
 const refreshLimiter = rateLimit({ windowMs: 15 * 60_000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false });
@@ -61,8 +66,8 @@ app.use('/api/conversations', conversationRoutes);
 app.use('/api/hidden-conversations', hiddenConversationRoutes);
 app.use('/api/profiles', profileRoutes);
 app.use('/api/presence', presenceRoutes);
-app.use('/api/statuses', statusRoutes); // lecture des statuts
-app.use('/api/status', statusRoutes); // publication et suppression : contrat frontend existant
+app.use('/api/statuses', statusRoutes);
+app.use('/api/status', statusRoutes);
 app.use('/api/pay', paymentRoutes);
 app.use('/api/backup', backupRoutes);
 app.use('/api/updates', updateRoutes);
@@ -74,7 +79,6 @@ app.use('/api', socialRoutes);
 app.use('/api', channelRoutes);
 app.use('/api', contactRoutes);
 
-// Serve only the explicit public app assets; never expose the repository directory.
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/manifest.webmanifest', (req, res) => {

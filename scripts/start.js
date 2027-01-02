@@ -1,20 +1,29 @@
 'use strict';
-const { spawnSync } = require('node:child_process');
+const { spawn } = require('node:child_process');
 const path = require('node:path');
 
-// If a database is configured, migrations must succeed. Without one, keep
-// the HTTP service available in clearly reported limited mode.
+// Start HTTP immediately so the platform health probe can reach the app.
+// Database migrations run in a child process and never prevent the HTTP
+// process from becoming healthy; DB-backed routes remain unavailable until
+// the schema is ready, as reported by /api/health/ready.
 if (process.env.DATABASE_URL) {
-  const migration = spawnSync(process.execPath, [path.join(__dirname, 'migrate.js')], { stdio: 'inherit', env: process.env });
-  if (migration.error) {
-    console.error('Could not start database migrations:', migration.error.message);
-    process.exit(1);
-  }
-  if (migration.status !== 0) {
-    console.error('Database migrations failed; refusing to start against an unprepared database.');
-    process.exit(migration.status || 1);
-  }
+  const migration = spawn(
+    process.execPath,
+    [path.join(__dirname, 'migrate.js')],
+    { stdio: 'inherit', env: process.env }
+  );
+  migration.on('error', error => {
+    console.error('Could not launch database migrations:', error.message);
+  });
+  migration.on('exit', (code, signal) => {
+    if (code === 0) {
+      console.log('MARKEZ MESSAGE: database migrations completed.');
+    } else {
+      console.error('MARKEZ MESSAGE: database migrations did not complete.', { code, signal });
+    }
+  });
 } else {
   console.warn('DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode. Database-backed features will remain unavailable.');
 }
+
 require('../server');

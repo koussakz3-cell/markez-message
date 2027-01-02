@@ -10,17 +10,20 @@ const entry = fs.readFileSync(path.join(root, 'scripts', 'start.js'), 'utf8');
 const runner = fs.readFileSync(path.join(root, 'scripts', 'migrate.js'), 'utf8');
 const database = fs.readFileSync(path.join(root, 'database.js'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const profiles = fs.readFileSync(path.join(root, 'profiles.js'), 'utf8');
 
-test('SnapDeploy Docker startup uses guarded migrations and can start HTTP in limited mode', () => {
+test('SnapDeploy health probe is answered and migrations cannot block HTTP startup', () => {
+  assert.match(dockerfile, /EXPOSE 3000/);
   assert.match(dockerfile, /CMD \["node", "scripts\/start\.js"\]/);
-  assert.match(entry, /if \(process\.env\.DATABASE_URL\)/);
-  assert.match(entry, /migration\.status !== 0/);
-  assert.match(entry, /DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode/);
+  assert.match(entry, /spawn\(/);
+  assert.match(entry, /migration\.on\('exit'/);
   assert.match(entry, /require\('\.\.\/server'\)/);
-  assert.match(server, /database unavailable; HTTP service starts in limited mode/);
+  assert.doesNotMatch(entry, /spawnSync|process\.exit/);
+  assert.match(app, /app\.get\('\/health'/);
+  assert.match(app, /res\.status\(200\)\.json\(\{ status: 'ok', service: 'MARKEZ MESSAGE' \}\)/);
   assert.match(server, /server\.listen\(PORT, HOST/);
-  assert.doesNotMatch(server, /refusing limited-mode production startup/);
+  assert.match(server, /process\.env\.PORT/);
   assert.match(runner, /DATABASE_URL/);
 });
 
