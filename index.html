@@ -756,15 +756,24 @@ function renderProfile(a,first){
     if(u&&!/^[a-z0-9_]{3,20}$/.test(u))return toast("Nom d’utilisateur : 3 à 20 lettres minuscules, chiffres ou _");
     if(!okPhone(ph))return toast("Numéro invalide : avec l’indicatif, par exemple +237…");
     if(pw.length<8)return toast("Mot de passe : 8 caractères minimum");
-    if(button.disabled)return;button.disabled=true;button.textContent="Création du compte…";
-    api("/api/register",{body:{phone:ph,name:n,password:pw}}).then(function(j){
-      return j._ok?j:(j.error==="ACCOUNT_ALREADY_EXISTS"?api("/api/login",{body:{phone:ph,password:pw}}):j);
+    if(button.disabled)return;button.disabled=true;button.textContent="Envoi du code SMS…";
+    api("/api/verification/send",{body:{phone:ph}}).then(function(sent){
+      if(!sent._ok)throw new Error(apiMessage(sent.error));
+      var code=window.prompt("Un code de vérification a été envoyé par SMS au "+ph+". Saisis les 6 chiffres reçus :");
+      if(code===null)throw new Error("Vérification annulée.");
+      if(!/^\\d{4,10}$/.test(String(code).trim()))throw new Error("Code SMS invalide.");
+      button.textContent="Vérification du numéro…";
+      return api("/api/verification/check",{body:{phone:ph,code:String(code).trim()}}).then(function(checked){
+        if(!checked._ok)throw new Error(apiMessage(checked.error));
+        button.textContent="Création du compte…";
+        return api("/api/register",{body:{phone:ph,name:n,password:pw}});
+      });
     }).then(function(j){
       if(!j._ok)return toast(apiMessage(j.error));
       if(!j.token||!j.refreshToken)return toast("Réponse serveur incomplète. Réessaie.");
       S.profile={name:n,user:u,photo:tmpPhoto};refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;
       S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="list";render();toast("Compte prêt : "+j.phone);
-    }).catch(function(){toast("Serveur injoignable : vérifie la connexion puis réessaie.");}).finally(function(){
+    }).catch(function(error){toast(error&&error.message?error.message:"Serveur injoignable : vérifie la connexion puis réessaie.");}).finally(function(){
       if(button.isConnected){button.disabled=false;button.textContent="Créer mon compte et commencer (mode Internet)";}
     });
   };
@@ -785,7 +794,7 @@ function selectedRegistrationPhone(){var field=$("aph"),selector=$("countryCode"
 function normPhone(p){p=String(p).replace(/[\s().\-]/g,"");if(p.indexOf("00")===0)p="+"+p.slice(2);if(p&&p.charAt(0)!=="+"){var cc=(S.cfg&&S.cfg.cc)||"+237";p=cc+(cc==="+237"?p:p.replace(/^0/,""));}return p;}
 function okPhone(p){return/^\+[1-9]\d{7,14}$/.test(p);}
 function api(path,o){o=o||{};var h={"Content-Type":"application/json"};if(S.acc)h.Authorization="Bearer "+S.acc.token;return fetch(path,{method:o.method||(o.body?"POST":"GET"),headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.text().then(function(raw){var j={},ct=r.headers&&r.headers.get?r.headers.get("content-type")||"":"";try{j=raw?JSON.parse(raw):{};}catch(e){j={error:"SERVER_UNAVAILABLE",message:"Réponse serveur non JSON"};}if(!j||typeof j!=="object"||Array.isArray(j))j={error:"SERVER_UNAVAILABLE",message:"Réponse serveur invalide"};j._ok=r.ok;j.httpStatus=r.status;j.contentType=ct;if(!r.ok&&!j.message)j.message=j.error||("HTTP "+r.status);return j;});}).catch(function(){return{_ok:false,error:"SERVER_UNAVAILABLE",message:"Serveur inaccessible : vérifie le déploiement et la connexion."};});}
-function apiMessage(code){var m={DATABASE_UNAVAILABLE:"Base de données indisponible : le serveur doit être relié à PostgreSQL.",AUTH_NOT_CONFIGURED:"Authentification serveur incomplète : les clés JWT doivent être configurées.",SERVER_UNAVAILABLE:"Le serveur ne répond pas correctement. L’inscription et la connexion sont momentanément indisponibles.",INVALID_SERVER_RESPONSE:"Réponse serveur invalide : vérifie le déploiement de l’API.",INVALID_REGISTRATION:"Vérifie le numéro international, le nom et le mot de passe (8 caractères minimum).",ACCOUNT_ALREADY_EXISTS:"Ce numéro a déjà un compte : utilise Se connecter.",INVALID_CREDENTIALS:"Numéro ou mot de passe incorrect.",INVALID_REFRESH_TOKEN:"Session expirée : reconnecte-toi.",PROFILE_LIMIT_REACHED:"Trois profils maximum."};return m[code]||code||"Erreur serveur";}
+function apiMessage(code){var m={DATABASE_UNAVAILABLE:"Base de données indisponible : le serveur doit être relié à PostgreSQL.",AUTH_NOT_CONFIGURED:"Authentification serveur incomplète : les clés JWT doivent être configurées.",SERVER_UNAVAILABLE:"Le serveur ne répond pas correctement. L’inscription et la connexion sont momentanément indisponibles.",INVALID_SERVER_RESPONSE:"Réponse serveur invalide : vérifie le déploiement de l’API.",INVALID_REGISTRATION:"Vérifie le numéro international, le nom et le mot de passe (8 caractères minimum).",PHONE_NOT_VERIFIED:"Vérifie ton numéro par SMS avant de créer le compte.",SMS_PROVIDER_NOT_CONFIGURED:"La vérification SMS n’est pas configurée sur le serveur.",SMS_PROVIDER_ERROR:"Le SMS n’a pas pu être envoyé. Réessaie plus tard.",INVALID_VERIFICATION_CODE:"Code incorrect ou expiré. Demande un nouveau SMS.",ACCOUNT_ALREADY_EXISTS:"Ce numéro a déjà un compte : utilise Se connecter.",INVALID_CREDENTIALS:"Numéro ou mot de passe incorrect.",INVALID_REFRESH_TOKEN:"Session expirée : reconnecte-toi.",PROFILE_LIMIT_REACHED:"Trois profils maximum."};return m[code]||code||"Erreur serveur";}
 function upd(){if($("st"))$("st").innerHTML=stTxt();}
 function refreshView(){if(view==="chat")renderChat($("app"));else if(view==="list")renderList($("app"));}
 function sessionOk(){return!!(S.acc&&S.acc.exp&&Date.now()<S.acc.exp);}
