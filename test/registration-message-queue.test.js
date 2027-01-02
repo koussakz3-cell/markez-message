@@ -11,11 +11,13 @@ test('first-run registration prevents duplicate submissions and restores its but
   const end = html.indexOf('$("file").onchange=', start);
   const block = html.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(block, /button\.disabled=true/);
+  assert.match(block, /signupButton\.disabled=value/);
+  assert.match(block, /if\(!data\|\|smsBusy\)return/);
   assert.match(block, /ACCOUNT_ALREADY_EXISTS/);
-  assert.match(block, /apiMessage\(j\.error\)/);
+  assert.match(block, /api\("\/api\/login"/);
+  assert.match(block, /apiMessage\(existing\.error\)/);
   assert.match(block, /finally\(function\(\)/);
-  assert.match(block, /button\.disabled=false/);
+  assert.match(block, /setBusy\(false/);
 });
 
 test('message queue sends up to three conversations concurrently while preserving order within each', () => {
