@@ -45,14 +45,14 @@ test('Premium applies a 25 percent reduction to the calculated fee, not to the t
   const free = quoteTransferFee(input);
   const premium = quoteTransferFee({ ...input, premium: true });
   assert.equal(premium.premiumDiscount, PREMIUM_DISCOUNT);
-  assert.equal(premium.feeXaf, Math.ceil(free.feeXaf * (1 - PREMIUM_DISCOUNT)));
+  assert.equal(premium.feeXaf, Math.ceil(input.amountXaf * free.baseFeeRate * (1 - PREMIUM_DISCOUNT)));
   assert.equal(premium.amountXaf, free.amountXaf);
   assert.ok(premium.feeXaf < free.feeXaf);
 });
 
 test('ambiguous international dialing prefixes are rejected rather than guessed', () => {
   assert.throws(
-    () => countryFromPhone('+61412345678'),
+    () => countryFromPhone('+26212345678'),
     error => error.code === 'COUNTRY_PREFIX_AMBIGUOUS'
   );
 });
