@@ -101,14 +101,17 @@ async function buildSessionResponse(client, account, session) {
   const subscription = await client.query('SELECT premium_until FROM accounts WHERE id=$1', [account.id]);
   const premiumUntil = subscription.rows[0] && subscription.rows[0].premium_until;
   const activePremium = Boolean(premiumUntil && new Date(premiumUntil) > new Date());
+  // Creator access is bound to the authenticated account ID, never client input.
+  const creatorAccess = Boolean(process.env.CREATOR_ACCOUNT_ID && account.id === process.env.CREATOR_ACCOUNT_ID);
   return {
     token,
     refreshToken: session.refreshToken,
     exp: Date.now() + 15 * 60 * 1000,
     phone: account.phone_e164,
     name: account.display_name,
-    plan: activePremium ? 'premium' : 'free',
-    until: activePremium ? premiumUntil : null,
+    plan: creatorAccess ? 'creator' : (activePremium ? 'premium' : 'free'),
+    creator: creatorAccess,
+    until: creatorAccess ? null : (activePremium ? premiumUntil : null),
     phoneVerified: Boolean(account.phone_verified_at)
   };
 }
