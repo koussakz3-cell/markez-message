@@ -58,12 +58,15 @@ router.post('/send', async (req, res) => {
     if (last.rowCount && Date.now() - new Date(last.rows[0].created_at).getTime() < 60000) {
       return res.status(429).json({ error: 'SMS_COOLDOWN' });
     }
-    await twilioRequest(config, 'Verifications', { To: phone, Channel: 'sms' });
+    // Persist the challenge before contacting Twilio. If the provider accepts
+    // the SMS but the following database write fails, the code would otherwise
+    // arrive with no matching challenge and registration could never complete.
     await pool.query(
       `INSERT INTO phone_verification_challenges(phone_e164, expires_at)
        VALUES($1, now() + interval '10 minutes')`,
       [phone]
     );
+    await twilioRequest(config, 'Verifications', { To: phone, Channel: 'sms' });
     return res.json({ ok: true, expiresIn: 600 });
   } catch (error) {
     if (error.name === 'TimeoutError' || error.name === 'AbortError') {
