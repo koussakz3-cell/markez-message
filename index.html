@@ -1369,5 +1369,15 @@ setTimeout(function(){var s=$("splash");if(!s)return;s.classList.add("out");setT
 #app .badge{background:var(--mm-accent)!important}
 </style>
 
+
+<style id="original-logo-animation">
+/* Animation du halo uniquement : le SVG, ses tracés et les couleurs du logo restent intacts. */
+.logo-icon{animation:markezLogoAura 2.8s ease-in-out infinite;transform-origin:center;}
+@keyframes markezLogoAura{
+  0%,100%{box-shadow:0 0 0 0 rgba(0,216,244,.18),0 0 12px rgba(0,216,244,.16)}
+  50%{box-shadow:0 0 0 5px rgba(0,216,244,.07),0 0 24px rgba(0,216,244,.42)}
+}
+@media(prefers-reduced-motion:reduce){.logo-icon{animation:none!important}}
+</style>
 </body>
 </html>
