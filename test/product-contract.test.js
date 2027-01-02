@@ -345,8 +345,8 @@ test('le mode Internet est affiché quand le serveur répond, même avant la con
 
 test('le serveur recontrôle périodiquement PostgreSQL et arrête ce contrôle à l’extinction', () => {
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.match(server, /setInterval\\(refreshDatabaseStatus, 30000\\)/);
-  assert.match(server, /const refreshDatabaseStatus = async \\(\\) => \\{[\\s\\S]*?checkDatabase\\(\\)/);
+  assert.match(server, /setInterval\(refreshDatabaseStatus, 30000\)/);
+  assert.match(server, /const refreshDatabaseStatus = async \(\) => \{[\s\S]*?await checkDatabase\(\)/);
   assert.match(server, /database connection restored/);
   assert.match(server, /database connection lost/);
   assert.match(server, /clearInterval\(databaseMonitor\)/);
