@@ -146,11 +146,13 @@ router.patch('/:id', requireAuth, async (req, res, next) => {
       [req.params.id, req.user.id]
     );
     const peers = await client.query(
-      `SELECT DISTINCT cm.profile_id
+      `SELECT DISTINCT peer.active_profile_id AS profile_id
        FROM conversation_members mine
        JOIN conversation_members cm ON cm.conversation_id=mine.conversation_id
-       WHERE mine.profile_id=$1 AND cm.profile_id<>$1`,
-      [req.params.id]
+       JOIN accounts peer ON peer.id=cm.user_id AND peer.status='active'
+       WHERE mine.profile_id=$1 AND mine.user_id=$2 AND cm.user_id<>$2
+         AND peer.active_profile_id IS NOT NULL`,
+      [req.params.id, req.user.id]
     );
 
     await client.query('COMMIT');
