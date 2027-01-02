@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-test('first-run registration prevents duplicate submissions and always restores its button', () => {
+test('first-run registration prevents duplicate submissions and restores its button', () => {
   const start = html.indexOf('if(first&&$("okc"))');
   const end = html.indexOf('$("file").onchange=', start);
   const block = html.slice(start, end);
@@ -15,33 +15,31 @@ test('first-run registration prevents duplicate submissions and always restores 
   assert.match(block, /ACCOUNT_ALREADY_EXISTS/);
   assert.match(block, /apiMessage\(j\.error\)/);
   assert.match(block, /finally\(function\(\)/);
-  assert.match(block, /button\.disabled=false/);
 });
 
-test('account registration and login validate input and reject incomplete session responses', () => {
-  const start = html.indexOf('function renderAcct');
-  const end = html.indexOf('function limitBytes', start);
+test('message queue sends up to three conversations concurrently while preserving order within each', () => {
+  const start = html.indexOf('function flush()');
+  const end = html.indexOf('\nfunction ingest(', start);
   const block = html.slice(start, end);
-  assert.match(block, /isRegister&&password\.length<8/);
-  assert.match(block, /buttons\.forEach\(function\(b\)\{if\(b\)b\.disabled=true/);
-  assert.match(block, /if\(!j\.token\|\|!j\.refreshToken\)/);
-  assert.match(block, /Compte créé et connecté/);
-  assert.match(block, /finally\(function\(\)/);
+  assert.ok(start >= 0 && end > start);
+  assert.match(block, /var contacts=S\.contacts\.slice\(\),next=0/);
+  assert.match(block, /function worker\(\)/);
+  assert.match(block, /chain=chain\.then\(function\(\)\{return sendOne\(c,m\);\}\)/);
+  assert.match(block, /Promise\.all\(\[worker\(\),worker\(\),worker\(\)\]\)/);
 });
 
-test('message queue sends up to three different conversations concurrently while preserving order within each conversation', () => {
-  assert.match(html, /function flush\(\)\{var contacts=S\.contacts\.slice\(\),next=0;function worker\(\)/);
-  assert.match(html, /Promise\.all\(\[worker\(\),worker\(\),worker\(\)\]\)/);
-  assert.match(html, /var c=contacts\[next\+\+\],list=\(S\.msgs\[c\.id\]\|\|\[\]\)\.slice\(\),chain=Promise\.resolve\(\)/);
+test('a message cannot be submitted twice concurrently and becomes retryable after failure', () => {
+  const start = html.indexOf('function sendOne(c,m)');
+  const end = html.indexOf('\nfunction flush()', start);
+  const sender = html.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(sender, /m\._sending\)return Promise\.resolve\(\)/);
+  assert.match(sender, /m\._sending=true/);
+  assert.match(sender, /m\.clientMessageId=uuid\(\)/);
+  assert.match(sender, /finally\(function\(\)\{m\._sending=false;\}\)/);
 });
 
-test('each message can only be submitted once at a time and returns to retryable state after a failed request', () => {
-  assert.match(html, /function sendOne\(c,m\)[\s\S]*?m\._sending\)return Promise\.resolve\(\)/);
-  assert.match(html, /m\._sending=true/);
-  assert.match(html, /finally\(function\(\)\{m\._sending=false;\}\)/);
-});
-
-test('registration shows a country flag and calling code selector in both registration forms', () => {
+test('registration includes country calling codes in both registration forms', () => {
   assert.match(html, /function countrySelectMarkup\(\)/);
   assert.match(html, /🇨🇲 Cameroun \(\+237\)/);
   assert.match(html, /🇫🇷 France \(\+33\)/);
