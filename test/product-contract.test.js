@@ -46,6 +46,16 @@ test('le backend exige une appartenance à la conversation', () => {
   assert.match(messages, /NOT_CONVERSATION_MEMBER/);
 });
 
+test('le serveur applique le quota de pièces jointes selon l’abonnement actif et le compte Créateur', () => {
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
+  assert.match(messages, /SELECT active_profile_id, premium_until FROM accounts/);
+  assert.match(messages, /process\.env\.CREATOR_ACCOUNT_ID/);
+  assert.match(messages, /premiumAccess = Boolean\(premiumUntil && new Date\(premiumUntil\) > new Date\(\)\)/);
+  assert.match(messages, /attachmentQuotaBytes = creatorAccess \|\| premiumAccess \? 700 \* 1024 \* 1024 : FREE_ATTACHMENT_QUOTA_BYTES/);
+  assert.match(messages, /Number\(usage\.rows\[0\]\.used\) \+ attachmentSize > attachmentQuotaBytes/);
+  assert.match(messages, /maxBytes: attachmentQuotaBytes/);
+});
+
 test('le sujet du JWT doit être un UUID', () => {
   const auth = fs.readFileSync(path.join(root, 'require-auth.js'), 'utf8');
   assert.match(auth, /NOT a string|typeof payload\.sub/);
