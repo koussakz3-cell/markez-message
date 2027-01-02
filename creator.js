@@ -46,7 +46,7 @@ router.post('/event', async (req, res) => {
 router.get('/dashboard', requireAuth, creatorOnly, async (req, res) => {
   if (!isDatabaseAvailable()) return res.status(503).json({ error: 'DATABASE_UNAVAILABLE' });
   try {
-    const [visits, payments, subscriptions] = await Promise.all([
+    const [visits, payments, subscriptions, registrations] = await Promise.all([
       pool.query(`
         SELECT count(*) FILTER (WHERE event_type='visit')::int AS total_visitors,
                count(DISTINCT visitor_hash)::int AS unique_visitors,
@@ -63,9 +63,17 @@ router.get('/dashboard', requireAuth, creatorOnly, async (req, res) => {
       pool.query(`
         SELECT count(*) FILTER (WHERE status='approved')::int AS active_subscriptions
         FROM payment_requests
+      `),
+      pool.query(`
+        SELECT count(*)::int AS total,
+               count(*) FILTER (WHERE created_at >= date_trunc('day', now()))::int AS today,
+               count(*) FILTER (WHERE created_at >= now() - interval '24 hours')::int AS last24h,
+               count(*) FILTER (WHERE created_at >= now() - interval '7 days')::int AS last7d,
+               count(*) FILTER (WHERE status='active')::int AS active
+        FROM accounts
       `)
     ]);
-    const v = visits.rows[0], p = payments.rows[0];
+    const v = visits.rows[0], p = payments.rows[0], r = registrations.rows[0];
     const attempts = Number(v.subscription_attempts || 0);
     const approved = Number(p.approved || 0);
     res.json({
@@ -73,6 +81,13 @@ router.get('/dashboard', requireAuth, creatorOnly, async (req, res) => {
       premiumPageViews: Number(v.premium_page_views || 0),
       subscriptionAttempts: attempts,
       payments: { pending: Number(p.pending || 0), approved, refused: Number(p.refused || 0) },
+      registrations: {
+        total: Number(r.total || 0),
+        today: Number(r.today || 0),
+        last24h: Number(r.last24h || 0),
+        last7d: Number(r.last7d || 0),
+        active: Number(r.active || 0)
+      },
       conversionRate: attempts ? Number((approved / attempts * 100).toFixed(2)) : 0,
       revenue: { available: false, amountXaf: null, note: 'Les commissions du Créateur doivent provenir du grand livre de commissions vérifié; aucun montant de transfert utilisateur ni paiement brut n’est comptabilisé ici.' },
       payouts: { available: false, note: 'Retraits désactivés tant qu’un prestataire de paiement et ses webhooks ne sont pas intégrés et vérifiés.' },
