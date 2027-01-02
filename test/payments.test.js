@@ -52,7 +52,8 @@ test('payment channel migration allows only explicitly supported manual referenc
 test('login and refresh sessions return the actual subscription state', () => {
   const auth = fs.readFileSync(path.join(root, 'auth.js'), 'utf8');
   assert.ok(auth.includes('SELECT premium_until FROM accounts WHERE id=$1'));
-  assert.ok(auth.includes("plan: activePremium ? 'premium' : 'free'"));
+  assert.ok(auth.includes("plan: creatorAccess ? 'creator' : (activePremium ? 'premium' : 'free')"));
+  assert.ok(auth.includes("until: creatorAccess ? null"));
 });
 
  

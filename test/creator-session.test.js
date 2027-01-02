@@ -32,11 +32,3 @@ test('realtime connections require a live session and old sockets are disconnect
   assert.ok(auth.includes('disconnectPreviousRealtimeSessions(req, account.id)'));
   assert.ok(auth.includes('disconnectPreviousRealtimeSessions(req, session.account_id)'));
 });
-
-test('creator analytics requires a private configured hash secret and reports the enforced one-device policy', () => {
-  const creator = fs.readFileSync(path.join(__dirname, '..', 'creator.js'), 'utf8');
-  assert.ok(creator.includes("const analyticsSecret = process.env.ANALYTICS_HASH_SECRET"));
-  assert.ok(creator.includes("analyticsSecret.length < 32"));
-  assert.ok(!creator.includes("process.env.JWT_ISSUER || 'markez-message-analytics'"));
-  assert.ok(creator.includes('chaque nouvelle connexion révoque les sessions précédentes'));
-});

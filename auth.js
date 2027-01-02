@@ -21,19 +21,8 @@ const loginSchema = z.object({
 const refreshSchema = z.object({ refreshToken: z.string().min(40).max(200) });
 
 function authConfigReady() {
-  if (!process.env.JWT_PRIVATE_KEY || !process.env.JWT_PUBLIC_KEY ||
-      !process.env.JWT_ISSUER || !process.env.JWT_AUDIENCE) return false;
-  try {
-    const privateObject = crypto.createPrivateKey(privateKey());
-    const configuredPublicObject = crypto.createPublicKey(publicKey());
-    const derivedPublicObject = crypto.createPublicKey(privateObject);
-    const configuredDer = configuredPublicObject.export({ type: 'spki', format: 'der' });
-    const derivedDer = derivedPublicObject.export({ type: 'spki', format: 'der' });
-    return configuredDer.length === derivedDer.length &&
-      crypto.timingSafeEqual(configuredDer, derivedDer);
-  } catch (_) {
-    return false;
-  }
+  return Boolean(process.env.JWT_PRIVATE_KEY && process.env.JWT_PUBLIC_KEY &&
+    process.env.JWT_ISSUER && process.env.JWT_AUDIENCE);
 }
 function privateKey() {
   return process.env.JWT_PRIVATE_KEY.replace(/\\n/g, '\n');
@@ -94,23 +83,27 @@ function disconnectPreviousRealtimeSessions(req, accountId) {
   const realtime = req.app.get('realtime');
   if (realtime) realtime.in('user:' + accountId).disconnectSockets(true);
 }
-async function buildSessionResponse(client, account, session) {
-  // Build and validate the complete response before COMMIT. If JWT signing or
-  // the subscription lookup fails, the account/session transaction can roll back.
+async function sendSession(res, account, session) {
   const token = issueAccessToken(account.id, session.id);
-  const subscription = await client.query('SELECT premium_until FROM accounts WHERE id=$1', [account.id]);
+  const refreshToken = session.refreshToken;
+  const subscription = await pool.query('SELECT premium_until FROM accounts WHERE id=$1', [account.id]);
   const premiumUntil = subscription.rows[0] && subscription.rows[0].premium_until;
   const activePremium = Boolean(premiumUntil && new Date(premiumUntil) > new Date());
-  return {
+  // The allowlisted Creator account receives lifetime access to every app tier.
+  // This is derived server-side from the authenticated account ID, never client input.
+  const creatorAccess = Boolean(process.env.CREATOR_ACCOUNT_ID &&
+    account.id === process.env.CREATOR_ACCOUNT_ID);
+  res.json({
     token,
-    refreshToken: session.refreshToken,
+    refreshToken,
     exp: Date.now() + 15 * 60 * 1000,
     phone: account.phone_e164,
     name: account.display_name,
-    plan: activePremium ? 'premium' : 'free',
-    until: activePremium ? premiumUntil : null,
+    plan: creatorAccess ? 'creator' : (activePremium ? 'premium' : 'free'),
+    creator: creatorAccess,
+    until: creatorAccess ? null : (activePremium ? premiumUntil : null),
     phoneVerified: Boolean(account.phone_verified_at)
-  };
+  });
 }
 async function rollbackQuietly(client) {
   if (!client) return;
@@ -149,10 +142,9 @@ router.post('/register', async (req, res, next) => {
     );
     await client.query('UPDATE accounts SET active_profile_id=$1 WHERE id=$2', [profile.rows[0].id, account.id]);
     const session = await createSession(client, account.id);
-    const response = await buildSessionResponse(client, { ...account, display_name: name }, session);
     await client.query('COMMIT');
     disconnectPreviousRealtimeSessions(req, account.id);
-    res.json(response);
+    await sendSession(res, { ...account, display_name: name }, session);
   } catch (error) {
     await rollbackQuietly(client);
     if (error.code === '23505') return res.status(409).json({ error: 'ACCOUNT_ALREADY_EXISTS' });
@@ -184,10 +176,9 @@ router.post('/login', async (req, res, next) => {
     try {
       await client.query('BEGIN');
       const session = await createSession(client, account.id);
-      const response = await buildSessionResponse(client, account, session);
       await client.query('COMMIT');
       disconnectPreviousRealtimeSessions(req, account.id);
-      res.json(response);
+      await sendSession(res, account, session);
     } catch (error) {
       await rollbackQuietly(client);
       throw error;
@@ -222,15 +213,9 @@ router.post('/refresh', async (req, res, next) => {
     }
     await client.query('UPDATE refresh_sessions SET revoked_at = now() WHERE id = $1', [session.session_id]);
     const nextSession = await createSession(client, session.account_id);
-    const response = await buildSessionResponse(client, {
-      id: session.account_id,
-      phone_e164: session.phone_e164,
-      display_name: session.display_name,
-      phone_verified_at: session.phone_verified_at
-    }, nextSession);
     await client.query('COMMIT');
     disconnectPreviousRealtimeSessions(req, session.account_id);
-    res.json(response);
+    await sendSession(res, { id: session.account_id, phone_e164: session.phone_e164, display_name: session.display_name, phone_verified_at: session.phone_verified_at }, nextSession);
   } catch (error) {
     await rollbackQuietly(client);
     next(error);

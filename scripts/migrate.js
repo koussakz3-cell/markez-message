@@ -43,8 +43,7 @@ const migrationFiles = [
   '020_call_invitations.sql',
   '021_status_media_metadata.sql',
   '022_subscription_billing_periods.sql',
-  '023_creator_analytics.sql',
-  '024_channels.sql'
+  '023_creator_analytics.sql'
 ];
 
 function checksum(sql) {

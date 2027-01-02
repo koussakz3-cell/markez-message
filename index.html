@@ -715,7 +715,7 @@ function renderCalls(a){
         var direction=c.direction==="outgoing"?"Appel sortant":"Appel entrant";
         var video=!!(c.video||c.kind==="video"||c.type==="video");
         var callLabel=status==="Manqué"?"Appel manqué":video?"Appel vidéo":"Appel vocal";
-        var icon=video?'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 3.5 4.8 4.7a2 2 0 0 0-.9 2.4c2.2 5.5 6.5 9.8 12 12a2 2 0 0 0 2.4-.9l1.2-2.2-4-2-1.3 1.5a14.5 14.5 0 0 1-5.7-5.7L10 8.5l-3-5z"/></svg>';
+        var icon=video?'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>':'<svg class="nav-phone" viewBox="0 0 24 24"><path d="M7 3.5 4.8 4.7a2 2 0 0 0-.9 2.4c2.2 5.5 6.5 9.8 12 12a2 2 0 0 0 2.4-.9l1.2-2.2-4-2-1.3 1.5a14.5 14.5 0 0 1-5.7-5.7L10 8.5l-3-5z"/></svg>';
         return '<div class="row call-row">'+avatar(person,"s")+'<div class="mid"><div class="nm">'+esc(person.name||c.name||c.phone||"Contact")+'</div><div class="pv">'+callLabel+'</div></div><div class="meta call-meta">'+icon+'<span>'+hhmm(c.ts)+'</span></div></div>';
       }).join("");
     }).catch(function(){$("callhistory").innerHTML='<div class="note">Historique indisponible pour le moment.</div>';});
@@ -736,14 +736,29 @@ function renderProfile(a,first){
   var body='<div class="form"><div class="c"><div id="ph">'+avatar({name:p.name||"?",photo:p.photo},"xl")+'</div><input type="file" id="file" accept="image/*" hidden><button class="btn g" id="pick">Choisir une photo</button></div>'+
   '<div><label for="nm">Votre nom</label><input type="text" id="nm" maxlength="30" value="'+esc(p.name)+'" placeholder="Ex. Marc"></div>'+
   '<div><label for="us">Nom d’utilisateur</label><input type="text" id="us" maxlength="20" autocapitalize="none" value="'+esc(p.user||"")+'" placeholder="ex. marc_237"></div>'+
-  ''+(first?'<div><label for="aph">Numéro de téléphone (avec l’indicatif, ex. +237…)</label><input type="text" id="aph" inputmode="tel" placeholder="+237 6XX XX XX XX"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="new-password" autocapitalize="none"></div><button class="btn" id="okc">Créer mon compte et commencer (mode Internet)</button>':"")+'<button class="btn'+(first?" g":"")+'" id="ok">'+(first?"Continuer sans compte (mode local)":"Enregistrer")+"</button>"+
+  ''+(first?'<div>'+countrySelectMarkup()+'<label for="aph">Numéro de téléphone</label><input type="text" id="aph" inputmode="tel" autocomplete="tel-national" placeholder="6XX XX XX XX"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="new-password" autocapitalize="none"></div><button class="btn" id="okc">Créer mon compte et commencer (mode Internet)</button>':"")+'<button class="btn'+(first?" g":"")+'" id="ok">'+(first?"Continuer sans compte (mode local)":"Enregistrer")+"</button>"+
   (first?"":'<button class="btn g" id="nt">Activer les notifications</button><button class="btn r" id="rs">Effacer toutes les données</button>')+
   '</div>';
   if(first)a.innerHTML="<header>"+LOGO+"</header><main><p class=st>BIENVENUE : CRÉEZ VOTRE PROFIL</p>"+body+"</main>";else shell(a,"MON PROFIL",body,"profile");
   $("pick").onclick=function(){$("file").click();};
-  if(first&&$("okc"))$("okc").onclick=function(){var n=$("nm").value.trim(),u=($("us").value||"").trim().toLowerCase(),ph=normPhone($("aph").value),pw=$("apw").value;
-    if(!n)return toast("Entrez votre nom");if(u&&!/^[a-z0-9_]{3,20}$/.test(u))return toast("Nom d’utilisateur : 3 à 20 lettres minuscules, chiffres ou _");if(!okPhone(ph))return toast("Numéro invalide : avec l’indicatif, par exemple +237…");if(pw.length<8)return toast("Mot de passe : 8 caractères minimum");
-    api("/api/register",{body:{phone:ph,name:n,password:pw}}).then(function(j){return j._ok?j:(/déjà inscrit|ACCOUNT_ALREADY_EXISTS/.test(j.error||"")?api("/api/login",{body:{phone:ph,password:pw}}):j);}).then(function(j){if(!j._ok)return toast(apiMessage(j.error));S.profile={name:n,user:u,photo:tmpPhoto};refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="list";render();toast("Connecté : "+j.phone);}).catch(function(){toast("Serveur injoignable : ouvrez l’application depuis son adresse https, ou continuez sans compte");});};
+  if(first&&$("okc"))$("okc").onclick=function(){
+    var n=$("nm").value.trim(),u=($("us").value||"").trim().toLowerCase(),ph=selectedRegistrationPhone(),pw=$("apw").value,button=$("okc");
+    if(!n)return toast("Entrez votre nom");
+    if(u&&!/^[a-z0-9_]{3,20}$/.test(u))return toast("Nom d’utilisateur : 3 à 20 lettres minuscules, chiffres ou _");
+    if(!okPhone(ph))return toast("Numéro invalide : avec l’indicatif, par exemple +237…");
+    if(pw.length<8)return toast("Mot de passe : 8 caractères minimum");
+    if(button.disabled)return;button.disabled=true;button.textContent="Création du compte…";
+    api("/api/register",{body:{phone:ph,name:n,password:pw}}).then(function(j){
+      return j._ok?j:(j.error==="ACCOUNT_ALREADY_EXISTS"?api("/api/login",{body:{phone:ph,password:pw}}):j);
+    }).then(function(j){
+      if(!j._ok)return toast(apiMessage(j.error));
+      if(!j.token||!j.refreshToken)return toast("Réponse serveur incomplète. Réessaie.");
+      S.profile={name:n,user:u,photo:tmpPhoto};refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;
+      S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="list";render();toast("Compte prêt : "+j.phone);
+    }).catch(function(){toast("Serveur injoignable : vérifie la connexion puis réessaie.");}).finally(function(){
+      if(button.isConnected){button.disabled=false;button.textContent="Créer mon compte et commencer (mode Internet)";}
+    });
+  };
   $("file").onchange=function(){var f=this.files[0];if(!f)return;readPhoto(f,function(d){tmpPhoto=d;$("ph").innerHTML=avatar({name:$("nm").value||"?",photo:d},"xl");});};
   $("ok").onclick=function(){
     var n=$("nm").value.trim(),u=$("us").value.trim().toLowerCase();
@@ -794,13 +809,14 @@ function startLive(){
   });
   ES.on('disconnect',function(){LIVE=false;upd();});
   ES.on('connect_error',function(){LIVE=false;upd();});
+  startCallPoll();
 }
-function logoutAccount(){var ac=S.acc;if(!ac)return;var token=ac.token;var finish=function(){if(ES)ES.close();ES=null;LIVE=false;delete S.acc;refreshTokenMemory=null;delete S.refreshToken;save();render();};var revoke=refreshTokenMemory?api("/api/logout",{body:{refreshToken:refreshTokenMemory}}).catch(function(){}):Promise.resolve();if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(!sub)return;return fetch("/api/push/subscription",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){}).then(function(){return sub.unsubscribe().catch(function(){});});});}).catch(function(){}).then(function(){return revoke;}).then(finish);}else revoke.then(finish);}
+function logoutAccount(){var ac=S.acc;if(!ac)return;var token=ac.token;var finish=function(){if(CPOLL){clearInterval(CPOLL);CPOLL=null;}if(ES)ES.close();ES=null;LIVE=false;delete S.acc;refreshTokenMemory=null;delete S.refreshToken;save();render();};var revoke=refreshTokenMemory?api("/api/logout",{body:{refreshToken:refreshTokenMemory}}).catch(function(){}):Promise.resolve();if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription().then(function(sub){if(!sub)return;return fetch("/api/push/subscription",{method:"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({endpoint:sub.endpoint})}).catch(function(){}).then(function(){return sub.unsubscribe().catch(function(){});});});}).catch(function(){}).then(function(){return revoke;}).then(finish);}else revoke.then(finish);}
 function renderAcct(a){
   var ac=S.acc;
   a.innerHTML='<header class="ch"><button class="ib" id="bk">←</button><div class="logo"><h1 style="font-size:17px">Mon compte</h1></div></header><main><div class="form">'+
   (ac?'<div class="opt"><h3>Connecté</h3>Numéro : '+esc(ac.phone)+'<br>Nom : '+esc(ac.name)+'</div><div class="opt"><h3>Profils</h3><p class="note">Jusqu’à 3 profils distincts. Les conversations et messages privés sont associés au profil actif.</p><div id="profileCount" class="dm">Chargement…</div><div id="profileManager">Chargement des profils…</div><button class="btn g" id="addProfile">Ajouter un profil</button></div><button class="btn r" id="lo">Se déconnecter</button>':
-  '<div><label for="aph">Numéro de téléphone (avec l’indicatif, ex. +237…)</label><input type="text" id="aph" inputmode="tel" placeholder="+237 6XX XX XX XX"></div><div><label for="anm">Votre nom (pour l’inscription)</label><input type="text" id="anm" maxlength="30"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="current-password" autocapitalize="none"></div><button class="btn" id="rg">S’inscrire</button><button class="btn g" id="li">Se connecter</button>')+
+  '<div>'+countrySelectMarkup()+'<label for="aph">Numéro de téléphone</label><input type="text" id="aph" inputmode="tel" autocomplete="tel-national" placeholder="6XX XX XX XX"></div><div><label for="anm">Votre nom (pour l’inscription)</label><input type="text" id="anm" maxlength="30"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="current-password" autocapitalize="none"></div><button class="btn" id="rg">S’inscrire</button><button class="btn g" id="li">Se connecter</button>')+
   '<div class="note">Numéro non vérifié par SMS.</div></div></main>';
   $("bk").onclick=function(){view="settings";render();};
   if(ac){
@@ -827,7 +843,26 @@ function renderAcct(a){
     loadProfileManager();
     $("addProfile").onclick=function(){var name=prompt("Nom du nouveau profil");if(name===null)return;api("/api/profiles",{body:{name:name}}).then(function(j){if(!j._ok)return toast(j.message||j.error||(j.status===409?"Trois profils maximum.":"Création impossible"));loadProfileManager();toast("Profil ajouté");}).catch(function(){toast("Serveur injoignable");});};
     $("lo").onclick=logoutAccount;return;}
-  function go(k){var ph=normPhone($("aph").value);if(!okPhone(ph))return toast("Numéro invalide");api("/api/"+k,{body:{phone:ph,password:$("apw").value,name:$("anm").value}}).then(function(j){if(!j._ok)return toast(apiMessage(j.error));refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="settings";render();toast("Connecté : "+j.phone);}).catch(function(){toast("Serveur injoignable : ouvrez l’application depuis l’adresse du serveur.");});}
+  function go(k){
+    var isRegister=k==="register",ph=selectedRegistrationPhone(),name=($("anm").value||"").trim(),password=$("apw").value||"";
+    if(!okPhone(ph))return toast("Numéro invalide : utilise le format international, par exemple +237…");
+    if(isRegister&&!name)return toast("Entrez votre nom pour créer le compte");
+    if(isRegister&&password.length<8)return toast("Mot de passe : 8 caractères minimum");
+    if(!isRegister&&!password)return toast("Entre ton mot de passe");
+    var buttons=[$("rg"),$("li")];buttons.forEach(function(b){if(b)b.disabled=true;});
+    var submit=isRegister?$("rg"):$("li"),oldText=submit.textContent;submit.textContent=isRegister?"Création…":"Connexion…";
+    api("/api/"+k,{body:{phone:ph,password:password,name:name}}).then(function(j){
+      if(!j._ok)return toast(apiMessage(j.error));
+      if(!j.token||!j.refreshToken)return toast("Réponse serveur incomplète. Réessaie.");
+      refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;
+      S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};
+      if(!S.profile)S.profile={name:j.name||name,user:"",photo:null};
+      save();startLive();view="settings";render();toast(isRegister?"Compte créé et connecté : "+j.phone:"Connecté : "+j.phone);
+    }).catch(function(){toast("Serveur injoignable. Vérifie la connexion puis réessaie.");}).finally(function(){
+      buttons.forEach(function(b){if(b)b.disabled=false;});
+      if(submit&&submit.isConnected)submit.textContent=oldText;
+    });
+  }
   $("rg").onclick=function(){go("register");};$("li").onclick=function(){go("login");};
 }
 function limitBytes(){return((S.acc&&S.acc.plan==="premium")?700:250)*1048576;}
@@ -872,7 +907,7 @@ function buildDr(){
     ["info","À propos","about"],
     ["logout","Se déconnecter","logout"]
   ];
-  var plan=S.acc&&S.acc.plan==="premium"?"PREMIUM":"GRATUIT",profile=S.profile||{name:"MARKEZ"};
+  var plan=S.acc&&S.acc.plan==="creator"?"CRÉATEUR (À VIE)":(hasPremiumAccess()?"PREMIUM":"GRATUIT"),profile=S.profile||{name:"MARKEZ"};
   var hero='<div class="drawer-profile"><div class="drawer-avatar">'+avatar(profile,"s")+'</div><div class="drawer-profile-copy"><strong>'+esc(profile.name||"MARKEZ")+'</strong><span><i></i> '+(S.acc&&sessionOk()?"En ligne":"Connecté")+'</span></div><span class="drawer-chevron">⌄</span></div>';
   var premium='<div class="it drawer-premium" data-v="premium"><span><svg class="drawer-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 5 4 4-8 4 8 5-4-2 12H5z"/></svg></span><span><b>BitChat Premium</b><small>Profitez de plus d’avantages</small></span><strong>›</strong></div>';
   var groups='<div class="drawer-section">'+go.slice(0,4).map(function(x){return'<div class="it" data-v="'+x[2]+'">'+referenceDrawerIcon(x[0])+'<span>'+x[1]+"</span></div>";}).join("")+'</div><div class="dr-divider"></div><div class="drawer-section">'+go.slice(4,8).map(function(x){return'<div class="it" data-v="'+x[2]+'">'+referenceDrawerIcon(x[0])+'<span>'+x[1]+"</span>"+(x[2]==="acct"?'<small class="profile-limit" id="drawerProfileCount">(…)</small>':"")+'</div>';}).join("")+'</div>';
@@ -987,12 +1022,20 @@ function notifBind(){if(!$("nq"))return;$("nq").onclick=function(){if(!("Notific
 var REC=null;
 function sendAtt(b,name,text){var c=contact(cur);if(!c||c.group)return;if(c.blocked)return toast("Débloquez ce contact pour lui écrire (menu ⋮)");if(b.size>3000000)return toast("Fichier trop gros (3 Mo maximum)");if(usedBytes()+b.size>limitBytes())return toast("Stockage plein ("+limitBytes()/1048576+" Mo)");var key=uid();
   idbPut(key,b).then(function(){var m={id:uid(),from:"me",text:text,ts:Date.now(),ex:c.eph?Date.now()+c.eph*1000:undefined,att:{key:key,name:name,type:b.type,size:b.size}};(S.msgs[cur]=S.msgs[cur]||[]).push(m);save();renderChat($("app"));sendOne(c,m);if(S.cfg&&S.cfg.mode==="sms")toast("Les messages vocaux ne passent pas par SMS");}).catch(function(){toast("Enregistrement impossible");});}
-function recToggle(){if(REC){REC.stop();return;}
-  if(!navigator.mediaDevices||!window.MediaRecorder||!window.isSecureContext)return toast("Micro indisponible ici : il faut localhost ou une adresse https");
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){var ch=[],t0=Date.now(),mr=new MediaRecorder(st,{audioBitsPerSecond:24000});REC=mr;
-    mr.ondataavailable=function(e){if(e.data.size)ch.push(e.data);};
-    mr.onstop=function(){st.getTracks().forEach(function(x){x.stop();});REC=null;var d=Math.round((Date.now()-t0)/1000),b=new Blob(ch,{type:mr.mimeType||"audio/webm"});if($("mic"))$("mic").textContent="◖";if(d<1)return toast("Message trop court");sendAtt(b,"vocal.webm","Message vocal ("+Math.floor(d/60)+":"+("0"+d%60).slice(-2)+")");};
-    mr.start();if($("mic"))$("mic").textContent="■";toast("Enregistrement en cours · appuie sur ■ pour terminer");}).catch(function(){toast("Micro refusé ou indisponible");});}
+function recToggle(){if(REC){try{if(REC.state!=="inactive")REC.stop();}catch(e){}return;}
+  if(!navigator.mediaDevices||!window.MediaRecorder||!window.isSecureContext)return toast("Micro indisponible : ouvre MARKEZ MESSAGE depuis son adresse HTTPS");
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(function(st){
+    var ch=[],t0=Date.now(),types=["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"],mime="";
+    for(var i=0;i<types.length;i++){if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(types[i])){mime=types[i];break;}}
+    var mr;try{mr=new MediaRecorder(st,mime?{mimeType:mime,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});}catch(e){st.getTracks().forEach(function(x){x.stop();});throw e;}
+    REC=mr;var finished=false;
+    function release(){st.getTracks().forEach(function(x){try{x.stop();}catch(e){}});if(REC===mr)REC=null;if($("mic"))$("mic").textContent="◖";}
+    mr.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data);};
+    mr.onerror=function(){if(finished)return;finished=true;release();toast("Enregistrement interrompu. Vérifie l’autorisation du micro puis réessaie.");};
+    mr.onstop=function(){if(finished)return;finished=true;var duration=Math.round((Date.now()-t0)/1000),type=mr.mimeType||mime||"audio/webm",blob=new Blob(ch,{type:type});release();if(duration<1||!blob.size)return toast("Message vocal vide ou trop court");var ext=/ogg/i.test(type)?"ogg":/mp4/i.test(type)?"m4a":"webm";sendAtt(blob,"vocal."+ext,"Message vocal ("+Math.floor(duration/60)+":"+("0"+duration%60).slice(-2)+")");};
+    try{mr.start(1000);}catch(e){release();throw e;}
+    if($("mic"))$("mic").textContent="■";toast("Enregistrement en cours · appuie sur ■ pour terminer");
+  }).catch(function(e){var msg=e&&e.name==="NotAllowedError"?"Autorisation du micro refusée. Autorise le micro dans les réglages du navigateur.":e&&e.name==="NotFoundError"?"Aucun micro disponible sur cet appareil.":"Impossible de démarrer le micro. Réessaie.";toast(msg);});}
 function sheet(title,items,kind){var o=document.createElement("div");o.className="sheet"+(kind?" "+kind:"");var hero=kind==="main-menu-sheet"?'<div class="menu-hero">'+LOGO+'<p>Connecté partout, toujours avec vous</p></div>':"";var cancel=kind==="main-menu-sheet"?"":'<button class="btn" data-i="-1">Annuler</button>';o.innerHTML='<div>'+hero+'<p class="st" style="margin:4px 6px">'+esc(title)+"</p>"+items.map(function(x,i){return'<button class="btn g" data-i="'+i+'">'+x[0]+"</button>";}).join("")+cancel+"</div>";
   document.body.appendChild(o);o.onclick=function(e){if(e.target===o)o.remove();};Array.prototype.forEach.call(o.querySelectorAll("button"),function(b){b.onclick=function(){var i=+b.getAttribute("data-i");o.remove();if(i>=0)items[i][1]();};});}
 var CHAT_COLORS=[["#00c896","Turquoise"],["#4fa3e0","Bleu ciel"],["#f0a030","Orange"],["#e07ab0","Rose"],["#a58be0","Violet"],["#e35d6a","Corail"],["#4b83d1","Bleu profond"],["#7cba59","Vert"],["#d28a45","Ambre"],["#36a6a6","Aqua"],["#8b78c8","Lavande"],["#d65c9f","Fuchsia"],["#6f8799","Ardoise"],["#c0a34d","Or"],["#547b5b","Sapin"],["#b76b4c","Terracotta"]];
@@ -1106,8 +1149,8 @@ function callPoll(){}
 function media(v){return{audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:v?{width:{ideal:640,max:960},height:{ideal:360,max:540},frameRate:{ideal:24,max:30}}:false};}
 function mkPc(peer){return api("/api/ice").catch(function(){return{iceServers:[{urls:"stun:stun.l.google.com:19302"}]};}).then(function(cfg){var servers=cfg&&Array.isArray(cfg.iceServers)&&cfg.iceServers.length?cfg.iceServers:[{urls:"stun:stun.l.google.com:19302"}];var pc=new RTCPeerConnection({iceServers:servers});
   pc.onicecandidate=function(e){if(!e.candidate)return;var candidate=e.candidate.toJSON();if(CALL&&CALL.peer===peer&&!CALL.signalingReady){(CALL.pendingIce=CALL.pendingIce||[]).push(candidate);}else{csend(peer,"ice",candidate).catch(function(){});}};
-  pc.ontrack=function(e){var v=$("rv");if(v){v.srcObject=e.streams[0];if(CALL&&CALL.vid){var badge=$("callPeerAvatar");if(badge)badge.remove();}}};
-  pc.onconnectionstatechange=function(){var s=pc.connectionState;if(s==="connected"&&CALL){CALL.ok=1;var t=$("cst");if(t)t.textContent="En ligne";}if((s==="failed"||s==="closed")&&CALL&&CALL.pc===pc)endCall(s==="failed"?"Connexion directe impossible sur ce réseau":"Appel terminé");};
+  pc.ontrack=function(e){var v=$("rv");if(v){var stream=e.streams&&e.streams[0]?e.streams[0]:new MediaStream([e.track]);v.srcObject=stream;var play=v.play();if(play&&play.catch)play.catch(function(){});if(CALL&&CALL.vid){var badge=$("callPeerAvatar");if(badge)badge.remove();}}};
+  pc.onconnectionstatechange=function(){if(!CALL||CALL.pc!==pc)return;var state=pc.connectionState,t=$("cst");if(state==="connected"){CALL.ok=1;if(CALL.disconnectTimer)clearTimeout(CALL.disconnectTimer);CALL.disconnectTimer=null;if(t)t.textContent="En ligne";return;}if(state==="disconnected"){if(t)t.textContent="Rétablissement de la connexion…";if(!CALL.disconnectTimer)CALL.disconnectTimer=setTimeout(function(){if(CALL&&CALL.pc===pc&&pc.connectionState!=="connected")endCall("Connexion interrompue. Réessaie lorsque le réseau est stable.");},12000);return;}if(state==="failed"||state==="closed")endCall(state==="failed"?"Connexion directe impossible sur ce réseau STUN":"Appel terminé");};
   return pc;});}
 function flushCallIce(){if(!CALL)return;var pending=CALL.pendingIce||[];CALL.pendingIce=[];CALL.signalingReady=true;pending.forEach(function(candidate){csend(CALL.peer,"ice",candidate).catch(function(){});});}
 function callUI(name,txt,photo){var d=document.createElement("div");d.id="callui";d.style.cssText="position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;flex-direction:column";
@@ -1116,8 +1159,8 @@ function callUI(name,txt,photo){var d=document.createElement("div");d.id="callui
   $("cmu").onclick=function(){CALL.st.getAudioTracks().forEach(function(t){t.enabled=!t.enabled;});};
   $("ccm").onclick=function(){CALL.st.getVideoTracks().forEach(function(t){t.enabled=!t.enabled;});};
   $("chg").onclick=function(){if(CALL){csend(CALL.peer,"end").catch(function(){});endCall("Appel terminé");}};}
-function endCall(msg){clearInterval(CPOLL);CPOLL=null;if(CALL){clearTimeout(CALL.t);try{CALL.st&&CALL.st.getTracks().forEach(function(t){t.stop();});}catch(e){}try{CALL.pc&&CALL.pc.close();}catch(e){}}CALL=null;ICEQ=[];var d=$("callui");if(d)d.remove();if(msg)toast(msg);}
-function startCallPoll(){clearInterval(CPOLL);CPOLL=null;}
+function endCall(msg){if(CALL){clearTimeout(CALL.t);if(CALL.disconnectTimer)clearTimeout(CALL.disconnectTimer);try{CALL.st&&CALL.st.getTracks().forEach(function(t){t.stop();});}catch(e){}try{CALL.pc&&CALL.pc.close();}catch(e){}}CALL=null;ICEQ=[];var d=$("callui");if(d)d.remove();if(msg)toast(msg);}
+function startCallPoll(){if(CPOLL)clearInterval(CPOLL);loadPendingCalls();CPOLL=setInterval(function(){if(S.acc&&sessionOk())loadPendingCalls();else{clearInterval(CPOLL);CPOLL=null;}},5000);}
 function startCall(c,vid){if(!c||!c.phone||c.group)return toast("Appel : seulement avec un contact qui a un numéro");if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord");if(CALL||INC)return;
   if(!navigator.mediaDevices||!window.RTCPeerConnection||!window.isSecureContext)return toast("Appel impossible ici : il faut une adresse https");
   
@@ -1181,28 +1224,35 @@ function renderComm(a){shell(a,"COMMUNAUTÉS",'<div class="form community-page">
   $("cmb").onclick=function(){var n=$("cmn").value.trim();if(!n)return toast("Donnez un nom");if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord (Réglages)");api("/api/community",{body:{name:n,desc:$("cmd").value.trim()}}).then(function(j){if(!j._ok)return toast(apiMessage(j.error));openGroup(j);}).catch(function(){toast("Serveur injoignable");});};
   loadComm();}
 function loadPay(){var e=$("pmine");if(!e||!S.acc||!sessionOk())return;api("/api/pay/mine").then(function(j){if(!$("pmine"))return;var L=j.list||[];$("pmine").innerHTML=L.length?'<p class="st">Mes demandes</p>'+L.map(function(r){return'<div class="row"><div class="mid"><div class="nm">'+({orange:"Orange Money",momo:"MTN MoMo",visa:"Visa",mastercard:"Mastercard",amex:"American Express",paypal:"PayPal"}[r.method]||r.method)+" · "+(r.billing_period==="annual"?"Annuel":"Mensuel")+" · "+esc(r.ref)+'</div><div class="pv">'+Number(r.amount_xaf||0).toLocaleString("fr-FR")+" FCFA · "+ago(r.ts)+'</div></div><div class="meta">'+(r.status==="approved"?"✓ validée":r.status==="refused"?"× refusée":"◷ en attente")+"</div></div>";}).join(""):"";}).catch(function(){});}
-function renderPay(a){shell(a,"S’ABONNER",'<div class="form"><div class="opt"><h3>◇ Premium</h3><p>Mensuel : 3 000 FCFA</p><p>Annuel : 32 400 FCFA — 10 % de réduction (3 600 FCFA économisés)</p><div id="pinfo">…</div></div><div class="opt"><h3>Choisir l’abonnement</h3><label for="pperiod">Durée</label><select id="pperiod"><option value="monthly">Mensuel · 3 000 FCFA</option><option value="annual">Annuel · 32 400 FCFA (−10 %)</option></select><label>Moyen de paiement</label><select id="pmt">'+opts([["orange","Orange Money"],["momo","MTN MoMo"],["visa","Visa"],["mastercard","Mastercard"],["amex","American Express"],["paypal","PayPal"]])+'</select><label>Référence de transaction (parcours manuel temporaire)</label><input type="text" id="pref" maxlength="40"><button class="btn" id="psd" style="margin-top:8px">Envoyer ma demande</button><small>Les paiements automatiques seront activés après configuration et validation du prestataire. Ne saisis jamais ton numéro de carte, ton code secret ou ton mot de passe ici.</small></div><div id="pmine"></div><button class="btn g" id="pup">Actualiser mon statut</button></div>',"settings");
+function renderPay(a){if(S.acc&&S.acc.plan==="creator"){view="sub";return render();}shell(a,"S’ABONNER",'<div class="form"><div class="opt"><h3>◇ Premium</h3><p>Mensuel : 3 000 FCFA</p><p>Annuel : 32 400 FCFA — 10 % de réduction (3 600 FCFA économisés)</p><div id="pinfo">…</div></div><div class="opt"><h3>Choisir l’abonnement</h3><label for="pperiod">Durée</label><select id="pperiod"><option value="monthly">Mensuel · 3 000 FCFA</option><option value="annual">Annuel · 32 400 FCFA (−10 %)</option></select><label>Moyen de paiement</label><select id="pmt">'+opts([["orange","Orange Money"],["momo","MTN MoMo"],["visa","Visa"],["mastercard","Mastercard"],["amex","American Express"],["paypal","PayPal"]])+'</select><label>Référence de transaction (parcours manuel temporaire)</label><input type="text" id="pref" maxlength="40"><button class="btn" id="psd" style="margin-top:8px">Envoyer ma demande</button><small>Les paiements automatiques seront activés après configuration et validation du prestataire. Ne saisis jamais ton numéro de carte, ton code secret ou ton mot de passe ici.</small></div><div id="pmine"></div><button class="btn g" id="pup">Actualiser mon statut</button></div>',"settings");
   api("/api/pay/info").then(function(j){if($("pinfo"))$("pinfo").textContent=j.info||"Les paiements automatiques seront disponibles après configuration du prestataire.";}).catch(function(){});
   $("psd").onclick=function(){if(!S.acc||!sessionOk())return toast("Connectez-vous d’abord (Réglages)");api("/api/pay/request",{body:{method:$("pmt").value,ref:$("pref").value,period:$("pperiod").value}}).then(function(j){if(!j._ok)return toast(apiMessage(j.error));$("pref").value="";toast("Demande enregistrée, activation après vérification");loadPay();}).catch(function(){toast("Serveur injoignable");});};
-  $("pup").onclick=function(){refreshSession();loadPay();setTimeout(function(){toast(S.acc&&S.acc.plan==="premium"?"Premium actif":"Pas encore activé");},1200);};
+  $("pup").onclick=function(){refreshSession();loadPay();setTimeout(function(){toast(hasPremiumAccess()?"Accès Créateur/Premium actif":"Pas encore activé");},1200);};
   loadPay();}
 function cmpHtml(){return'<table class="cmp"><tr><th></th><th>Gratuit</th><th>Premium</th></tr><tr><td>Prix</td><td>0</td><td>3000 FCFA/mois</td></tr><tr><td>Stockage</td><td>250 Mo</td><td>700 Mo</td></tr><tr><td>Messages vocaux</td><td>3 minutes maximum</td><td>5 minutes maximum</td></tr><tr><td>Publicités</td><td>Oui</td><td>Non</td></tr></table>';}
 function storCard(){var n=usedBytes(),lim=limitBytes(),p=Math.max(1,Math.min(100,n/lim*100));var t=n<1048576?(n/1024).toFixed(1)+" Ko":(n/1048576).toFixed(2)+" Mo";return'<div class="opt"><h3>▣ Stockage : '+t+' sur '+(lim/1048576)+' Mo</h3><div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden"><div style="height:8px;width:'+p+'%;background:var(--green)"></div></div><p style="margin-top:8px">Messages, photos et fichiers conservés sur ce téléphone. Limite : 250 Mo en gratuit, 700 Mo en Premium. Sur le téléphone, cette limite peut être contournée ; sur le serveur, elle est imposée par le serveur.</p></div>';}
 function renderPremium(a){trackCreatorEvent("premium_view");var f=["Stockage de 700 Mo au lieu de 250 Mo","Messages vocaux jusqu’à 5 minutes au lieu de 3","Sans publicité","Sauvegarde cloud plus grande","Fichiers partagés plus volumineux","Personnalisation avancée"];
+  if(S.acc&&S.acc.plan==="creator"){shell(a,"AVANTAGES CRÉATEUR",'<div class="form"><div class="opt"><h3>◇ Tous les avantages Premium sont inclus à vie</h3><p>Ton compte Créateur bénéficie gratuitement de toutes les fonctionnalités et de tous les niveaux de MARKEZ MESSAGE, sans paiement ni expiration.</p>'+f.map(function(x){return"<p>✓ "+x+"</p>";}).join("")+'</div></div>',"settings");return;}
   shell(a,"PREMIUM",'<div class="form"><div class="opt"><h3>◇ Premium : 3000 FCFA par mois</h3>'+cmpHtml()+'</div><div class="opt"><h3>Ce que Premium apporte</h3>'+f.map(function(x){return"• "+x;}).join("<br>")+'</div><button class="btn" id="psub">S’abonner</button></div>',"settings");
   $("psub").onclick=function(){trackCreatorEvent("subscription_attempt");view="pay";render();};}
-function renderSub(a){var p=S.acc&&S.acc.plan==="premium";var expiry=p&&S.acc.until?new Date(S.acc.until).toLocaleDateString("fr-FR"):"";
-  shell(a,"MON ABONNEMENT",'<div class="form"><div class="opt"><h3>Version : '+(p?"PREMIUM":"GRATUIT")+'</h3>'+(p?"Actif jusqu’au "+expiry+".":"Aucun abonnement actif.")+(p&&S.acc.until?'<p class="pv">Date d’expiration : '+expiry+'</p>':"")+'</div><button class="btn" id="psub">'+(p?"Prolonger mon abonnement":"S’abonner")+'</button></div>',"settings");
-  $("psub").onclick=function(){view="pay";render();};}
+function renderSub(a){var p=hasPremiumAccess(),creator=Boolean(S.acc&&S.acc.plan==="creator"),expiry=p&&S.acc.until?new Date(S.acc.until).toLocaleDateString("fr-FR"):"";
+  shell(a,"MON ABONNEMENT",'<div class="form"><div class="opt"><h3>Version : '+(creator?"CRÉATEUR À VIE":(p?"PREMIUM":"GRATUIT"))+'</h3>'+(creator?"Accès gratuit à vie à toutes les fonctionnalités, sans abonnement ni expiration.":(p?"Actif jusqu’au "+expiry+".":"Aucun abonnement actif."))+(p&&S.acc.until?'<p class="pv">Date d’expiration : '+expiry+'</p>':"")+'</div>'+(creator?"":'<button class="btn" id="psub">'+(p?"Prolonger mon abonnement":"S’abonner")+'</button>')+'</div>',"settings");
+  if(!creator)$("psub").onclick=function(){view="pay";render();};}
 function renderCreator(a){
-  shell(a,"ESPACE CRÉATEUR",'<div class="form"><div class="note">Espace réservé au compte Créateur autorisé par le serveur. Les statistiques sont agrégées et ne contiennent pas le contenu des messages ni les numéros des utilisateurs.</div><div id="creatorStats" class="opt">Chargement des statistiques…</div></div>',"creator");
-  if(!S.acc||!sessionOk()){ $("creatorStats").textContent="Connecte-toi avec le compte Créateur autorisé."; return; }
+  shell(a,"ESPACE CRÉATEUR",'<div class="form"><div class="opt"><h3>◇ Espace Créateur officiel</h3><p>Tableau de bord privé, réservé au compte Créateur autorisé. Tes privilèges Créateur sont indépendants de l’abonnement standard.</p><p class="pv">Les données affichées sont agrégées. Aucun message privé, contact, numéro ou argent transféré entre utilisateurs n’est accessible ici.</p></div><div id="creatorStats" class="opt">Vérification sécurisée du compte Créateur…</div></div>',"creator");
+  var box=$("creatorStats");
+  if(!S.acc||!sessionOk()){box.innerHTML='<h3>Connexion requise</h3><p>Connecte-toi avec le compte Créateur sécurisé pour ouvrir cet espace.</p><button class="btn" id="creatorLogin">Ouvrir la connexion</button>';var login=$("creatorLogin");if(login)login.onclick=function(){view="acct";render();};return;}
   api("/api/creator/dashboard").then(function(j){
     var e=$("creatorStats");if(!e)return;
-    if(!j._ok){e.textContent=j.error==="CREATOR_ACCESS_DENIED"?"Accès réservé au compte Créateur.":j.error==="CREATOR_NOT_CONFIGURED"?"Le compte Créateur n’est pas encore configuré de manière sécurisée sur le serveur.":"Statistiques indisponibles : "+(j.error||"erreur serveur");return;}
-    var v=j.visitors||{},p=j.payments||{};
-    e.innerHTML='<h3>Activité</h3><p>Visites totales : <b>'+v.total+'</b></p><p>Visiteurs uniques : <b>'+v.unique+'</b></p><p>Vues Premium : <b>'+j.premiumPageViews+'</b></p><p>Tentatives d’abonnement : <b>'+j.subscriptionAttempts+'</b></p><hr style="border-color:var(--line);margin:10px 0"><h3>Abonnements</h3><p>En attente : <b>'+p.pending+'</b></p><p>Approuvés : <b>'+p.approved+'</b></p><p>Refusés : <b>'+p.refused+'</b></p><p>Conversion indicative : <b>'+j.conversionRate+'%</b></p><hr style="border-color:var(--line);margin:10px 0"><h3>Revenus et retraits</h3><p>'+esc(j.revenue.note)+'</p><p>'+esc(j.payouts.note)+'</p>';
-  }).catch(function(){var e=$("creatorStats");if(e)e.textContent="Impossible de joindre le serveur."});
+    if(!j._ok){
+      var msg=j.error==="CREATOR_ACCESS_DENIED"?"Ce compte n’est pas autorisé à ouvrir l’Espace Créateur.":j.error==="CREATOR_NOT_CONFIGURED"?"L’identifiant exclusif du Créateur doit être configuré dans les secrets du serveur.":j.error==="ANALYTICS_NOT_CONFIGURED"?"Le secret privé des statistiques doit être configuré sur le serveur.":j.error==="DATABASE_UNAVAILABLE"?"La base de données du serveur est indisponible.":"Tableau de bord indisponible : "+(j.error||"erreur serveur");
+      e.innerHTML='<h3>Accès ou configuration indisponible</h3><p>'+esc(msg)+'</p><button class="btn g" id="creatorRetry">Réessayer</button>';
+      var retry=$("creatorRetry");if(retry)retry.onclick=function(){renderCreator(a);};return;
+    }
+    var v=j.visitors||{},p=j.payments||{},rev=j.revenue||{},pay=j.payouts||{};
+    e.innerHTML='<h3>Vue générale</h3><div class="cmp"><table style="width:100%;border-collapse:collapse"><tr><td style="padding:8px;border-bottom:1px solid var(--line)">Visites</td><td style="padding:8px;border-bottom:1px solid var(--line);text-align:right"><b>'+Number(v.total||0)+'</b></td></tr><tr><td style="padding:8px;border-bottom:1px solid var(--line)">Visiteurs uniques</td><td style="padding:8px;border-bottom:1px solid var(--line);text-align:right"><b>'+Number(v.unique||0)+'</b></td></tr><tr><td style="padding:8px;border-bottom:1px solid var(--line)">Vues Premium</td><td style="padding:8px;border-bottom:1px solid var(--line);text-align:right"><b>'+Number(j.premiumPageViews||0)+'</b></td></tr><tr><td style="padding:8px;border-bottom:1px solid var(--line)">Tentatives d’abonnement</td><td style="padding:8px;border-bottom:1px solid var(--line);text-align:right"><b>'+Number(j.subscriptionAttempts||0)+'</b></td></tr></table></div><h3 style="margin-top:14px">Abonnements</h3><p>Demandes en attente : <b>'+Number(p.pending||0)+'</b></p><p>Demandes approuvées : <b>'+Number(p.approved||0)+'</b></p><p>Demandes refusées : <b>'+Number(p.refused||0)+'</b></p><p>Conversion indicative : <b>'+Number(j.conversionRate||0)+'%</b></p><hr style="border-color:var(--line);margin:12px 0"><h3>Mes revenus Créateur</h3><p>'+esc(rev.note||"Les commissions seront affichées uniquement depuis le registre vérifié des commissions Créateur.")+'</p><p style="margin-top:8px">'+(rev.available&&rev.amountXaf!==null?"Commissions disponibles : "+Number(rev.amountXaf)+" FCFA":"Montant non disponible tant que le registre vérifié des commissions n’est pas connecté.")+'</p><hr style="border-color:var(--line);margin:12px 0"><h3>Mes retraits</h3><p>'+esc(pay.note||"Les demandes de retrait seront activées après intégration vérifiée du prestataire de paiement.")+'</p><hr style="border-color:var(--line);margin:12px 0"><h3>Sécurité du compte</h3><p>'+esc(j.sessionPolicy||"Une seule session active par compte.")+'</p><p class="pv">L’espace Créateur n’affiche jamais les fonds principaux transférés entre utilisateurs.</p><button class="btn g" id="creatorRefresh" style="margin-top:12px">Actualiser le tableau de bord</button>';
+    var refresh=$("creatorRefresh");if(refresh)refresh.onclick=function(){renderCreator(a);};
+  }).catch(function(){var e=$("creatorStats");if(e)e.innerHTML='<h3>Connexion au serveur impossible</h3><p>Les données privées n’ont pas été chargées.</p><button class="btn g" id="creatorRetry">Réessayer</button>';var retry=$("creatorRetry");if(retry)retry.onclick=function(){renderCreator(a);};});
 }
 function creatorVisitorId(){
   var key="markez_analytics_visitor_v1",id="";
@@ -1225,7 +1275,7 @@ function openSelfChat(){
       .catch(function(){openForProfile(null);});
   } else openForProfile(null);
 }
-function renderSettings(a){var prem=S.acc&&S.acc.plan==="premium";
+function renderSettings(a){var prem=hasPremiumAccess();
   var body='<div class="form"><div class="opt"><h3>◉ '+modeName()+' · '+(prem?"PREMIUM":"GRATUIT")+'</h3>'+(S.acc?"Compte : "+esc(S.acc.phone):"Aucun compte connecté.")+'<br><button class="btn g" id="va" style="margin-top:8px">'+(S.acc?"Mon compte":"Se connecter / S’inscrire")+'</button><button class="btn" id="vp" style="margin-top:8px">◇ Premium</button><button class="btn g" id="vs" style="margin-top:8px">Mon abonnement</button><button class="btn g" id="vpf" style="margin-top:8px">♙ Mon profil</button></div>'+
   cfgCard()+notifCard()+privCard()+trCard()+bkCard()+pwaCard()+'<button class="btn g" id="selfChat" type="button">✉ Messages à moi-même</button>'+
    '</div></div>';
