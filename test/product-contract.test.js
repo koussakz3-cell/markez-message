@@ -498,3 +498,19 @@ test('les indicateurs de saisie passent par Socket.IO authentifié et vérifient
   assert.match(html, /ES\.on\('typing:state'/);
   assert.doesNotMatch(html, /api\("\/api\/typing"/);
 });
+
+
+test('les quotas de pièces jointes appliquent 700 Mo aux comptes Premium et Créateur, 250 Mo au gratuit', () => {
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
+  assert.match(messages, /PREMIUM_ATTACHMENT_QUOTA_BYTES = 700 \* 1024 \* 1024/);
+  assert.match(messages, /process\.env\.CREATOR_ACCOUNT_ID/);
+  assert.match(messages, /req\.user\.id === process\.env\.CREATOR_ACCOUNT_ID/);
+  assert.match(messages, /premium_until/);
+  assert.match(messages, /creatorAccess \|\| premiumAccess/);
+  assert.match(messages, /maxBytes: maxQuota/);
+});
+
+test('le compte Créateur affiche explicitement son accès à vie sans date d’expiration', () => {
+  assert.match(html, /CRÉATEUR À VIE/);
+  assert.match(html, /Accès gratuit à vie à toutes les fonctionnalités, sans abonnement ni expiration/);
+});
