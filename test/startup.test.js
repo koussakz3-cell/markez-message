@@ -14,6 +14,9 @@ test('production startup serves HTTP immediately while database migrations run s
   assert.match(entry, /DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode/);
   assert.doesNotMatch(entry, /spawnSync|process\.exit/);
   assert.match(server, /server\.listen\(PORT, HOST/);
+  assert.ok(server.indexOf('server.listen(PORT, HOST') < server.indexOf('refreshDatabaseStatus()'),
+    'HTTP must bind before the first database readiness check');
+  assert.match(server, /if \(checkingDatabase\) return/);
 });
 
 test('SnapDeploy conventional health path returns HTTP 200 independently of PostgreSQL', () => {
