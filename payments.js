@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const { z } = require('zod');
 const { pool, isDatabaseAvailable } = require('./database');
 const { requireAuth } = require('./require-auth');
+const { notifyAccount } = require('./push');
 
 const requestSchema = z.object({
   method: z.enum(['orange', 'momo', 'visa', 'mastercard', 'amex', 'paypal']),
@@ -24,9 +25,19 @@ function adminAuthorized(req) {
   return crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected));
 }
 
+function notifyPayment(accountId, status) {
+  const messages = {
+    pending: 'Ta demande de paiement a été reçue et attend une vérification.',
+    approved: 'Ton paiement a été validé. Ton accès Premium est activé.',
+    refused: 'Ta demande de paiement a été refusée. Consulte les informations de paiement.'
+  };
+  return notifyAccount(accountId, 'MARKEZ MESSAGE · Paiement', messages[status] || 'Le statut de ton paiement a changé.', 'markez-payment-' + status, 300)
+    .catch(error => { console.error('Payment notification failed:', error.message); });
+}
+
 router.get('/info', requireAuth, (req, res) => {
   const info = process.env.PAYMENT_INSTRUCTIONS || '';
-  res.json({ _ok: true, info: info || 'Le paiement manuel n’est pas encore configuré. Aucun transfert ne doit être effectué avant la publication des coordonnées officielles.' });
+  res.json({ _ok: true, automaticPayments: false, info: info || 'Le paiement automatique n’est pas encore relié à un prestataire vérifié. Aucun transfert ne doit être effectué avant la publication des coordonnées officielles.' });
 });
 
 router.post('/request', requireAuth, async (req, res, next) => {
@@ -42,7 +53,9 @@ router.post('/request', requireAuth, async (req, res, next) => {
       [req.user.id, parsed.data.method, parsed.data.ref, parsed.data.period, parsed.data.period === 'annual' ? 32400 : 3000]
     );
     if (!result.rowCount) return res.status(409).json({ _ok: false, error: 'REFERENCE_ALREADY_SUBMITTED' });
-    res.status(201).json({ _ok: true, request: result.rows[0] });
+    // The pending state is deliberately not treated as a successful payment.
+    await notifyPayment(req.user.id, 'pending');
+    res.status(201).json({ _ok: true, request: result.rows[0], paymentState: 'pending' });
   } catch (error) { next(error); }
 });
 
@@ -65,6 +78,7 @@ router.post('/admin/review', async (req, res, next) => {
   if (!parsed.success) return res.status(400).json({ _ok: false, error: 'INVALID_REVIEW' });
   if (unavailable(res)) return;
   const client = await pool.connect();
+  let accountId;
   try {
     await client.query('BEGIN');
     const found = await client.query(
@@ -74,6 +88,7 @@ router.post('/admin/review', async (req, res, next) => {
     const payment = found.rows[0];
     if (!payment) { await client.query('ROLLBACK'); return res.status(404).json({ _ok: false, error: 'PAYMENT_NOT_FOUND' }); }
     if (payment.status !== 'pending') { await client.query('ROLLBACK'); return res.status(409).json({ _ok: false, error: 'PAYMENT_ALREADY_REVIEWED' }); }
+    accountId = payment.account_id;
     await client.query(
       'UPDATE payment_requests SET status=$2, reviewed_at=now() WHERE id=$1',
       [payment.id, parsed.data.decision]
@@ -89,6 +104,7 @@ router.post('/admin/review', async (req, res, next) => {
       );
     }
     await client.query('COMMIT');
+    await notifyPayment(accountId, parsed.data.decision);
     res.json({ _ok: true, status: parsed.data.decision });
   } catch (error) {
     await client.query('ROLLBACK');
