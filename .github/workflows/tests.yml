@@ -326,6 +326,11 @@ jobs:
             END IF;
           END
           \$\$;"
+      - name: Test real registration and login against the fresh PostgreSQL database
+        env:
+          DATABASE_URL: postgresql://markez_ci:markez_ci_only_password@127.0.0.1:5432/markez_migrate_ci
+          DATABASE_SSL: "false"
+        run: node scripts/smoke-registration.js
       - name: Verify Creator analytics migration
         env:
           PGPASSWORD: markez_ci_only_password
