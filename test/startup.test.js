@@ -14,8 +14,18 @@ test('production startup refuses to launch in limited mode without a database UR
   assert.match(entry, /require\('\.\.\/server'\)/);
 });
 
-test('deployment uses the guarded startup entry point instead of forcing migrations first', () => {
-  const config = fs.readFileSync(path.join(__dirname, '..', 'render.yaml'), 'utf8');
+test('Docker and managed deployment both use the guarded startup entry point', () => {
+  const root = path.join(__dirname, '..');
+  const config = fs.readFileSync(path.join(root, 'render.yaml'), 'utf8');
+  const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
   assert.match(config, /startCommand: node scripts\/start\.js/);
-  assert.doesNotMatch(config, /startCommand: node scripts\/migrate\.js && node server\.js/);
+  assert.match(dockerfile, /CMD \["node", "scripts\/start\.js"\]/);
+  assert.doesNotMatch(dockerfile, /exec node server\.js/);
+});
+
+test('production server refuses to serve registration in limited mode', () => {
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(server, /NODE_ENV === 'production'/);
+  assert.match(server, /if \(!databaseReady/);
+  assert.match(server, /refusing limited-mode production startup/);
 });
