@@ -51,8 +51,9 @@ test('ICE configuration is STUN-only and registration database failures are hand
 
 test('the original MARKEZ logo artwork is preserved while its outer glow animates accessibly',()=>{
  const logo=html.slice(html.indexOf('var LOGO='),html.indexOf('var LIVE='));
- assert.match(logo,/<svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE">/);
- assert.match(html,/<style id="original-logo-animation">[\\s\\S]*?@keyframes markezLogoAura/);
- assert.match(html,/\.logo-icon\\{animation:markezLogoAura 2\\.8s ease-in-out infinite/);
- assert.match(html,/@media\\(prefers-reduced-motion:reduce\\)\\{\\.logo-icon\\{animation:none!important\\}\\}/);
+ assert.ok(logo.includes('<svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE">'));
+ assert.ok(html.includes('<style id="original-logo-animation">'));
+ assert.ok(html.includes('.logo-icon{animation:markezLogoAura 2.8s ease-in-out infinite'));
+ assert.ok(html.includes('@keyframes markezLogoAura'));
+ assert.ok(html.includes('@media(prefers-reduced-motion:reduce){.logo-icon{animation:none!important}}'));
 });
