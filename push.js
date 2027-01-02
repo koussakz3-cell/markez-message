@@ -56,7 +56,7 @@ router.delete('/subscription', requireAuth, async (req, res, next) => {
     await pool.query('DELETE FROM push_subscriptions WHERE account_id = $1 AND endpoint = $2', [req.user.id, endpoint.data]);
     res.json({ ok: true });
   } catch (error) { next(error); }
-}
+});
 
 async function notifyAccount(accountId, title, body, tag, ttl = 60) {
   if (!vapidReady() || !isDatabaseAvailable()) return { sent: 0, skipped: true };
