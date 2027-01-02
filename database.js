@@ -17,7 +17,6 @@ const requiredTables = [
   'refresh_sessions',
   'conversations',
   'messages',
-  'phone_verification_challenges',
   'app_schema_migrations'
 ];
 
@@ -35,10 +34,6 @@ const requiredColumns = [
   ['refresh_sessions', 'refresh_token_hash'],
   ['refresh_sessions', 'expires_at'],
   ['refresh_sessions', 'revoked_at'],
-  ['phone_verification_challenges', 'phone_e164'],
-  ['phone_verification_challenges', 'expires_at'],
-  ['phone_verification_challenges', 'verified_at'],
-  ['phone_verification_challenges', 'consumed_at'],
   ['app_schema_migrations', 'filename'],
   ['app_schema_migrations', 'checksum']
 ];
