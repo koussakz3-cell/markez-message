@@ -85,6 +85,8 @@ test('l’écran de création demande le code SMS avant la création du compte',
 test('l’inscription utilise un formulaire SMS intégré et accessible sans fenêtre prompt bloquante', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('id="smsCode"'));
+  assert.ok(html.includes('id="smsStep" class="form" style="display:none"'));
+  assert.ok(html.includes('smsStep.style.display="flex"'));
   assert.ok(html.includes('autocomplete="one-time-code"'));
   assert.ok(html.includes('inputmode="numeric"'));
   assert.ok(html.includes('aria-live="polite"'));
