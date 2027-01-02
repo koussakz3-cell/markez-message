@@ -748,76 +748,29 @@ function renderProfile(a,first){
   var body='<div class="form"><div class="c"><div id="ph">'+avatar({name:p.name||"?",photo:p.photo},"xl")+'</div><input type="file" id="file" accept="image/*" hidden><button class="btn g" id="pick">Choisir une photo</button></div>'+
   '<div><label for="nm">Votre nom</label><input type="text" id="nm" maxlength="30" value="'+esc(p.name)+'" placeholder="Ex. Marc"></div>'+
   '<div><label for="us">Nom d’utilisateur</label><input type="text" id="us" maxlength="20" autocapitalize="none" value="'+esc(p.user||"")+'" placeholder="ex. marc_237"></div>'+
-  ''+(first?'<div>'+countrySelectMarkup()+'<label for="aph">Numéro de téléphone</label><input type="text" id="aph" inputmode="tel" autocomplete="tel-national" placeholder="6XX XX XX XX"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="new-password" autocapitalize="none"></div><button class="btn" id="okc">Envoyer le code SMS</button><div id="smsStep" class="form" style="display:none"><div class="note">Un code sera envoyé par SMS. Il est valable 10 minutes. Saisis-le ici pour terminer ton inscription.</div><label for="smsCode">Code reçu par SMS</label><input type="text" id="smsCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="Code de vérification"><div id="smsFeedback" class="note" role="status" aria-live="polite"></div><button class="btn" id="smsVerify">Vérifier et créer mon compte</button><button class="btn g" id="smsResend" type="button">Renvoyer le code SMS</button></div>':"")+'<button class="btn'+(first?" g":"")+'" id="ok">'+(first?"Continuer sans compte (mode local)":"Enregistrer")+"</button>"+
+  ''+(first?'<div>'+countrySelectMarkup()+'<label for="aph">Numéro de téléphone</label><input type="text" id="aph" inputmode="tel" autocomplete="tel-national" placeholder="6XX XX XX XX"></div><div><label for="apw">Mot de passe (8 caractères minimum)</label><input type="password" id="apw" minlength="8" maxlength="128" autocomplete="new-password" autocapitalize="none"></div><button class="btn" id="okc">Créer mon compte et commencer (mode Internet)</button>':"")+'<button class="btn'+(first?" g":"")+'" id="ok">'+(first?"Continuer sans compte (mode local)":"Enregistrer")+"</button>"+
   (first?"":'<button class="btn g" id="nt">Activer les notifications</button><button class="btn r" id="rs">Effacer toutes les données</button>')+
   '</div>';
   if(first)a.innerHTML="<header>"+LOGO+"</header><main><p class=st>BIENVENUE : CRÉEZ VOTRE PROFIL</p>"+body+"</main>";else shell(a,"MON PROFIL",body,"profile");
   $("pick").onclick=function(){$("file").click();};
-  if(first&&$("okc")){
-    var smsSent=false,smsBusy=false;
-    var signupButton=$("okc"),smsStep=$("smsStep"),smsCode=$("smsCode"),smsFeedback=$("smsFeedback");
-    function smsMessage(message,isError){
-      smsFeedback.textContent=message||"";
-      smsFeedback.style.color=isError?"#ff8b8b":"";
-      smsFeedback.setAttribute("role",isError?"alert":"status");
-    }
-    function signupData(){
-      var n=$("nm").value.trim(),u=($("us").value||"").trim().toLowerCase(),ph=selectedRegistrationPhone(),pw=$("apw").value;
-      if(!n){toast("Entrez votre nom");return null;}
-      if(u&&!/^[a-z0-9_]{3,20}$/.test(u)){toast("Nom d’utilisateur : 3 à 20 lettres minuscules, chiffres ou _");return null;}
-      if(!okPhone(ph)){toast("Numéro invalide : choisis le pays puis saisis ton numéro.");return null;}
-      if(pw.length<8){toast("Mot de passe : 8 caractères minimum");return null;}
-      return {name:n,user:u,phone:ph,password:pw};
-    }
-    function setBusy(value,label){
-      smsBusy=value;
-      signupButton.disabled=value;
-      $("smsVerify").disabled=value;
-      $("smsResend").disabled=value;
-      signupButton.textContent=label|| (smsSent?"Code envoyé":"Envoyer le code SMS");
-    }
-    function sendSignupCode(){
-      var data=signupData();if(!data||smsBusy)return;
-      setBusy(true,"Envoi du SMS…");smsMessage("Envoi du code en cours…",false);
-      api("/api/verification/send",{body:{phone:data.phone}}).then(function(result){
-        if(!result._ok)throw new Error(apiMessage(result.error));
-        smsSent=true;smsStep.style.display="flex";smsCode.focus();
-        signupButton.textContent="Code envoyé";
-        smsMessage("Code envoyé au "+data.phone+". Saisis-le ci-dessous. Pense à vérifier tes SMS.",false);
-      }).catch(function(error){
-        smsMessage(error&&error.message?error.message:"Envoi impossible. Vérifie ta connexion puis réessaie.",true);
-      }).finally(function(){setBusy(false,smsSent?"Code envoyé":"Envoyer le code SMS");});
-    }
-    function finishSignup(){
-      var data=signupData(),code=String(smsCode.value||"").trim();if(!data||smsBusy)return;
-      if(!/^\\d{4,10}$/.test(code)){smsMessage("Saisis le code numérique reçu par SMS.",true);smsCode.focus();return;}
-      setBusy(true,"Vérification du code…");smsMessage("Vérification du numéro…",false);
-      api("/api/verification/check",{body:{phone:data.phone,code:code}}).then(function(checked){
-        if(!checked._ok)throw new Error(apiMessage(checked.error));
-        smsMessage("Numéro vérifié. Création de ton compte…",false);
-        return api("/api/register",{body:{phone:data.phone,name:data.name,password:data.password}}).then(function(created){
-          if(!created._ok&&created.error==="ACCOUNT_ALREADY_EXISTS"){
-            return api("/api/login",{body:{phone:data.phone,password:data.password}}).then(function(existing){
-              if(!existing._ok)throw new Error(apiMessage(existing.error));
-              return existing;
-            });
-          }
-          if(!created._ok)throw new Error(apiMessage(created.error));
-          return created;
-        }).then(function(session){
-          if(!session.token||!session.refreshToken)throw new Error("Réponse serveur incomplète. Réessaie.");
-          S.profile={name:data.name,user:data.user,photo:tmpPhoto};refreshTokenMemory=session.refreshToken;S.refreshToken=session.refreshToken;
-          S.acc={phone:session.phone,token:session.token,name:session.name,plan:session.plan,until:session.until,exp:session.exp};
-          save();startLive();view="list";render();toast("Compte prêt : "+session.phone);
-        });
-      }).catch(function(error){
-        smsMessage(error&&error.message?error.message:"Inscription impossible. Réessaie.",true);
-      }).finally(function(){if($("smsVerify"))setBusy(false,smsSent?"Code envoyé":"Envoyer le code SMS");});
-    }
-    signupButton.onclick=function(){if(smsSent){smsStep.hidden=false;smsCode.focus();}else sendSignupCode();};
-    $("smsVerify").onclick=finishSignup;
-    $("smsResend").onclick=sendSignupCode;
-  }
+  if(first&&$("okc"))$("okc").onclick=function(){
+    var n=$("nm").value.trim(),u=($("us").value||"").trim().toLowerCase(),ph=selectedRegistrationPhone(),pw=$("apw").value;
+    if(!n)return toast("Entrez votre nom");
+    if(u&&!/^[a-z0-9_]{3,20}$/.test(u))return toast("Nom d’utilisateur : 3 à 20 lettres minuscules, chiffres ou _");
+    if(!okPhone(ph))return toast("Numéro invalide : choisis le pays puis saisis ton numéro.");
+    if(pw.length<8)return toast("Mot de passe : 8 caractères minimum");
+    var button=$("okc");if(button.disabled)return;button.disabled=true;button.textContent="Création du compte…";
+    api("/api/register",{body:{phone:ph,name:n,password:pw}}).then(function(j){
+      if(!j._ok&&j.error==="ACCOUNT_ALREADY_EXISTS")return api("/api/login",{body:{phone:ph,password:pw}});
+      return j;
+    }).then(function(j){
+      if(!j._ok)return toast(apiMessage(j.error));
+      if(!j.token||!j.refreshToken)return toast("Réponse serveur incomplète. Réessaie.");
+      S.profile={name:n,user:u,photo:tmpPhoto};refreshTokenMemory=j.refreshToken;S.refreshToken=j.refreshToken;
+      S.acc={phone:j.phone,token:j.token,name:j.name,plan:j.plan,until:j.until,exp:j.exp};save();startLive();view="list";render();toast("Compte prêt : "+j.phone);
+    }).catch(function(error){toast(error&&error.message?error.message:"Inscription impossible. Vérifie la connexion puis réessaie.");})
+      .finally(function(){if(button.isConnected){button.disabled=false;button.textContent="Créer mon compte et commencer (mode Internet)";}});
+  };
   $("file").onchange=function(){var f=this.files[0];if(!f)return;readPhoto(f,function(d){tmpPhoto=d;$("ph").innerHTML=avatar({name:$("nm").value||"?",photo:d},"xl");});};
   $("ok").onclick=function(){
     var n=$("nm").value.trim(),u=$("us").value.trim().toLowerCase();
