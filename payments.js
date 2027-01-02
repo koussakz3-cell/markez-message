@@ -76,6 +76,16 @@ router.post('/transfer-fee/quote', requireAuth, async (req, res, next) => {
   }
 });
 
+router.get('/transfer/info', requireAuth, (req, res) => {
+  res.json({
+    _ok: true,
+    userTransfersEnabled: false,
+    feeQuotesEnabled: true,
+    fundsMoved: false,
+    message: 'Cette version calcule uniquement les frais estimés. Aucun argent ne circule entre utilisateurs dans MARKEZ MESSAGE. Un transfert réel nécessitera un prestataire agréé, une intégration sécurisée et des vérifications réglementaires.'
+  });
+});
+
 router.get('/info', requireAuth, (req, res) => {
   const info = process.env.PAYMENT_INSTRUCTIONS || '';
   res.json({ _ok: true, automaticPayments: false, info: info || 'Le paiement automatique n’est pas encore relié à un prestataire vérifié. Aucun transfert ne doit être effectué avant la publication des coordonnées officielles.' });
