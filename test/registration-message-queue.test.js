@@ -15,7 +15,7 @@ test('first-run registration prevents duplicate submissions and restores its but
   assert.match(block, /ACCOUNT_ALREADY_EXISTS/);
   assert.match(block, /apiMessage\(j\.error\)/);
   assert.match(block, /finally\(function\(\)/);
-  assert.match(block, /button\\.disabled=false/);
+  assert.match(block, /button\.disabled=false/);
 });
 
 test('message queue sends up to three conversations concurrently while preserving order within each', () => {
