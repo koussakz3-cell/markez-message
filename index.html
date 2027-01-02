@@ -280,6 +280,7 @@ body{background:#030b19;color:#f3f8ff}
 /* Maquette : recherche dans l’en-tête, panneau latéral de navigation, commandes d’appel. */
 .header-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
 .header-search-btn{width:46px;height:46px;display:grid;place-items:center;border-radius:14px}
+.creator-header-btn{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;color:#dffaff;font-size:24px;font-weight:800;border-color:rgba(0,216,244,.55);text-shadow:0 0 12px rgba(0,216,244,.55)}
 .header-search-btn svg{width:23px;height:23px;fill:none;stroke:#dffaff;stroke-width:2;stroke-linecap:round}
 .sheet.main-menu-sheet{align-items:stretch;justify-content:flex-end;padding:0;background:rgba(0,5,16,.72)}
 .main-menu-sheet>div{width:min(390px,91vw);height:100%;max-height:100dvh;margin-left:auto;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:24px 17px calc(18px + env(safe-area-inset-bottom));border-radius:25px 0 0 25px;border:1px solid rgba(0,216,244,.42);background:linear-gradient(160deg,#0d2b4e 0%,#071a35 48%,#030d20 100%);box-shadow:-14px 0 42px rgba(0,145,220,.22)}
@@ -612,7 +613,8 @@ function readPhoto(f,cb){var r=new FileReader();r.onload=function(){var im=new I
 var LOGO='<div class="logo"><div class="logo-icon"><svg viewBox="0 0 40 40" aria-label="Logo MARKEZ MESSAGE"><rect x="4" y="5" width="22" height="16" rx="4" fill="#06152f"/><path d="M8 20l-3 5 8-5z" fill="#06152f"/><path d="M9.5 17V9l5.5 5 5.5-5v8" stroke="#00d8f4" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="18" width="19" height="14" rx="4" fill="#00d8f4" stroke="#06152f" stroke-width="2"/><path d="M32 31l2.5 4.5-7-4.5z" fill="#06152f"/><circle cx="22" cy="25" r="1.6" fill="#06152f"/><circle cx="26.5" cy="25" r="1.6" fill="#06152f"/><circle cx="31" cy="25" r="1.6" fill="#06152f"/></svg></div><div><h1>MARKEZ MESSAGE</h1><p>MESSAGE • CONNECT • SHARE</p></div></div>';
 var LIVE=false,ES=null,SERVER_STATE="checking",DB_STATE="unknown",DB_ERROR="",HEALTH_ERROR="";function stTxt(){var server=SERVER_STATE==="online"?(DB_STATE==="connected"?"accessible · base connectée":DB_STATE==="unavailable"?"accessible · base déconnectée"+(DB_ERROR?" ("+DB_ERROR+")":""):"accessible · état base inconnu"):SERVER_STATE==="offline"?"injoignable"+(HEALTH_ERROR?" ("+HEALTH_ERROR+")":""):"vérification…";return'<b style="color:#00d8f4">'+modeName()+'</b> · <b>GRATUIT</b> · <i class="d" style="background:'+(navigator.onLine?"#e6b85b":"#8a9aa0")+'"></i>'+(navigator.onLine?"Internet détecté":"Hors connexion")+" · Serveur : "+server+(S.acc?(" · Session : "+(DB_STATE==="unavailable"?"suspendue (base déconnectée)":sessionOk()?"active":"à renouveler")):"");}function checkServerHealth(){return fetch("/api/health",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(j){SERVER_STATE="online";DB_STATE=j.database||"unknown";DB_ERROR=j.databaseErrorCode||"";HEALTH_ERROR="";upd();return j;}).catch(function(e){SERVER_STATE="offline";DB_STATE="unknown";DB_ERROR="";HEALTH_ERROR=e&&e.message?e.message:"échec réseau";upd();return null;});}
 function shell(a,title,body,tab,extra){
-  a.innerHTML="<header>"+LOGO+'<div class="header-actions"><button class="ib header-search-btn" id="headerSearch" aria-label="Rechercher" title="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></button><button class="ib main-menu-btn" id="mainMenu" aria-label="Ouvrir le menu principal" title="Menu principal"><span class="menu-dots">⋮</span><small>MENU</small></button></div></header><div class="stt" id="st">'+stTxt()+'</div>'+'<main class="ref-main"><p class="st ref-screen-title">'+title+"</p>"+body+"</main>"+(extra||"")+(!showHiddenChats&&["list","status","comm","calls"].indexOf(tab)>=0?referenceQuickNav(tab):"");
+  var creatorShortcut=S.acc&&S.acc.plan==="creator"?'<button class="ib creator-header-btn" id="creatorShortcut" type="button" aria-label="Ouvrir l’Espace Créateur" title="Espace Créateur">◇</button>':"";
+  a.innerHTML="<header>"+LOGO+'<div class="header-actions">'+creatorShortcut+'<button class="ib header-search-btn" id="headerSearch" aria-label="Rechercher" title="Rechercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg></button><button class="ib main-menu-btn" id="mainMenu" aria-label="Ouvrir le menu principal" title="Menu principal"><span class="menu-dots">⋮</span><small>MENU</small></button></div></header><div class="stt" id="st">'+stTxt()+'</div>'+'<main class="ref-main"><p class="st ref-screen-title">'+title+"</p>"+body+"</main>"+(extra||"")+(!showHiddenChats&&["list","status","comm","calls"].indexOf(tab)>=0?referenceQuickNav(tab):"");
   // Accès discret aux discussions masquées : appui long sur le logo, sans bouton visible.
   var logoTarget=a.querySelector("header .logo"),hiddenPressTimer=null,hiddenPressTriggered=false;
   if(logoTarget){
@@ -632,6 +634,7 @@ function shell(a,title,body,tab,extra){
     logoTarget.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();hiddenGate();}});
   }
   Array.prototype.forEach.call(a.querySelectorAll(".nv button"),function(b){b.onclick=function(){view=b.getAttribute("data-t");showHiddenChats=false;render();};});
+  var creatorBtn=$("creatorShortcut");if(creatorBtn)creatorBtn.onclick=function(){view="creator";render();};
   var menu=$("mainMenu");if(menu)menu.onclick=mainMenu;bindReferenceQuickNav();
   var search=$("headerSearch");if(search)search.onclick=function(){if(view==="comm"){var cmq=$("cmq");if(cmq){var show=cmq.style.display!=="block";cmq.style.display=show?"block":"none";if(show)cmq.focus();}return;}if(view!=="list"||showHiddenChats){showHiddenChats=false;view="list";render();}setTimeout(function(){var q=$("q");if(q){var wrap=q.closest(".sr");if(wrap){var open=wrap.style.display!=="block";wrap.style.display=open?"block":"none";if(open){q.focus();q.scrollIntoView({block:"nearest"});}}}},30);};
 }
@@ -954,24 +957,24 @@ function referenceDrawerIcon(name){
   return '<svg class="drawer-icon" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||paths.info)+'</svg>';
 }
 function buildDr(){
+  var isCreator=Boolean(S.acc&&S.acc.plan==="creator");
+  var plan=isCreator?"CRÉATEUR (À VIE)":(hasPremiumAccess()?"PREMIUM":"GRATUIT");
   var go=[
     ["group","Créer un nouveau groupe","group"],
     ["add","Nouveau contact","add"],
-    ["lock","Discussions masquées","hidden"],
     ["channels","Chaînes","channels"],
     ["settings","Paramètres","settings"],
-    ["user","Espace Créateur","creator"],
     ["user","Changer de profil","acct"],
     ["help","Aide & Support","support"],
-    ["info","À propos","about"],
-    ["logout","Se déconnecter","logout"]
+    ["info","À propos","about"]
   ];
-  var plan=S.acc&&S.acc.plan==="creator"?"CRÉATEUR (À VIE)":(hasPremiumAccess()?"PREMIUM":"GRATUIT"),profile=S.profile||{name:"MARKEZ"};
-  var hero='<div class="drawer-profile"><div class="drawer-avatar">'+avatar(profile,"s")+'</div><div class="drawer-profile-copy"><strong>'+esc(profile.name||"MARKEZ")+'</strong><span><i></i> '+(S.acc&&sessionOk()?"En ligne":"Connecté")+'</span></div><span class="drawer-chevron">⌄</span></div>';
+  if(isCreator)go.splice(4,0,["user","Espace Créateur","creator"]);
+  var profile=S.profile||{name:"MARKEZ"};
+  var hero='<div class="drawer-profile"><div class="drawer-avatar">'+avatar(profile,"s")+'</div><div class="drawer-profile-copy"><strong>'+esc(profile.name||"MARKEZ")+'</strong><span><i></i> '+(S.acc&&sessionOk()?"En ligne":"Connecté")+'</span><small class="drawer-plan">'+plan+'</small></div><span class="drawer-chevron">⌄</span></div>';
   var premium='<div class="it drawer-premium" data-v="premium"><span><svg class="drawer-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 8 5 4 4-8 4 8 5-4-2 12H5z"/></svg></span><span><b>BitChat Premium</b><small>Profitez de plus d’avantages</small></span><strong>›</strong></div>';
-  var groups='<div class="drawer-section">'+go.slice(0,4).map(function(x){return'<div class="it" data-v="'+x[2]+'">'+referenceDrawerIcon(x[0])+'<span>'+x[1]+"</span></div>";}).join("")+'</div><div class="dr-divider"></div><div class="drawer-section">'+go.slice(4,8).map(function(x){return'<div class="it" data-v="'+x[2]+'">'+referenceDrawerIcon(x[0])+'<span>'+x[1]+"</span>"+(x[2]==="acct"?'<small class="profile-limit" id="drawerProfileCount">(…)</small>':"")+'</div>';}).join("")+'</div>';
+  var groups='<div class="drawer-section">'+go.slice(0,3).map(function(x){return'<div class="it" data-v="'+x[2]+'">'+referenceDrawerIcon(x[0])+'<span>'+x[1]+"</span></div>";}).join("")+'</div><div class="dr-divider"></div><div class="drawer-section">'+go.slice(3).map(function(x){return'<div class="it" data-v="'+x[2]+'">'+referenceDrawerIcon(x[0])+'<span>'+x[1]+"</span>"+(x[2]==="acct"?'<small class="profile-limit" id="drawerProfileCount">(…)</small>':"")+'</div>';}).join("")+'</div>';
   $("dr").innerHTML='<div class="drawer-brand">'+LOGO+'</div>'+hero+premium+groups+'<div class="drawer-section drawer-logout"><div class="it" data-v="logout">'+referenceDrawerIcon("logout")+'<span>Se déconnecter</span></div></div>';
-  Array.prototype.forEach.call($("dr").querySelectorAll(".it"),function(e){e.onclick=function(){closeDr();if(!S.profile)return;var v=e.getAttribute("data-v");if(v==="hidden")return hiddenGate();if(v==="support")return sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);if(v==="about")return sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);if(v==="logout"){if(S.acc&&confirm("Se déconnecter de MARKEZ MESSAGE ?"))logoutAccount();else if(!S.acc){view="acct";render();}return;}view=v;render();};});
+  Array.prototype.forEach.call($("dr").querySelectorAll(".it"),function(e){e.onclick=function(){closeDr();if(!S.profile)return;var v=e.getAttribute("data-v");if(v==="support")return sheet("AIDE ET SUPPORT",[["Ouvrir les paramètres",function(){view="settings";render();}],["Voir mon compte",function(){view="acct";render();}]]);if(v==="about")return sheet("À PROPOS DE MARKEZ MESSAGE",[["MARKEZ MESSAGE · MESSAGE • CONNECT • SHARE",function(){}]]);if(v==="logout"){if(S.acc&&confirm("Se déconnecter de MARKEZ MESSAGE ?"))logoutAccount();else if(!S.acc){view="acct";render();}return;}view=v;render();};});
 }
 (function(){var tx=0;$("edge").onclick=openDr;$("dv").onclick=closeDr;document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;},{passive:true});document.addEventListener("touchend",function(e){var dx=e.changedTouches[0].clientX-tx;var R=(S.cfg.pos||"l-m").charAt(0)==="r",on=$("dr").classList.contains("on");if(!R&&tx<24&&dx>60&&S.profile)openDr();else if(R&&tx>innerWidth-24&&dx<-60&&S.profile)openDr();else if(on&&((!R&&dx<-60)||(R&&dx>60)))closeDr();},{passive:true});})();
 var LANGS=[["fr","Français"],["en","Anglais"],["es","Espagnol"],["pt","Portugais"],["de","Allemand"],["ar","Arabe"],["zh-CN","Chinois"]];

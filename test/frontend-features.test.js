@@ -35,7 +35,7 @@ test('the reference drawer contains only the requested group, contact and hidden
   const drawer = html.slice(html.indexOf("function buildDr"), html.indexOf("(function(){var tx=0;", html.indexOf("function buildDr")));
   assert.match(drawer, /Créer un nouveau groupe/);
   assert.match(drawer, /Nouveau contact/);
-  assert.match(drawer, /Discussions masquées/);
+  assert.doesNotMatch(drawer, /Discussions masquées|\"lock\",\"Discussions masquées\"/);
   assert.doesNotMatch(drawer, /Communautés|Cercles/);
 });
 
@@ -49,13 +49,14 @@ test('main navigation is a single bottom bar with four destinations and no dupli
   assert.match(html, /function mainMenu\(\)\{openDr\(\);\}/);
 });
 
-test('hidden discussions open through a discreet menu entry and PIN gate', () => {
+test('hidden discussions open only through the logo long-press and PIN gate', () => {
   assert.match(html, /Accès discret aux discussions masquées/);
   assert.match(html, /hiddenPressTimer=setTimeout\(function\(\)\{/);
   assert.match(html, /hiddenGate\(\)/);
   assert.match(html, /function submitHiddenPin\(\)/);
   assert.match(html, /hiddenPinHash\(pin,S\.cfg\.hiddenPinSalt\)/);
-  assert.match(html, /"lock","Discussions masquées","hidden"/);
+  const hiddenDrawer = html.slice(html.indexOf("function buildDr()"), html.indexOf("(function(){var tx=0;", html.indexOf("function buildDr()")));
+  assert.doesNotMatch(hiddenDrawer, /Discussions masquées/);
   assert.doesNotMatch(html, /id="vh"/);
   assert.match(html, /showHiddenChats\?"DISCUSSIONS MASQUÉES":"MES DISCUSSIONS"/);
 });
@@ -130,7 +131,7 @@ test('reference menu keeps BitChat Premium and the latest screenshot menu order'
   assert.match(drawer, /BitChat Premium/);
   assert.match(drawer, /Créer un nouveau groupe/);
   assert.match(drawer, /Nouveau contact/);
-  assert.match(drawer, /Discussions masquées/);
+  assert.doesNotMatch(drawer, /Discussions masquées/);
   assert.match(drawer, /Paramètres/);
   assert.match(drawer, /Changer de profil/);
   assert.match(drawer, /Aide & Support/);
@@ -145,7 +146,8 @@ test('reference drawer groups profile, premium and account actions', () => {
   assert.match(html, /data-v="premium"/);
   assert.match(html, /"user","Changer de profil","acct"/);
   assert.match(html, /"settings","Paramètres","settings"/);
-  assert.match(html, /"Discussions masquées","hidden"/);
+  const hiddenDrawer = html.slice(html.indexOf("function buildDr()"), html.indexOf("(function(){var tx=0;", html.indexOf("function buildDr()")));
+  assert.doesNotMatch(hiddenDrawer, /Discussions masquées/);
 });
 
 
@@ -356,4 +358,12 @@ test('status cards open a full-screen viewer with previous and next navigation',
   assert.match(html, /status-viewer-next/);
   assert.match(html, /\/api\/statuses\//);
   assert.match(html, /expire après 24 h/);
+});
+
+test('Creator dashboard has a direct main-header shortcut only for the Creator account', () => {
+  assert.match(html, /creatorShortcut=S\.acc&&S\.acc\.plan===\"creator\"/);
+  assert.match(html, /id=\"creatorShortcut\"/);
+  assert.match(html, /creatorBtn\.onclick=function\(\)\{view=\"creator\";render\(\);\}/);
+  const drawer = html.slice(html.indexOf('function buildDr()'), html.indexOf('(function(){var tx=0;', html.indexOf('function buildDr()')));
+  assert.match(drawer, /if\(isCreator\)go\.splice\(4,0,\[\"user\",\"Espace Créateur\",\"creator\"\]\)/);
 });
