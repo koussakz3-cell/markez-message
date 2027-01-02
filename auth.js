@@ -141,6 +141,18 @@ router.post('/register', async (req, res, next) => {
   try {
     client = await pool.connect();
     await client.query('BEGIN');
+    const verifiedPhone = await client.query(
+      `SELECT id FROM phone_verification_challenges
+       WHERE phone_e164=$1 AND verified_at IS NOT NULL
+         AND verified_at > now() - interval '10 minutes'
+         AND consumed_at IS NULL
+       ORDER BY verified_at DESC LIMIT 1 FOR UPDATE`,
+      [phone]
+    );
+    if (!verifiedPhone.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(403).json({ error: 'PHONE_NOT_VERIFIED', message: 'Vérifie ce numéro par SMS avant de créer le compte.' });
+    }
     const passwordHash = await hashPassword(password);
     const created = await client.query(
       'INSERT INTO accounts (phone_e164, password_hash) VALUES ($1, $2) RETURNING id, phone_e164, phone_verified_at',
@@ -151,7 +163,8 @@ router.post('/register', async (req, res, next) => {
       'INSERT INTO profiles (account_id, display_name) VALUES ($1, $2) RETURNING id',
       [account.id, name]
     );
-    await client.query('UPDATE accounts SET active_profile_id=$1 WHERE id=$2', [profile.rows[0].id, account.id]);
+    await client.query('UPDATE accounts SET active_profile_id=$1, phone_verified_at=now() WHERE id=$2', [profile.rows[0].id, account.id]);
+    await client.query('UPDATE phone_verification_challenges SET consumed_at=now() WHERE id=$1', [verifiedPhone.rows[0].id]);
     const session = await createSession(client, account.id);
     const response = await buildSessionResponse(client, { ...account, display_name: name }, session);
     await client.query('COMMIT');
