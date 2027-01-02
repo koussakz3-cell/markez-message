@@ -6,19 +6,29 @@ const path = require('node:path');
 
 const auth = fs.readFileSync(path.join(__dirname, '..', 'auth.js'), 'utf8');
 const middleware = fs.readFileSync(path.join(__dirname, '..', 'require-auth.js'), 'utf8');
+const realtime = fs.readFileSync(path.join(__dirname, '..', 'realtime.js'), 'utf8');
 
-test('Creator login revokes all previously active refresh sessions before issuing a new one', () => {
-  assert.match(auth, /if \(creatorId && accountId === creatorId\)[\s\S]*?UPDATE refresh_sessions SET revoked_at=now\(\) WHERE account_id=\$1 AND revoked_at IS NULL/);
-  assert.match(auth, /INSERT INTO refresh_sessions[\s\S]*?RETURNING id/);
+test('every account login serializes on the account row and revokes all prior sessions', () => {
+  assert.ok(auth.includes('SELECT id FROM accounts WHERE id=$1 FOR UPDATE'));
+  assert.ok(auth.includes('UPDATE refresh_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL'));
+  assert.ok(auth.includes('INSERT INTO refresh_sessions'));
+  assert.ok(!auth.includes('if (creatorId && accountId === creatorId)'));
 });
 
 test('access tokens carry their refresh-session id', () => {
-  assert.match(auth, /function issueAccessToken\(accountId, sessionId\)[\s\S]*?jwt\.sign\(\{ sid: sessionId \}/);
-  assert.match(auth, /issueAccessToken\(account\.id, session\.id\)/);
+  assert.ok(auth.includes('function issueAccessToken(accountId, sessionId)'));
+  assert.ok(auth.includes('jwt.sign({ sid: sessionId }'));
+  assert.ok(auth.includes('issueAccessToken(account.id, session.id)'));
 });
 
-test('Creator API requests reject revoked or expired device sessions immediately', () => {
-  assert.match(middleware, /payload\.sid/);
-  assert.match(middleware, /SELECT 1 FROM refresh_sessions WHERE id=\$1 AND account_id=\$2 AND revoked_at IS NULL AND expires_at>now\(\)/);
-  assert.match(middleware, /CREATOR_SESSION_REVOKED/);
+test('all authenticated HTTP requests reject revoked or expired sessions', () => {
+  assert.ok(middleware.includes('payload.sid'));
+  assert.ok(middleware.includes('SELECT 1 FROM refresh_sessions WHERE id=$1 AND account_id=$2 AND revoked_at IS NULL AND expires_at>now()'));
+  assert.ok(middleware.includes('SESSION_REVOKED'));
+});
+
+test('realtime connections require a live session and old sockets are disconnected after login', () => {
+  assert.ok(realtime.includes('refresh_sessions WHERE id=$1 AND account_id=$2 AND revoked_at IS NULL AND expires_at>now()'));
+  assert.ok(auth.includes('disconnectPreviousRealtimeSessions(req, account.id)'));
+  assert.ok(auth.includes('disconnectPreviousRealtimeSessions(req, session.account_id)'));
 });

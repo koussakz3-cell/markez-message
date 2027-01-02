@@ -65,19 +65,23 @@ function issueAccessToken(accountId, sessionId) {
 async function createSession(client, accountId) {
   const refreshToken = crypto.randomBytes(48).toString('base64url');
   const expiresAt = new Date(Date.now() + REFRESH_DAYS * DAY);
-  const creatorId = process.env.CREATOR_ACCOUNT_ID || '';
-  if (creatorId && accountId === creatorId) {
-    // Creator account: revoke every prior device session before issuing a new one.
-    await client.query(
-      'UPDATE refresh_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL',
-      [accountId]
-    );
-  }
+  // Serialize logins per account. The row lock ensures that two simultaneous
+  // logins cannot leave two valid sessions behind.
+  await client.query('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [accountId]);
+  // One active device session for every account, including the Creator account.
+  await client.query(
+    'UPDATE refresh_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL',
+    [accountId]
+  );
   const inserted = await client.query(
     'INSERT INTO refresh_sessions (account_id, refresh_token_hash, expires_at) VALUES ($1, $2, $3) RETURNING id',
     [accountId, tokenHash(refreshToken), expiresAt]
   );
   return { id: inserted.rows[0].id, refreshToken, expiresAt };
+}
+function disconnectPreviousRealtimeSessions(req, accountId) {
+  const realtime = req.app.get('realtime');
+  if (realtime) realtime.in('user:' + accountId).disconnectSockets(true);
 }
 async function sendSession(res, account, session) {
   const token = issueAccessToken(account.id, session.id);
@@ -134,6 +138,7 @@ router.post('/register', async (req, res, next) => {
     await client.query('UPDATE accounts SET active_profile_id=$1 WHERE id=$2', [profile.rows[0].id, account.id]);
     const session = await createSession(client, account.id);
     await client.query('COMMIT');
+    disconnectPreviousRealtimeSessions(req, account.id);
     await sendSession(res, { ...account, display_name: name }, session);
   } catch (error) {
     await rollbackQuietly(client);
@@ -167,6 +172,7 @@ router.post('/login', async (req, res, next) => {
       await client.query('BEGIN');
       const session = await createSession(client, account.id);
       await client.query('COMMIT');
+      disconnectPreviousRealtimeSessions(req, account.id);
       await sendSession(res, account, session);
     } catch (error) {
       await rollbackQuietly(client);
@@ -203,6 +209,7 @@ router.post('/refresh', async (req, res, next) => {
     await client.query('UPDATE refresh_sessions SET revoked_at = now() WHERE id = $1', [session.session_id]);
     const nextSession = await createSession(client, session.account_id);
     await client.query('COMMIT');
+    disconnectPreviousRealtimeSessions(req, session.account_id);
     await sendSession(res, { id: session.account_id, phone_e164: session.phone_e164, display_name: session.display_name, phone_verified_at: session.phone_verified_at }, nextSession);
   } catch (error) {
     await rollbackQuietly(client);

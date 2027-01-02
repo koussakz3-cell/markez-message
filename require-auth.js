@@ -23,21 +23,22 @@ async function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'INVALID_TOKEN' });
   }
 
-  // Creator access tokens are checked against the active refresh-session row.
-  // A new Creator login revokes older devices immediately, including access tokens.
-  if (process.env.CREATOR_ACCOUNT_ID && payload.sub === process.env.CREATOR_ACCOUNT_ID) {
-    if (typeof payload.sid !== 'string' || !isDatabaseAvailable()) {
-      return res.status(503).json({ error: 'CREATOR_SESSION_CHECK_UNAVAILABLE' });
-    }
-    try {
-      const active = await pool.query(
-        'SELECT 1 FROM refresh_sessions WHERE id=$1 AND account_id=$2 AND revoked_at IS NULL AND expires_at>now()',
-        [payload.sid, payload.sub]
-      );
-      if (!active.rowCount) return res.status(401).json({ error: 'CREATOR_SESSION_REVOKED' });
-    } catch {
-      return res.status(503).json({ error: 'CREATOR_SESSION_CHECK_UNAVAILABLE' });
-    }
+  // Every access token must belong to the account's sole active session.
+  // This check applies to all accounts, not only the Creator account.
+  if (typeof payload.sid !== 'string') {
+    return res.status(401).json({ error: 'INVALID_TOKEN' });
+  }
+  if (!isDatabaseAvailable()) {
+    return res.status(503).json({ error: 'SESSION_CHECK_UNAVAILABLE' });
+  }
+  try {
+    const active = await pool.query(
+      'SELECT 1 FROM refresh_sessions WHERE id=$1 AND account_id=$2 AND revoked_at IS NULL AND expires_at>now()',
+      [payload.sid, payload.sub]
+    );
+    if (!active.rowCount) return res.status(401).json({ error: 'SESSION_REVOKED' });
+  } catch {
+    return res.status(503).json({ error: 'SESSION_CHECK_UNAVAILABLE' });
   }
 
   req.user = { id: payload.sub };
