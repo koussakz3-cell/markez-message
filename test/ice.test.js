@@ -4,7 +4,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-
 test('WebRTC uses authenticated STUN-only configuration without TURN dependencies', () => {
   const route = fs.readFileSync(path.join(root, 'ice.js'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');

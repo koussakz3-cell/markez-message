@@ -22,7 +22,7 @@ test('conversation listing and creation are scoped to the selected profile', () 
 
 test('messages require active-profile membership and persist the sender profile', () => {
   const route = read('messages.js');
-  assert.match(route, /SELECT active_profile_id(?:, premium_until)? FROM accounts WHERE id=\\$1 FOR SHARE/);
+  assert.ok(route.includes('SELECT active_profile_id, premium_until FROM accounts WHERE id=$1 FOR SHARE'));
   assert.match(route, /profile_id=\$3 LIMIT 1/);
   assert.match(route, /INSERT INTO messages \(conversation_id, sender_user_id, profile_id/);
   assert.match(route, /old\.profile_id !== activeProfileId/);

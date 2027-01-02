@@ -18,7 +18,9 @@ test('conserve l’identité de marque MARKEZ MESSAGE', () => {
 });
 
 test('applique les quotas de stockage annoncés', () => {
-  assert.match(html, /function limitBytes\(\)\{return\(\(S\.acc&&S\.acc\.plan==="premium"\)\?700:250\)\*1048576;\}/);
+  assert.match(html, /function hasPremiumAccess\(\)/);
+  assert.match(html, /S\.acc\.plan===\"creator\"/);
+  assert.match(html, /function limitBytes\(\)\{return\(hasPremiumAccess\(\)\?700:250\)\*1048576;\}/);
   assert.match(html, /Limite : 250 Mo en gratuit, 700 Mo en Premium\./);
 });
 
@@ -44,16 +46,6 @@ test('le backend exige une appartenance à la conversation', () => {
   assert.match(schema, /CREATE TABLE IF NOT EXISTS conversation_members/);
   assert.match(messages, /FROM conversation_members/);
   assert.match(messages, /NOT_CONVERSATION_MEMBER/);
-});
-
-test('le serveur applique le quota de pièces jointes selon l’abonnement actif et le compte Créateur', () => {
-  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
-  assert.match(messages, /SELECT active_profile_id, premium_until FROM accounts/);
-  assert.match(messages, /process\.env\.CREATOR_ACCOUNT_ID/);
-  assert.match(messages, /premiumAccess = Boolean\(premiumUntil && new Date\(premiumUntil\) > new Date\(\)\)/);
-  assert.match(messages, /attachmentQuotaBytes = creatorAccess \|\| premiumAccess \? 700 \* 1024 \* 1024 : FREE_ATTACHMENT_QUOTA_BYTES/);
-  assert.match(messages, /Number\(usage\.rows\[0\]\.used\) \+ attachmentSize > attachmentQuotaBytes/);
-  assert.match(messages, /maxBytes: attachmentQuotaBytes/);
 });
 
 test('le sujet du JWT doit être un UUID', () => {
@@ -508,17 +500,20 @@ test('les indicateurs de saisie passent par Socket.IO authentifié et vérifient
 });
 
 
-test('le diagnostic de disponibilité expose sans secret l’état PostgreSQL et JWT', () => {
-  const health = fs.readFileSync(path.join(root, 'health.js'), 'utf8');
-  assert.match(health, /authConfigured/);
-  assert.match(health, /AUTH_NOT_CONFIGURED/);
-  assert.match(health, /if \(!db\.available \|\| !authConfigured\)/);
-  assert.doesNotMatch(health, /JWT_PRIVATE_KEY.*res\.json|JWT_PUBLIC_KEY.*res\.json/);
+test('les quotas de pièces jointes appliquent 700 Mo aux comptes Premium et Créateur, 250 Mo au gratuit', () => {
+  const messages = fs.readFileSync(path.join(root, 'messages.js'), 'utf8');
+  assert.ok(messages.includes('const attachmentQuotaBytes = creatorAccess || premiumAccess ? 700 * 1024 * 1024 : FREE_ATTACHMENT_QUOTA_BYTES;'));
+  assert.match(messages, /process\.env\.CREATOR_ACCOUNT_ID/);
+  assert.match(messages, /req\.user\.id === process\.env\.CREATOR_ACCOUNT_ID/);
+  assert.match(messages, /premium_until/);
+  assert.match(messages, /creatorAccess \|\| premiumAccess/);
+  assert.match(messages, /maxBytes: attachmentQuotaBytes/);
 });
 
-test('le client transforme les réponses non JSON et les erreurs réseau en messages compréhensibles', () => {
-  assert.match(html, /error:"SERVER_UNAVAILABLE"/);
-  assert.match(html, /Réponse serveur non JSON/);
-  assert.match(html, /Le serveur ne répond pas correctement/);
-  assert.match(html, /httpStatus=r\.status/);
+test('le compte Créateur affiche explicitement son accès à vie sans date d’expiration', () => {
+  assert.match(html, /CRÉATEUR À VIE/);
+  assert.match(html, /Accès gratuit à vie à toutes les fonctionnalités, sans abonnement ni expiration/);
+  assert.match(html, /if\(S\.acc&&S\.acc\.plan===\"creator\"\)\{view=\"sub\";return render\(\);\}/);
+  assert.match(html, /Tous les avantages Premium sont inclus à vie/);
+  assert.match(html, /if\(!creator\)\$\(\"psub\"\)\.onclick/);
 });

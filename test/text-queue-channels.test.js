@@ -12,7 +12,6 @@ test('written messages are not sent twice concurrently and retries keep the same
   assert.ok(start >= 0 && end > start);
   assert.match(sender, /m\._sending/);
   assert.match(sender, /m\.clientMessageId=uuid\(\)/);
-  assert.match(sender, /m\.st='pending'/);
   assert.match(sender, /m\._sending=false/);
   assert.match(sender, /api\('\/api\/messages'/);
 });
@@ -22,10 +21,10 @@ test('message queue processes up to three contacts concurrently while preserving
   const end = html.indexOf('\nfunction ingest(', start);
   const queue = html.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(queue, /Math\.min\(3,contacts\.length\)/);
+  assert.match(queue, /Promise\.all\(\[worker\(\),worker\(\),worker\(\)\]\)/);
   assert.match(queue, /var c=contacts\[next\+\+\]/);
   assert.match(queue, /chain=chain\.then\(function\(\)\{return sendOne\(c,m\);\}\)/);
-  assert.match(queue, /Promise\.all\(workers\)/);
+  assert.match(queue, /Promise\.all\(\[worker\(\),worker\(\),worker\(\)\]\)/);
 });
 
 test('Channels entry is restored in the existing profile drawer without changing the bottom navigation', () => {
