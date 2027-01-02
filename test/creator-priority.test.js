@@ -51,3 +51,12 @@ test('Complete theme presets can be applied together without changing the logo a
  assert.ok(html.includes('Thème complet appliqué à l’application'));
  assert.ok(html.includes('<style id="original-logo-animation">'));
 });
+
+test('Creator activation is explicitly configured with the database account UUID, not a phone number',()=>{
+ const env=fs.readFileSync(path.join(root,'.env.example'),'utf8');
+ const doc=fs.readFileSync(path.join(root,'DEPLOYMENT.md'),'utf8');
+ assert.ok(env.includes('CREATOR_ACCOUNT_ID='));
+ assert.ok(doc.includes('CREATOR_ACCOUNT_ID'));
+ assert.ok(doc.includes('accounts.id'));
+ assert.ok(doc.includes('CREATOR_NOT_CONFIGURED'));
+});
