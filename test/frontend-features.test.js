@@ -345,7 +345,7 @@ test('conversation previews distinguish read arrows from delivered checks', () =
 
 test('voice recording has no free or premium duration cutoff', () => {
   assert.match(html, /function recToggle\(\)/);
-  assert.match(html, /mr\.start\(\)/);
+  assert.match(html, /mr\.start\(1000\)/);
   assert.doesNotMatch(html, /setInterval\(function\(\)\{if\(Date\.now\(\)-t0>=/);
   assert.doesNotMatch(html, /plan==="premium"\?300000:180000/);
 });
