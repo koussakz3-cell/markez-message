@@ -27,6 +27,7 @@ test('incoming call push is generic and opens app for pending invitation recover
   const worker = read('sw.js');
   const html = read('index.html');
   assert.match(push, /MARKEZ MESSAGE/);
+  assert.doesNotMatch(push, /BitChat/);
   assert.match(push, /notifyCallInvitation/);
   assert.match(worker, /notificationclick/);
   assert.match(html, /loadPendingCalls\(\)/);
