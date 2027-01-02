@@ -9,7 +9,8 @@ test('production startup refuses to launch in limited mode without a database UR
   assert.match(entry, /if \(process\.env\.DATABASE_URL\)/);
   assert.match(entry, /migrate\.js/);
   assert.match(entry, /migration\.status !== 0/);
-  assert.match(entry, /DATABASE_URL is required in production/);\n  assert.match(entry, /limited development mode/);
+  assert.match(entry, /DATABASE_URL is required in production/);
+  assert.match(entry, /limited development mode/);
   assert.match(entry, /require\('\.\.\/server'\)/);
 });
 
