@@ -18,7 +18,9 @@ test('conserve l’identité de marque MARKEZ MESSAGE', () => {
 });
 
 test('applique les quotas de stockage annoncés', () => {
-  assert.match(html, /function limitBytes\(\)\{return\(\(S\.acc&&S\.acc\.plan==="premium"\)\?700:250\)\*1048576;\}/);
+  assert.match(html, /function hasPremiumAccess\(\)/);
+  assert.match(html, /S\.acc\.plan===\"creator\"/);
+  assert.match(html, /function limitBytes\(\)\{return\(hasPremiumAccess\(\)\?700:250\)\*1048576;\}/);
   assert.match(html, /Limite : 250 Mo en gratuit, 700 Mo en Premium\./);
 });
 
