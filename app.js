@@ -16,6 +16,7 @@ const backupRoutes = require('./backup');
 const contactRoutes = require('./contacts');
 const updateRoutes = require('./updates');
 const socialRoutes = require('./social');
+const channelRoutes = require('./channels');
 const iceRoutes = require('./ice');
 const pushRoutes = require('./push').router;
 const hiddenConversationRoutes = require('./hidden-conversations');
@@ -67,6 +68,7 @@ app.use('/api/call-invitations', callInvitationRoutes);
 app.use('/api/creator', creatorRoutes);
 app.use('/api/push', pushRoutes);
 app.use('/api', socialRoutes);
+app.use('/api', channelRoutes);
 app.use('/api', contactRoutes);
 
 // Serve only the explicit public app assets; never expose the repository directory.
