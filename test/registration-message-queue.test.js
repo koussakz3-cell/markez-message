@@ -42,9 +42,9 @@ test('a message cannot be submitted twice concurrently and becomes retryable aft
 
 test('registration includes country calling codes in both registration forms', () => {
   assert.match(html, /function countrySelectMarkup\(\)/);
-  assert.match(html, /🇨🇲 Cameroun \(\+237\)/);
-  assert.match(html, /🇫🇷 France \(\+33\)/);
-  assert.match(html, /🇺🇸 États-Unis \(\+1\)/);
+  assert.ok(html.includes('["+237","Cameroun +237"]'));
+  assert.ok(html.includes('["+33","France +33"]'));
+  assert.ok(html.includes('["+1","États-Unis / Canada +1"]'));
   assert.match(html, /selectedRegistrationPhone\(\)/);
   assert.match(html, /countrySelectMarkup\(\)/);
   assert.match(html, /autocomplete="tel-national"/);
