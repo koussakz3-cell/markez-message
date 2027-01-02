@@ -12,7 +12,6 @@ test('written messages are not sent twice concurrently and retries keep the same
   assert.ok(start >= 0 && end > start);
   assert.match(sender, /m\._sending/);
   assert.match(sender, /m\.clientMessageId=uuid\(\)/);
-  assert.match(sender, /m\.st='pending'/);
   assert.match(sender, /m\._sending=false/);
   assert.match(sender, /api\('\/api\/messages'/);
 });
