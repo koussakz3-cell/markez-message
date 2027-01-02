@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS channels (
 );
 CREATE INDEX IF NOT EXISTS channels_created_idx ON channels(created_at DESC) WHERE deleted_at IS NULL;
 CREATE INDEX IF NOT EXISTS channels_owner_idx ON channels(owner_id) WHERE deleted_at IS NULL;
+ALTER TABLE channels ADD CONSTRAINT channels_id_owner_unique UNIQUE(id,owner_id);
 CREATE TABLE IF NOT EXISTS channel_subscriptions (
   channel_id UUID NOT NULL REFERENCES channels(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
