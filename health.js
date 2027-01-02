@@ -26,7 +26,7 @@ router.get('/ready', (req, res) => {
     return res.status(503).json({
       service: 'MARKEZ MESSAGE',
       status: 'not_ready',
-      database: 'unavailable',
+      database: db.available ? 'connected' : 'unavailable',
       databaseConfigured: db.configured,
       databaseErrorCode: db.errorCode,
       authConfigured,
