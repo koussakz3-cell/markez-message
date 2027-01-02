@@ -4,19 +4,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('production startup can serve the HTTP shell in limited mode without a database URL', () => {
+test('production startup loads environment first and waits for PostgreSQL migrations', () => {
   const root = path.join(__dirname, '..');
   const entry = fs.readFileSync(path.join(root, 'scripts', 'start.js'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.match(entry, /if \(process\.env\.DATABASE_URL\)/);
+  assert.ok(entry.indexOf("require('dotenv').config()") < entry.indexOf('process.env.DATABASE_URL'));
+  assert.match(entry, /spawnSync/);
   assert.match(entry, /migrate\.js/);
-  assert.match(entry, /migration\.on\('exit', \(code, signal\)/);
-  assert.match(entry, /DATABASE_URL is not configured; starting MARKEZ MESSAGE in limited mode/);
-  assert.doesNotMatch(entry, /DATABASE_URL is required in production/);
+  assert.match(entry, /migration\.status !== 0/);
+  assert.match(entry, /DATABASE_URL is required in production/);
   assert.match(entry, /require\('\.\.\/server'\)/);
-  assert.match(server, /database connection lost or schema not ready; DB-backed features remain unavailable/);
   assert.match(server, /server\.listen\(PORT, HOST/);
-  assert.doesNotMatch(server, /refusing limited-mode production startup/);
+  assert.match(server, /setInterval\(refreshDatabaseStatus, 30000\)/);
 });
 
 test('Docker and managed deployment both use the guarded startup entry point', () => {
@@ -28,22 +27,23 @@ test('Docker and managed deployment both use the guarded startup entry point', (
   assert.doesNotMatch(dockerfile, /exec node server\.js/);
 });
 
-test('health endpoint reports degraded mode without misreporting the HTTP process as down', () => {
+test('readiness is strict while the separate HTTP liveness route remains available', () => {
   const health = fs.readFileSync(path.join(__dirname, '..', 'health.js'), 'utf8');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
   assert.match(health, /router\.get\('\/ready'/);
+  assert.match(health, /res\.status\(503\)\.json/);
+  assert.match(health, /status: 'not_ready'/);
+  assert.match(health, /registrationReady: false/);
   assert.match(health, /res\.status\(200\)\.json/);
-  assert.match(health, /status: fullReady \? 'ready' : 'degraded'/);
-  assert.match(health, /httpService: 'ready'/);
-  assert.match(health, /registrationReady: db\.available && authConfigured/);
+  assert.match(health, /status: 'ready'/);
+  assert.match(app, /app\.get\('\/health'/);
 });
 
-
-test('HTTP binds before PostgreSQL readiness checks and health stays independent', () => {
-  const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+test('HTTP binds and periodically rechecks PostgreSQL after successful migrations', () => {
   const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   assert.ok(server.indexOf('server.listen(PORT, HOST') < server.indexOf('refreshDatabaseStatus()'));
   assert.match(server, /setInterval\(refreshDatabaseStatus, 30000\)/);
-  assert.match(app, /app\.get\('\/health'/);
+  assert.match(server, /database connection lost or schema not ready; DB-backed features remain unavailable/);
 });
 
 test('registration readiness no longer requires the removed SMS signup flow', () => {
