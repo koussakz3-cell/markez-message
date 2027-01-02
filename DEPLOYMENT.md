@@ -2,7 +2,7 @@
 
 ## Ce qui est préparé
 
-Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Le déploiement Render applique `schema.sql` puis les migrations versionnées via `scripts/migrate.js` (y compris les migrations 019 pour les canaux de paiement manuels et 020 pour les invitations d’appel). Le Dockerfile seul démarre le serveur sans exécuter les migrations ; sur un hébergeur qui utilise directement le Dockerfile, configurez explicitement une étape de migration avant le démarrage ou utilisez une base déjà migrée.
+Le dépôt contient un Dockerfile et un fichier Compose pour lancer ensemble le serveur Node.js et PostgreSQL. Le serveur sert aussi l'interface web, le manifeste, le service worker et les icônes depuis la même origine. Le déploiement Render et le démarrage Docker utilisent `scripts/start.js`, qui exécute `scripts/migrate.js` avant de lancer le serveur. Les migrations sont versionnées et vérifiées par empreinte ; si une migration échoue ou si `DATABASE_URL` manque en production, le serveur refuse de démarrer. Sur SnapDeploy, configurez une base PostgreSQL persistante et ses variables d’environnement privées avant le déploiement.
 
 ## Prérequis
 
